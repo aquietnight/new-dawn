@@ -417,7 +417,24 @@ header{display:block;padding:0}
 #am-out{width:100%;font-size:12px;padding:6px}
 
 .pt.fol{margin-left:auto;border-right:0;border-left:1px solid rgba(255,255,255,.1);color:var(--text-muted)}
-#folmenu{position:fixed;z-index:300;max-width:340px;background:#1c1c25;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+#folmenu{position:fixed;z-index:300;width:460px;max-width:calc(100vw - 16px);max-height:75vh;display:flex;flex-direction:column;background:#17171d;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,.55)}
+#folmenu[hidden]{display:none}
+#fvq{width:100%;border-radius:8px;margin-bottom:8px}
+.lb-h.fv-hd{grid-template-columns:1.1fr 1fr 128px;padding:0 8px 6px}.lb-h.fv-hd span:first-child{padding-left:38px}.lb-h.fv-hd span:last-child{text-align:left}
+#fvbody{overflow-y:auto;flex:1;padding-right:2px}
+.fv-h{display:flex;align-items:center;gap:8px;margin:10px 0 4px;padding:7px 10px;background:rgba(255,255,255,.04);border-radius:6px;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#a9aef2}
+.fv-h i{font-style:normal;font-weight:600;color:var(--text-dark);background:rgba(255,255,255,.07);border-radius:9px;padding:1px 7px;font-size:10px}
+.fv-hc{margin-left:auto;display:flex;gap:6px;opacity:0;transition:opacity .15s}.fv-h:hover .fv-hc{opacity:1}.fv-hc b{cursor:pointer;font-size:12px;opacity:.7}.fv-hc b:hover{opacity:1}
+.fv-r{display:grid;grid-template-columns:1.1fr 1fr 128px;align-items:center;gap:8px;min-height:44px;padding:0 8px;border-radius:6px;cursor:pointer;position:relative}
+.fv-r:hover{background:rgba(255,255,255,.05)}
+.fv-r>img,.fv-noic{position:absolute;left:8px;width:28px;height:28px;border-radius:50%}.fv-noic{background:rgba(255,255,255,.08)}
+.fv-n{padding-left:38px;font-size:13px;font-weight:700;color:var(--text-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fv-n small{font-weight:500;color:var(--text-muted);font-size:11px}
+.fv-k{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;white-space:nowrap}
+.fv-ctl{display:flex;align-items:center;justify-content:flex-end;gap:4px;opacity:0;transition:opacity .15s}
+.fv-r:hover .fv-ctl,.fv-r:focus-within .fv-ctl{opacity:1}
+.fv-ctl b{cursor:pointer;opacity:.6;font-size:12px;padding:2px 5px}.fv-ctl b:hover{opacity:1;color:var(--loss-color)}
+.fv-e{padding:10px;font-size:12px;color:var(--text-muted)}
+
 .fm-i{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600}
 .fm-i:hover{background:rgba(255,255,255,.07)}.fm-i img{width:20px;height:20px;border-radius:5px}
 .fm-i small{color:var(--text-dark);font-size:10px}.fm-i b{opacity:.45;font-size:11px;padding:2px 5px}.fm-i b:hover{opacity:1;color:var(--loss-color)}
@@ -426,8 +443,8 @@ header{display:block;padding:0}
 .fm-top{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 8px;font-size:12px;font-weight:700;color:#a9aef2}
 .fm-h{display:flex;align-items:center;gap:8px;padding:9px 8px 4px;margin-top:4px;border-top:1px solid rgba(255,255,255,.07);font-size:11px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--text-muted)}
 .fm-h small{color:var(--text-dark)}.fm-h b{opacity:.4;font-size:12px;cursor:pointer}.fm-h b:first-of-type{margin-left:auto}.fm-h b:hover{opacity:1}
-.fm-mv{margin-left:auto;font-size:10px;padding:2px 18px 2px 6px;border-radius:5px;max-width:96px}
-.fm-i .fm-mv+b{margin-left:4px}#folmenu{min-width:300px;max-height:70vh;overflow-y:auto}
+.fm-mv{font-size:10px;padding:2px 18px 2px 6px;border-radius:5px;max-width:92px}
+.fm-i .fm-mv+b{margin-left:4px}
 
 .pt.fol.lbi{margin-left:auto;border-left:1px solid rgba(255,255,255,.1)}
 .pt.fol:not(.lbi){margin-left:0}
@@ -475,7 +492,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.19</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.20</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -554,16 +571,21 @@ function setCat(id,patch){const raw=rawCats();let c=raw.find(x=>x.id===id);if(!c
 const newCatId=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function addCatPrompt(){const n=(prompt('New category name (e.g. Friends, Pros, Rivals)')||'').trim();if(!n)return null;const id=newCatId();setCat(id,{name:n});return id}
 function favPanelHTML(){
-  const cats=favCats(),fol=getAccts().filter(x=>!x.own),inCat=x=>cats.some(c=>c.id===x.cat);
+  const cats=favCats(),all=getAccts().filter(x=>!x.own),inCat=x=>cats.some(c=>c.id===x.cat),map=cache.get('lbmap')||{};
+  const qq=((document.getElementById('fvq')||{}).value||'').trim().toLowerCase(),fol=qq?all.filter(x=>x.id.toLowerCase().includes(qq)):all;
   const opts=cur=>`<option value="">Uncategorised</option>`+cats.map(c=>`<option value="${c.id}" ${c.id===cur?'selected':''}>${esc(c.name)}</option>`).join('');
-  const item=x=>`<div class="fm-i" data-act="acct" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}">${picon(x.ic)}<span>${esc(x.id)}</span><small>${regName(x.reg)}</small><select class="fm-mv" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}" title="Move to category">${opts(inCat(x)?x.cat:'')}</select><b data-act="favrm" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}" title="Remove from favourites">✕</b></div>`;
-  let h=`<div class="fm-top"><span>Favourites</span><button class="lpbtn on" data-act="catnew">＋ Category</button></div>`;
-  const groups=cats.map(c=>({c,items:fol.filter(x=>x.cat===c.id)}));
-  const unc=fol.filter(x=>!inCat(x));
-  groups.forEach(g=>{h+=`<div class="fm-h"><span>${esc(g.c.name)}</span><small>${g.items.length}</small><b data-act="catren" data-c="${g.c.id}" title="Rename">✎</b><b data-act="catdel" data-c="${g.c.id}" title="Delete category">🗑</b></div>`+(g.items.map(item).join('')||'<div class="fm-e">Empty</div>')});
-  if(unc.length||!cats.length)h+=`<div class="fm-h"><span>Uncategorised</span><small>${unc.length}</small></div>`+(unc.map(item).join('')||'<div class="fm-e">No favourites yet. Search a player, then press ☆ Favourite.</div>');
+  const item=x=>{const nm=x.id.split('#'),m=map[x.id.toLowerCase()];return `<div class="fv-r" data-act="acct" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}">${picon(x.ic)||'<span class="fv-noic"></span>'}<span class="fv-n">${esc(nm[0])} <small>#${esc(nm[1]||'')}</small></span><span class="fv-k">${rkCell(m)}</span><span class="fv-ctl"><select class="fm-mv" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}" title="Move to category">${opts(inCat(x)?x.cat:'')}</select><b data-act="favrm" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}" title="Remove from favourites">✕</b></span></div>`};
+  const sec=(title,n,ctl)=>`<div class="fv-h"><span>${title}</span><i>${n}</i>${ctl||''}</div>`;
+  let h='';const groups=cats.map(c=>({c,items:fol.filter(x=>x.cat===c.id)}));const unc=fol.filter(x=>!inCat(x));
+  groups.forEach(g=>{if(qq&&!g.items.length)return;h+=sec(esc(g.c.name),g.items.length,`<span class="fv-hc"><b data-act="catren" data-c="${g.c.id}" title="Rename">✎</b><b data-act="catdel" data-c="${g.c.id}" title="Delete category">🗑</b></span>`)+(g.items.map(item).join('')||'<div class="fv-e">Empty. Move players here with the dropdown on a row.</div>')});
+  if(unc.length||(!cats.length&&!qq))h+=sec('Uncategorised',unc.length)+(unc.map(item).join('')||'<div class="fv-e">No favourites yet. Search a player, then press ☆ Favourite.</div>');
+  if(qq&&!h)h='<div class="fv-e">Nothing matches.</div>';
   return h}
-function showFolMenu(btn){const m=$('#folmenu');m.innerHTML=favPanelHTML();const r=btn.getBoundingClientRect();m.style.left=Math.max(8,Math.min(r.right-300,innerWidth-310))+'px';m.style.top=(r.bottom+4)+'px'}
+function favShellHTML(){const n=getAccts().filter(x=>!x.own).length,c=favCats().length;
+  return `<div class="lb-top"><svg class="lb-ico" width="34" height="34" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><div><b>Favourites</b><small>${n} player${n===1?'':'s'} · ${c} categor${c===1?'y':'ies'}</small></div><button class="lpbtn on" data-act="catnew">＋ Category</button></div>
+   <input id="fvq" placeholder="Search favourites…" autocomplete="off" spellcheck="false"><div class="lb-h fv-hd"><span>Summoner</span><span>Solo/Duo rank</span><span></span></div><div id="fvbody">${favPanelHTML()}</div>`}
+function paintFav(){const m=document.getElementById('folmenu');if(!m||m.hidden||m.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')return;const b=document.getElementById('fvbody');if(b)b.innerHTML=favPanelHTML()}
+function showFolMenu(btn){const m=$('#folmenu'),q=(document.getElementById('fvq')||{}).value||'';m.innerHTML=favShellHTML();const fq=document.getElementById('fvq');if(fq)fq.value=q;const r=btn.getBoundingClientRect();m.style.left=Math.max(8,Math.min(r.right-460,innerWidth-470))+'px';m.style.top=(r.bottom+4)+'px'}
 function favPickHTML(){const cats=favCats(),e=acctOf(curId()),cur=e&&!e.own?(e.cat||''):null;
   const it=(c,n)=>`<div class="fm-i" data-act="favset" data-c="${c}">${cur===c?'✓ ':''}<span>${esc(n)}</span></div>`;
   return `<div class="fm-top"><span>${cur===null?'Add to favourites':'Move / remove'}</span></div>`+it('','Uncategorised')+cats.map(c=>it(c.id,c.name)).join('')+`<div class="fm-i" data-act="favnew"><span>＋ New category…</span></div>`+(cur!==null?`<div class="fm-i" data-act="favrm" data-id="${esc(curId())}" data-reg="${ctx.plat+'|'+ctx.cl}"><span style="color:var(--loss-color)">Remove from favourites</span></div>`:'')}
@@ -572,6 +594,7 @@ function favSet(c){const id=curId();setAcct(id,ctx.plat+'|'+ctx.cl,{rm:0,cat:c,i
 /* leaderboard: Solo/Duo rank of my accounts + favourites */
 const LBTTL=10*60e3;let LBJOB=0,LBSTAT='',LBLAST=0,LBTIMER=null;
 function lbEntry(puuid,ranks){const e=entOf('solo',ranks);return e?{t:Date.now(),puuid,tier:e.tier,rank:e.rank,lp:e.leaguePoints,wins:e.wins,losses:e.losses,v:lpVal(e)}:{t:Date.now(),puuid,v:-1}}
+function rkCell(m){return m&&m.tier?`${rankEmblem(cap(m.tier),22)}<span style="color:${RCOL[cap(m.tier)]||'inherit'}">${cap(m.tier)}${TIERS.indexOf(m.tier)>=7?'':' '+m.rank} - ${m.lp} LP</span>`:`<span style="color:var(--text-dark)">${m&&m.v===-1?'Unranked':'…'}</span>`}
 function paintLB(){const b=document.getElementById('lbbody');if(!b)return;
   const map=cache.get('lbmap')||{},q=(document.getElementById('lbq')||{}).value||'',qq=q.trim().toLowerCase();
   let rows=getAccts().map(x=>({x,m:map[x.id.toLowerCase()]||{v:-2}})).filter(r=>!qq||r.x.id.toLowerCase().includes(qq));
@@ -591,7 +614,7 @@ async function lbRefresh(force){
     try{let pu=map[k]&&map[k].puuid;
       if(!pu){const ac=await api(`/${cl}/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(x.id.slice(0,i))}/${encodeURIComponent(x.id.slice(i+1))}`,2);pu=ac.puuid}
       const rk=await api(`/${plat}/lol/league/v4/entries/by-puuid/${pu}`,2);
-      map=cache.get('lbmap')||{};map[k]=lbEntry(pu,rk);cache.set('lbmap',map)}
+      map=cache.get('lbmap')||{};map[k]=lbEntry(pu,rk);cache.set('lbmap',map);paintFav()}
     catch(e){if(e.code===404){map[k]={t:Date.now(),v:-1}}}
   }
   if(job===LBJOB){LBSTAT='';paintLB()}
@@ -1237,11 +1260,11 @@ document.addEventListener('click',e=>{
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;if(t.tagName==='A')e.preventDefault();const a=t.dataset.act;
  if(a==='role'){F.role=t.dataset.role;renderView()}
  else if(a==='acct'){if(e.target.closest('select'))return;$('#folmenu').hidden=true;$('#lbpanel').hidden=true;$('#favpick').hidden=true;openAcct(t.dataset.id,t.dataset.reg)}
- else if(a==='folmenu'){e.stopPropagation();const m=$('#folmenu');$('#favpick').hidden=true;$('#lbpanel').hidden=true;if(!m.hidden){m.hidden=true}else{showFolMenu(t);m.hidden=false}}
- else if(a==='favrm'){e.stopPropagation();setAcct(t.dataset.id,t.dataset.reg,{rm:1,cat:''});$('#favpick').hidden=true;renderAccts();if(!$('#folmenu').hidden)showFolMenu($('.pt.fol'));if(ctx)renderProfile()}
- else if(a==='catnew'){e.stopPropagation();addCatPrompt();showFolMenu($('.pt.fol'))}
- else if(a==='catren'){e.stopPropagation();const c=rawCats().find(x=>x.id===t.dataset.c),n=(prompt('Rename category',c?c.name:'')||'').trim();if(n)setCat(t.dataset.c,{name:n});showFolMenu($('.pt.fol'))}
- else if(a==='catdel'){e.stopPropagation();const c=rawCats().find(x=>x.id===t.dataset.c);if(confirm('Delete category "'+(c?c.name:'')+'"? Its players move to Uncategorised.')){getAccts().filter(x=>!x.own&&x.cat===t.dataset.c).forEach(x=>setAcct(x.id,x.reg,{cat:''}));setCat(t.dataset.c,{rm:1})}showFolMenu($('.pt.fol'))}
+ else if(a==='folmenu'){e.stopPropagation();const m=$('#folmenu');$('#favpick').hidden=true;$('#lbpanel').hidden=true;if(!m.hidden){m.hidden=true}else{showFolMenu(t);m.hidden=false;lbRefresh().then(paintFav)}}
+ else if(a==='favrm'){e.stopPropagation();setAcct(t.dataset.id,t.dataset.reg,{rm:1,cat:''});$('#favpick').hidden=true;renderAccts();if(!$('#folmenu').hidden)showFolMenu($('.pt.fol:not(.lbi)'));if(ctx)renderProfile()}
+ else if(a==='catnew'){e.stopPropagation();addCatPrompt();showFolMenu($('.pt.fol:not(.lbi)'))}
+ else if(a==='catren'){e.stopPropagation();const c=rawCats().find(x=>x.id===t.dataset.c),n=(prompt('Rename category',c?c.name:'')||'').trim();if(n)setCat(t.dataset.c,{name:n});showFolMenu($('.pt.fol:not(.lbi)'))}
+ else if(a==='catdel'){e.stopPropagation();const c=rawCats().find(x=>x.id===t.dataset.c);if(confirm('Delete category "'+(c?c.name:'')+'"? Its players move to Uncategorised.')){getAccts().filter(x=>!x.own&&x.cat===t.dataset.c).forEach(x=>setAcct(x.id,x.reg,{cat:''}));setCat(t.dataset.c,{rm:1})}showFolMenu($('.pt.fol:not(.lbi)'))}
  else if(a==='lbopen'){e.stopPropagation();const m=$('#lbpanel');$('#folmenu').hidden=true;$('#favpick').hidden=true;if(!m.hidden)m.hidden=true;else showLB(t)}
  else if(a==='lbrefresh'){e.stopPropagation();lbRefresh(true)}
  else if(a==='favpick'){e.stopPropagation();const m=$('#favpick');$('#folmenu').hidden=true;if(!m.hidden)m.hidden=true;else showFavPick(t)}
@@ -1258,8 +1281,8 @@ document.addEventListener('change',e=>{if(e.target.id==='minfile'&&e.target.file
 document.addEventListener('change',e=>{if(e.target.id==='sumn'){SUMF={mode:'last',n:Math.max(1,+e.target.value||40)};renderView()}});
 document.addEventListener('change',e=>{const k=e.target.dataset.f;if(k){F[k]=e.target.value;renderView()}});
 document.addEventListener('click',e=>{const pth=e.composedPath(),has=sel=>pth.some(n=>n.matches&&n.matches(sel));if(!has('#folmenu,.pt.fol'))$('#folmenu').hidden=true;if(!has('#favpick,[data-act=favpick]'))$('#favpick').hidden=true;if(!has('#lbpanel,.pt.lbi'))$('#lbpanel').hidden=true});
-document.addEventListener('input',e=>{if(e.target.id==='lbq')paintLB()});
-document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('fm-mv')){setAcct(e.target.dataset.id,e.target.dataset.reg,{cat:e.target.value});showFolMenu($('.pt.fol'))}});
+document.addEventListener('input',e=>{if(e.target.id==='lbq')paintLB();if(e.target.id==='fvq')paintFav()});
+document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('fm-mv')){setAcct(e.target.dataset.id,e.target.dataset.reg,{cat:e.target.value});showFolMenu($('.pt.fol:not(.lbi)'))}});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#q').focus();$('#q').select()}});
 $('#f').onsubmit=e=>{e.preventDefault();const v=$('#q').value.trim();if(!v)return;location.hash=encodeURIComponent($('#reg').value+'/'+v);load(v,$('#reg').value);$('#q').value='';$('#q').blur()};
 renderAccts();
