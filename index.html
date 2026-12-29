@@ -801,7 +801,7 @@ header{display:block;padding:0}
 .bd-s .bd-l{position:absolute;left:0;right:0;bottom:-1px;text-align:center;font-size:10px;font-weight:800;color:#fff;background:rgba(0,0,0,.65);border-radius:0 0 7px 7px}.bd-ar{color:#6b6d82;font-size:18px}
 .bd-stp{display:flex;flex-direction:column;gap:6px}.bd-sm{width:34px;height:34px;font-size:15px}
 #bpk{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center}.bpk-b{background:#1c1c25;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:16px;width:min(560px,92vw);max-height:80vh;display:flex;flex-direction:column;gap:10px}.bpk-b h3{margin:0;font-size:14px}.bpk-b input{background:#15151c;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:8px 10px;color:var(--text-main);font:inherit;font-size:13px}.bpk-g{display:flex;flex-wrap:wrap;gap:6px;overflow-y:auto;max-height:46vh}.bpk-g button{width:44px;height:44px;padding:0;border-radius:7px;border:1px solid rgba(255,255,255,.1);background:#15151c;cursor:pointer;position:relative;color:#fff;font-weight:800;font-family:inherit}.bpk-g button img{width:100%;height:100%;border-radius:6px;display:block}.bpk-g button:hover{border-color:#a5a8f5}.bpk-f{display:flex;gap:8px;justify-content:flex-end}
-.mtm{position:fixed;z-index:60;background:#23232e;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:4px;display:flex;flex-direction:column;gap:2px;min-width:118px;box-shadow:0 8px 24px rgba(0,0,0,.5)}.mtm button{background:none;border:0;text-align:left;font-size:12px;font-weight:700;padding:7px 10px;border-radius:5px;color:#cfd0dc;cursor:pointer;font-family:inherit}.mtm button:hover{background:rgba(255,255,255,.08)}.mtm .c{color:#6FC98D}.mtm .d{color:#ff6b6b}.mtm .f{color:#f0c040}
+.mtm{position:fixed;z-index:60;background:#23232e;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:4px;display:flex;flex-direction:column;gap:2px;min-width:118px;box-shadow:0 8px 24px rgba(0,0,0,.5)}.mtm button{background:none;border:0;text-align:left;font-size:12px;font-weight:700;padding:7px 10px;border-radius:5px;color:#cfd0dc;cursor:pointer;font-family:inherit}.mtm button:hover{background:rgba(255,255,255,.08)}.mtm .mtr{display:flex;align-items:center}.mtm .mtr .mtb{flex:1}.mtm .mte{padding:6px 8px;color:#8e90a6}.mtm .mtb{display:flex;align-items:center;gap:8px;white-space:nowrap}.mtd{width:10px;height:10px;border-radius:50%;flex:none}.mtm .mtin{background:#15151c;border:1px solid rgba(255,255,255,.14);border-radius:6px;color:#fff;font:inherit;font-size:12px;padding:7px 8px;width:100%;box-sizing:border-box}.mtcl{display:flex;align-items:center;gap:8px;font-size:12px;color:#cfd0dc;padding:4px 2px}.mtcl input{width:34px;height:24px;padding:0;border:0;background:none;cursor:pointer}.mtbr{display:flex;gap:2px}.mtbr button{flex:1;text-align:center!important;justify-content:center}
 .mu-nt{margin-top:16px;border-top:1px solid rgba(255,255,255,.08);padding-top:14px}.mu-nh{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12px;font-weight:800;letter-spacing:.04em;color:#b9bccf}.mu-nh img{width:28px;height:28px;border-radius:6px}.mu-nh button{margin-left:auto}.mu-nt textarea{width:100%;min-height:96px;resize:vertical;background:#15151c;border:1px solid rgba(255,255,255,.1);border-radius:8px;color:var(--text-main);font:inherit;font-size:13px;padding:10px;box-sizing:border-box}
 
 .mu-fl{width:104px;height:200px;margin-top:26px;background:rgba(255,255,255,.04);border:1px solid var(--hb);border-radius:8px;color:var(--text-main);font-weight:700;font-size:13px;cursor:pointer}.mu-fl span{display:block;font-size:26px;font-weight:300}
@@ -881,7 +881,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.94</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.95</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -1165,7 +1165,12 @@ let MTN=null;
 const MTK=(syn,sel,opp)=>(syn?'S':'M')+'|'+sel+'|'+opp;
 const mtAll=()=>cache.get('mutag')||{};
 function mtSave(k,patch){const o=mtAll();o[k]={...(o[k]||{}),...patch,at:Date.now()};cache.set('mutag',o)}
-const MTL={c:'Counter',d:'Countered',f:'Fake counter'};
+const MTDEF=[{id:'c',n:'Counter',c:'#6FC98D'},{id:'d',n:'Countered',c:'#ff6b6b'},{id:'f',n:'Fake counter',c:'#f0c040'}];
+const mtDefs=()=>{const x=cache.get('mutagdef');return x&&Array.isArray(x.list)?x.list:MTDEF};
+const mtDefSave=l=>cache.set('mutagdef',{list:l,at:Date.now()});
+const mtCol=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#a5a8f5';
+const mtSty=c=>{c=mtCol(c);return `color:${c};background:${c}24;border-color:${c}59`};
+const mtFind=id=>mtDefs().find(x=>x.id===id);
 document.addEventListener('input',e=>{const n=e.target;if(n&&n.classList&&n.classList.contains('bd-ti')){clearTimeout(n._t);n._t=setTimeout(()=>btSave(n),250);return}if(n&&n.id==='bpq'&&BPK){BPK.q=n.value;bpkGrid();return}if(n&&n.id==='mtnote'){clearTimeout(n._t);n._t=setTimeout(()=>mtSave(n.dataset.k,{n:n.value}),250)}});
 document.addEventListener('focusout',e=>{const n=e.target;if(n&&n.classList&&n.classList.contains('bd-ti')){clearTimeout(n._t);btSave(n);return}if(n&&n.id==='mtnote'){clearTimeout(n._t);mtSave(n.dataset.k,{n:n.value})}});
 /* Full List row: mouse wheel and middle-button drag scroll sideways */
@@ -2091,7 +2096,7 @@ function vMatchBody(sel){
   const all=Object.values(by).filter(e=>e.n>=2&&(!q||cdisp2(e.c).toLowerCase().includes(q))).map(e=>({...e,wr:e.w/e.n*100,dl:e.w/e.n*100-base,gv:e.gn?e.gd/e.gn:null}));
   const good=all.filter(e=>e.dl>0).sort((a,b)=>b.dl-a.dl||b.n-a.n).slice(0,5),bad=all.filter(e=>e.dl<0).sort((a,b)=>a.dl-b.dl||b.n-a.n).slice(0,5);
   const MT=mtAll(),mkey=e=>MTK(syn,sel,e.c);
-  const tag=e=>{const x=MT[mkey(e)],t=x&&x.t;return `<i class="mu-t ${t||'nt'}" data-act="mtag" data-k="${esc(mkey(e))}" title="Click to set a tag${e.gv!=null?` (avg gold diff @15: ${e.gv>0?'+':''}${Math.round(e.gv)})`:''}">${t?MTL[t]:'–'}</i>`};
+  const tag=e=>{const x=MT[mkey(e)],t=x&&x.t;const df=t&&mtFind(t);return `<i class="mu-t ${df?'':'nt'}" ${df?`style="${mtSty(df.c)}"`:''} data-act="mtag" data-k="${esc(mkey(e))}" title="Click to set a tag${e.gv!=null?` (avg gold diff @15: ${e.gv>0?'+':''}${Math.round(e.gv)})`:''}">${df?esc(df.n):'–'}</i>`};
   const card=(e,g)=>`<div class="mu-k ${MTN===mkey(e)?'sel':''}"><div class="mu-cv" data-act="mnote" data-k="${esc(mkey(e))}" style="background-image:url(${CDN}img/champion/centered/${e.c}_0.jpg)" title="${esc(cdisp2(e.c))}: ${e.w}W-${e.n-e.w}L. Click to open your note">${(MT[mkey(e)]||{}).n&&(MT[mkey(e)].n||'').trim()?'<i class="mu-nd"></i>':''}<div class="mu-ov"><b class="${e.dl>=0?'g':'b'}">${e.dl>0?'+':''}${e.dl.toFixed(1)}%</b><small><i class="wl w">${e.w}W</i> <i class="wl l">${e.n-e.w}L</i></small></div></div>${tag(e)}</div>`;
   const slots=(l,g)=>l.map(e=>card(e,g)).join('');
   const rbtn=r=>`<button class="${effR===r?'on':''}" data-act="mur" data-r="${r}" title="${r==='all'?'All roles':ROLES[r]}">${RICO(r)}</button>`;
@@ -2101,7 +2106,7 @@ function vMatchBody(sel){
    ${MUFULL?`<div class="mu-x"><div class="mu-xh"><span class="mu-l g">${syn?'GOOD WITH':'GOOD AGAINST'}</span><button class="mu-col" data-act="mufull">Collapse ▴</button></div><div class="mu-xr">${allSorted.map(e=>card(e,e.dl>=0)).join('')||'<div class="empty">Not enough games (2+ needed per champion).</div>'}</div></div>`:`<div class="mu-g"><div><div class="mu-l g">${syn?'GOOD WITH':'GOOD AGAINST'}</div><div class="mu-row">${slots(good,true)}</div></div>
    <button class="mu-fl" data-act="mufull"><span>+</span>Full List</button>
    <div><div class="mu-l b">${syn?'BAD WITH':'BAD AGAINST'}</div><div class="mu-row">${slots(bad,false)}</div></div></div>`}
-${MTN&&MTN.startsWith((syn?'S':'M')+'|'+sel+'|')?(()=>{const oc=MTN.split('|').slice(2).join('|'),x=MT[MTN]||{};return `<div class="mu-nt"><div class="mu-nh"><img src="${loadArt(oc)}" alt=""><span>${esc(cdisp2(sel)).toUpperCase()} ${syn?'WITH':'VS'} ${esc(cdisp2(oc)).toUpperCase()}${x.t?` · <span class="mu-t ${x.t}" style="padding:3px 8px">${MTL[x.t]}</span>`:''}</span><button data-act="mnclose">Close</button></div><textarea id="mtnote" data-k="${esc(MTN)}" placeholder="Your own notes on this matchup…">${esc(x.n||'')}</textarea></div>`})():''}
+${MTN&&MTN.startsWith((syn?'S':'M')+'|'+sel+'|')?(()=>{const oc=MTN.split('|').slice(2).join('|'),x=MT[MTN]||{};return `<div class="mu-nt"><div class="mu-nh"><img src="${loadArt(oc)}" alt=""><span>${esc(cdisp2(sel)).toUpperCase()} ${syn?'WITH':'VS'} ${esc(cdisp2(oc)).toUpperCase()}${x.t&&mtFind(x.t)?` · <span class="mu-t" style="padding:3px 8px;${mtSty(mtFind(x.t).c)}">${esc(mtFind(x.t).n)}</span>`:''}</span><button data-act="mnclose">Close</button></div><textarea id="mtnote" data-k="${esc(MTN)}" placeholder="Your own notes on this matchup…">${esc(x.n||'')}</textarea></div>`})():''}
 </div>`;
 }
 function vPeers(){
@@ -2216,10 +2221,21 @@ document.addEventListener('click',e=>{
   const mm0=document.getElementById('mtmenu');if(mm0&&!e.target.closest('#mtmenu'))mm0.remove();
   const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
   const keepSc=fn=>{const r=document.querySelector('.mu-xr'),sc=r?r.scrollLeft:0;fn();const r2=document.querySelector('.mu-xr');if(r2)r2.scrollLeft=sc};
+  const mtDraw=(m,k,editId)=>{m.dataset.k=k;
+    if(editId){const d=mtFind(editId)||{n:'',c:'#a5a8f5'};
+      m.innerHTML=`<input id="mtn" class="mtin" value="${esc(d.n)}" maxlength="24" placeholder="Tag name" autocomplete="off" spellcheck="false"><label class="mtcl"><input id="mtc" type="color" value="${mtCol(d.c)}"> Colour</label><div class="mtbr"><button data-act="mtsave" data-id="${esc(editId)}">Save</button><button data-act="mtdel" data-id="${esc(editId)}" style="color:#ff6b6b">Delete</button><button data-act="mtback">Back</button></div>`;
+    }else m.innerHTML=mtDefs().map(d=>`<div class="mtr"><button class="mtb" data-act="mtset" data-v="${esc(d.id)}" data-k="${esc(k)}" style="color:${mtCol(d.c)}"><i class="mtd" style="background:${mtCol(d.c)}"></i>${esc(d.n)}</button><button class="mte" data-act="mtedit" data-id="${esc(d.id)}" title="Edit this tag">✎</button></div>`).join('')+`<button class="mtb" data-act="mtset" data-v="" data-k="${esc(k)}">Empty</button><button class="mtb" data-act="mtnew" style="color:#a5a8f5">+ New tag</button>`;
+    m.style.top=Math.max(8,Math.min(parseFloat(m.style.top)||0,innerHeight-m.offsetHeight-8))+'px'};
   if(a==='mtag'){e.stopPropagation();const k=t.dataset.k;const m=document.createElement('div');m.id='mtmenu';m.className='mtm';
-    m.innerHTML=[['c','Counter'],['d','Countered'],['f','Fake counter'],['','Empty']].map(([v,l])=>`<button class="${v}" data-act="mtset" data-v="${v}" data-k="${esc(k)}">${l}</button>`).join('');
-    document.body.appendChild(m);const b=t.getBoundingClientRect();m.style.left=Math.min(b.left,innerWidth-140)+'px';m.style.top=Math.min(b.bottom+4,innerHeight-m.offsetHeight-8)+'px';return}
+    document.body.appendChild(m);const b=t.getBoundingClientRect();m.style.left=Math.min(b.left,innerWidth-190)+'px';m.style.top=(b.bottom+4)+'px';mtDraw(m,k);return}
   if(a==='mtset'){mtSave(t.dataset.k,{t:t.dataset.v});const m=document.getElementById('mtmenu');if(m)m.remove();keepSc(renderView);return}
+  if(a==='mtedit'||a==='mtback'||a==='mtnew'||a==='mtsave'||a==='mtdel'){const m=document.getElementById('mtmenu');if(!m)return;const k=m.dataset.k;
+    if(a==='mtedit'){mtDraw(m,k,t.dataset.id)}
+    else if(a==='mtback'){mtDraw(m,k)}
+    else if(a==='mtnew'){const l=mtDefs().map(x=>({...x})),id='t'+Date.now().toString(36);l.push({id,n:'New tag',c:'#a5a8f5'});mtDefSave(l);mtDraw(m,k,id)}
+    else if(a==='mtsave'){const n=(document.getElementById('mtn').value||'').trim(),c=document.getElementById('mtc').value;const l=mtDefs().map(x=>x.id===t.dataset.id?{...x,n:n||x.n,c:mtCol(c)}:{...x});mtDefSave(l);mtDraw(m,k);keepSc(renderView)}
+    else if(a==='mtdel'){mtDefSave(mtDefs().filter(x=>x.id!==t.dataset.id).map(x=>({...x})));mtDraw(m,k);keepSc(renderView)}
+    return}
   if(a==='mnote'){MTN=MTN===t.dataset.k?null:t.dataset.k;keepSc(renderView);if(MTN)setTimeout(()=>{const n=document.getElementById('mtnote');if(n)n.scrollIntoView({block:'nearest',behavior:'smooth'})},50);return}
   if(a==='bedit'){BEDIT=!BEDIT;const y=scrollY;renderView();scrollTo(0,y);return}
   if(a==='bopen'){const d=t.dataset;if(d.kind==='grp'){const g=bGroups(bAll()[BLDC]||{})[+d.gi]||{};bpkOpen({kind:/^\s*boots?\s*$/i.test(g.t||'')?'boots':'item',grp:1,gi:+d.gi,c:BLDC,i:0,j:+d.j||0,q:''})}else bpkOpen({kind:d.kind,c:BLDC,i:+d.i||0,j:+d.j||0,q:''});return}
@@ -2322,7 +2338,7 @@ import {getFirestore,collection,doc,getDocs,setDoc,deleteDoc} from "https://www.
 const app=initializeApp({apiKey:"AIzaSyBiLTZjhti-S_04MWQAfEo-1uV_mcDuElk",authDomain:"new-dawn-f152e.firebaseapp.com",projectId:"new-dawn-f152e",storageBucket:"new-dawn-f152e.firebasestorage.app",messagingSenderId:"656933616043",appId:"1:656933616043:web:d5063bbb2f0b158e6bbaee"});
 const auth=getAuth(app),db=getFirestore(app),btn=document.querySelector('#auth');
 let user=null,ready=false;const timers={};
-const synced=k=>/^(lp_|auto_|autof_|min_|rks$|mutag$|mubuild$|accounts$|favcats$)/.test(k);
+const synced=k=>/^(lp_|auto_|autof_|min_|rks$|mutag$|mubuild$|mutagdef$|accounts$|favcats$)/.test(k);
 const ref=k=>doc(db,'users',user.uid,'data',k);
 const rd=k=>{try{return JSON.parse(localStorage.getItem('aya2_'+k))}catch{return null}};
 function mergeRks(a,b){const o=JSON.parse(JSON.stringify(a));for(const id in b){const s=o[id]??(o[id]={});for(const pu in b[id])if(!s[pu]||(b[id][pu][2]||0)<(s[pu][2]||0))s[pu]=b[id][pu]}return o}
