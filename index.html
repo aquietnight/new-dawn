@@ -527,6 +527,35 @@ header{display:block;padding:0}
 .pg-f{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-top:1px solid var(--border);font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:.4px}
 .pg-f>span:last-child{flex-direction:row;align-items:baseline;gap:8px}.pg-f b{color:var(--text-main)}
 .pg-e,.pg-m{padding:12px 16px;font-size:11px;color:var(--text-muted)}.pg-m{padding-top:0;color:var(--text-dark)}
+
+/* ===== harmonised look: one surface, one border, one radius, one title style ===== */
+:root{--hs:#1c1c25;--hb:rgba(255,255,255,.07);--hr:14px;--hgap:14px}
+.card,.card.flush,.pcard,.st2,#lbpanel,#folmenu,#favpick,.role-filters,.date-header,.match-card{background:var(--hs);border:1px solid var(--hb);border-radius:var(--hr);box-shadow:none}
+#lbpanel,#folmenu,#favpick{box-shadow:0 16px 40px rgba(0,0,0,.55)}
+.card::before{display:none}
+.card,.card.flush,.st2{margin-bottom:var(--hgap)}
+.col-left,.col-right{display:flex;flex-direction:column}
+.col-left>.card,.col-right>.card{margin-bottom:var(--hgap)}
+.layout-grid{gap:var(--hgap)}
+.card-header,.card h2,.st2-t,.lb-top b,.fv-top b{padding:16px 18px 8px;border-bottom:none;font-size:12px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:#a9aef2;margin:0}
+.st2-t{padding:0}
+.card-header{padding:16px 18px 8px}
+.card.flush .card-header+*{margin-top:2px}
+.st2{padding:16px 18px}
+.role-filters{padding:4px;margin:0}
+.history-controls{margin:0 0 var(--hgap)}
+.date-header{margin:var(--hgap) 0 8px;padding:10px 14px;background:var(--hs)}
+.date-header .dh-badge{background:rgba(255,255,255,.06)}
+.match-card{margin-bottom:8px;background:var(--hs);border-color:var(--hb)}
+.match-card.win{background:linear-gradient(90deg,rgba(111,201,141,.09),var(--hs) 45%);border-color:var(--hb);border-left:3px solid var(--win-color)}
+.match-card.loss{background:linear-gradient(90deg,rgba(226,130,122,.09),var(--hs) 45%);border-color:var(--hb);border-left:3px solid var(--loss-color)}
+.match-card.remake{background:var(--hs);border-color:var(--hb)}
+.lpbtn{font-size:10px;font-weight:700;padding:4px 9px;border-radius:8px;letter-spacing:.3px;text-transform:uppercase}
+.st2-f .lpbtn{font-size:10px;padding:4px 9px}
+.finput,.fselect,.hist-sel select{border-radius:10px}
+/* labels + numbers */
+.sbi-lbl,.lbl,.st2-kl,.lb-h,.fv-hd{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text-muted)}
+.st2-kv,.st2-pv,.st2-gp b,.sbi-val,.g-val,.val{font-family:'Rajdhani',sans-serif;font-weight:800}
 </style>
 </head>
 <body>
@@ -553,7 +582,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.29</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.30</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
