@@ -780,7 +780,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.51</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.52</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -1453,7 +1453,7 @@ function drawScore(){
    <div class="sc-tabs">${sc.groups.map(x=>`<button class="${x.k===g.k?'on':''}" data-act="sctab" data-k="${x.k}">${x.t}</button>`).join('')}</div>
    <div class="sc-pn"><h4>${g.t}</h4><div class="sc-g" style="color:${GCOL[g.g]}">${g.g}</div>${oppH}
    <div class="sc-h"><span>YOUR STATS</span><span>POINTS</span></div>${g.rows.map(r=>`<div class="sc-r"><b>${r.val}</b><span>${r.l}</span>${f(r.pts)}</div>`).join('')}${miss}</div>
-   <div class="sc-ft">Base ${SBASE} + points of all groups = ${sc.total.toFixed(2)} (max 100)</div></div>`;
+   <div class="sc-ft">Estimated from the points of every tab (fitted to a reference game), max 100</div></div>`;
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=$('#scdlg');if(d)d.hidden=true}});
 (function(){let tip=null;const el=()=>tip||(tip=Object.assign(document.createElement('div'),{id:'wrtip'}),document.body.appendChild(tip),tip);
