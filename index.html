@@ -701,6 +701,14 @@ header{display:block;padding:0}
 .mind-h button{background:transparent;border:0;color:var(--text-muted);cursor:pointer;padding:2px 6px}
 .mind-b p{margin:6px 0;font-size:13px}.mind-s{font-size:11px!important;color:var(--text-muted)}
 .mind-a{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.mind-a button{font-size:12px;padding:7px 12px;border-radius:9px}.mind-d{color:#ff8a8a}
+
+#ddtip{background:#101015;border-radius:12px;padding:12px 14px;width:310px}
+.tt-h{padding-bottom:9px;margin-bottom:9px;border-bottom:1px solid rgba(255,255,255,.1)}
+.tt-h img{border-radius:9px}.tt-g{font-size:15px}
+.tt-st{margin:0 0 6px}.tt-st>div{display:flex;align-items:center;gap:6px;line-height:1.6;font-size:13px;color:#fff}.tt-st>div svg{flex:none}.tt-st>div b{font-weight:800}
+.tt-p{font-weight:800;color:#fff;margin-top:6px}.tt-gold{color:#e0b15c;font-weight:700}
+.tt-rn{display:flex;gap:8px;margin:6px 0;align-items:flex-start}.tt-rn img{width:24px;height:24px;flex:none}.tt-rn span{font-size:11px;line-height:1.35}.tt-rn b{color:#fff}
+.dg-o img{flex:none;filter:drop-shadow(0 0 3px rgba(0,0,0,.4))}
 </style>
 </head>
 <body>
@@ -727,7 +735,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.45</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.46</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -876,26 +884,38 @@ function sbAttach(panel){
 ['lbpanel','folmenu'].forEach(id=>{const p=document.getElementById(id);new MutationObserver(()=>{if(!p.querySelector('.sbt')&&p.querySelector('#lbbody,#fvbody'))sbAttach(p)}).observe(p,{childList:true});new MutationObserver(()=>{const b=p.querySelector('#lbbody,#fvbody');if(b&&!p.hidden)requestAnimationFrame(()=>b.dispatchEvent(new Event('scroll')))}).observe(p,{attributes:true,attributeFilter:['hidden']})});
 
 /* ---------- hover tooltips for items, summoner spells and runes (Data Dragon text) ---------- */
+const STI={ad:['#f0883e','<path d="M13 2l1 4-7 7-2-2zM3 11l-1 3 3-1"/>'],le:['#ff6b6b','<path d="M3 2h9v6l-4.5 6L3 8z"/>'],cr:['#ff6b6b','<path d="M3 3l6 6V5l3 6H6l-3-8z"/>'],ap:['#b48cff','<path d="M8 1l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>'],ar:['#e0b15c','<path d="M8 1l6 2v5c0 3-3 6-6 7-3-1-6-4-6-7V3z"/>'],mr:['#7fd8ff','<path d="M8 1l6 2v5c0 3-3 6-6 7-3-1-6-4-6-7V3z"/>'],hp:['#3fbf8f','<path d="M8 14S2 10 2 6a3 3 0 016-1 3 3 0 016 1c0 4-6 8-6 8z"/>'],mp:['#4aa8e0','<path d="M8 1S3 7 3 10a5 5 0 0010 0c0-3-5-9-5-9z"/>'],as:['#e8d66a','<path d="M9 1L3 9h4l-1 6 7-9H9z"/>'],ah:['#a5a8f5','<circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 4v4l3 2" fill="none" stroke="currentColor" stroke-width="1.6"/>'],ms:['#e8e8f0','<path d="M2 9h8M6 5l4 4-4 4M12 3v10" fill="none" stroke="currentColor" stroke-width="1.8"/>'],ls:['#ff6b6b','<path d="M8 14S2 10 2 6a3 3 0 016-1 3 3 0 016 1c0 4-6 8-6 8z"/>'],pen:['#f0883e','<path d="M8 1l2 6-2 8-2-8z"/>'],gold:['#e0b15c','<circle cx="8" cy="8" r="6"/>'],def:['#9a9aa8','<circle cx="8" cy="8" r="3"/>']};
+function stIcon(lab){const k=/attack damage/i.test(lab)?'ad':/lethality/i.test(lab)?'le':/crit/i.test(lab)?'cr':/ability power/i.test(lab)?'ap':/magic resist/i.test(lab)?'mr':/armor/i.test(lab)&&!/pen/i.test(lab)?'ar':/mana/i.test(lab)?'mp':/health|heal and shield/i.test(lab)?'hp':/attack speed/i.test(lab)?'as':/haste/i.test(lab)?'ah':/move/i.test(lab)?'ms':/life ?steal|omnivamp/i.test(lab)?'ls':/pen/i.test(lab)?'pen':/gold/i.test(lab)?'gold':'def';
+  return `<svg width="13" height="13" viewBox="0 0 16 16" fill="${STI[k][0]}" style="color:${STI[k][0]}">${STI[k][1]}</svg>`}
 function ddHtml(h){
   h=String(h||'').replace(/<\/?mainText>/g,'');
-  h=h.replace(/<stats>([\s\S]*?)<\/stats>/,(_,b)=>'<div class="tt-st">'+b.split(/<br\s*\/?>/).filter(x=>x.trim()).map(l=>{
-    const lab=l.replace(/<[^>]+>/g,''),c=/health|mana regen|heal/i.test(lab)&&!/mana/i.test(lab)?'#3fbf8f':/mana/i.test(lab)?'#4aa8e0':/attack damage/i.test(lab)?'#f0883e':/ability power/i.test(lab)?'#b48cff':/armor/i.test(lab)?'#e0b15c':/magic resist/i.test(lab)?'#7fd8ff':/crit/i.test(lab)?'#ff6b6b':/attack speed/i.test(lab)?'#e8d66a':'#fff';
-    return `<div style="--c:${c}">${l.replace(/<attention>/g,'<b>').replace(/<\/attention>/g,'</b>').replace(/<(?!\/?b>)[^>]+>/g,'')}</div>`}).join('')+'</div>');
-  h=h.replace(/<(passive|active|unique)>([\s\S]*?)<\/\1>/g,'<b class="tt-k">$2</b>')
-     .replace(/<(keyword\w*|status|scale\w+|magicDamage|physicalDamage|trueDamage|healing|shield|speed|lifeSteal|OnHit|onHit)[^>]*>([\s\S]*?)<\/\1>/gi,'<span class="tt-b">$2</span>')
+  let st='';
+  h=h.replace(/<stats>([\s\S]*?)<\/stats>/,(_,b)=>{st='<div class="tt-st">'+b.split(/<br\s*\/?>/).filter(x=>x.trim()).map(l=>{
+    const lab=l.replace(/<[^>]+>/g,''),c=STI[/attack damage/i.test(lab)?'ad':/lethality/i.test(lab)?'le':/crit/i.test(lab)?'cr':/ability power/i.test(lab)?'ap':/magic resist/i.test(lab)?'mr':/armor/i.test(lab)?'ar':/mana/i.test(lab)?'mp':/health|heal/i.test(lab)?'hp':/attack speed/i.test(lab)?'as':'def'][0];
+    const m=l.match(/<attention>([\s\S]*?)<\/attention>\s*([\s\S]*)/);
+    return `<div>${stIcon(lab)}${m?`<b style="color:${c}">${m[1]}</b> <span>${m[2].replace(/<[^>]+>/g,'')}</span>`:`<span>${lab}</span>`}</div>`}).join('')+'</div>';return ''});
+  h=h.replace(/<(passive|active|unique)>([\s\S]*?)<\/\1>/g,'<div class="tt-p">$2</div>')
+     .replace(/<goldGain>([\s\S]*?)<\/goldGain>/g,'<span class="tt-gold">$1</span>')
+     .replace(/<(keyword\w*|status|scale\w+|magicDamage|physicalDamage|trueDamage|healing|shield|speed|lifeSteal|OnHit|onHit)[^>]*>([\s\S]*?)<\/\1>/gi,'<span class="tt-b">$1$2</span>'.replace('$1',''))
      .replace(/<(rules|flavorText)>([\s\S]*?)<\/\1>/g,'<i class="tt-m">$2</i>')
      .replace(/<attention>([\s\S]*?)<\/attention>/g,'<b>$1</b>')
-     .replace(/<br\s*\/?>/g,'<br>').replace(/<li>/g,'<br>').replace(/<\/li>/g,'')
-     .replace(/<(?!\/?(b|i|br|span|div)\b)[^>]+>/g,'');
-  return h;
+     .replace(/<li>/g,'<br>').replace(/<\/li>/g,'')
+     .replace(/<br\s*\/?>/g,'<br>')
+     .replace(/<(?!\/?(b|i|br|span|div)\b)[^>]+>/g,'')
+     .replace(/(<br>\s*)+(<div class="tt-p">)/g,'$2').replace(/(<\/div>)(\s*<br>)+/g,'$1').replace(/(<br>\s*){2,}/g,'<br>').replace(/^(\s*<br>)+/,'');
+  return st+h;
 }
 function ttFor(img){
   const src=img.getAttribute('src')||'';let m;
   if(m=src.match(/\/img\/item\/(\d+)\.png/)){const it=DATA.item[m[1]];if(!it)return null;
-    return `<div class="tt-h"><img src="${src}" alt=""><div><b>${esc(it.name)}</b>${it.gold&&it.gold.total?`<span class="tt-g">${it.gold.total}g</span>`:''}</div></div><div class="tt-b2">${ddHtml(it.description)}</div>`}
+    return `<div class="tt-h"><img src="${src}" alt=""><div><b>${esc(it.name)}</b>${it.gold&&it.gold.total?`<span class="tt-g">${it.gold.total.toLocaleString('en')}g</span>`:''}</div></div><div class="tt-b2">${ddHtml(it.description)}</div>`}
   if(m=src.match(/\/img\/spell\/([\w]+\.png)/)){const sp=Object.values(DATA.spell).find(x=>x.img===m[1]);if(!sp)return null;
     return `<div class="tt-h"><img src="${src}" alt=""><div><b>${esc(sp.name)}</b></div></div><div class="tt-b2">${esc(sp.desc||'')}</div>`}
-  if(m=src.match(/\/img\/(perk-images\/[^"']+\.png)/)){const pk=Object.values(DATA.perk).find(x=>x.icon===m[1]);if(!pk)return null;
+  if(m=src.match(/\/img\/(perk-images\/[^"']+\.png)/)){
+    const sty=Object.values(DATA.style).find(x=>x.icon===m[1]);
+    if(sty){const picks=(img.dataset.rn||'').split(',').filter(Boolean).map(id=>DATA.perk[id]).filter(Boolean);
+      return `<div class="tt-h"><img src="${src}" alt=""><div><b>${esc(sty.name)}</b><span class="tt-m">Rune tree</span></div></div><div class="tt-b2">${picks.length?picks.map(p=>`<div class="tt-rn"><img src="${CDN}img/${p.icon}" alt=""><span><b>${esc(p.name)}</b><br>${ddHtml(p.desc)}</span></div>`).join(''):'Tree of the selected secondary runes.'}</div>`}
+    const pk=Object.values(DATA.perk).find(x=>x.icon===m[1]);if(!pk)return null;
     return `<div class="tt-h"><img src="${src}" alt=""><div><b>${esc(pk.name)}</b></div></div><div class="tt-b2">${ddHtml(pk.desc)}</div>`}
   if(m=src.match(/\/img\/champion\/(\w+)\.png/)){const c=Object.values(DATA.champ).find(x=>x.id===m[1]);if(!c)return null;
     return `<div class="tt-h"><img src="${src}" alt=""><div><b>${esc(c.name)}</b><span class="tt-m">${esc(c.title||'')}</span></div></div><div class="tt-b2"><div class="tt-st"><div style="--c:#a5a8f5"><b>${esc((c.tags||[]).join(' · '))}</b>${c.res?' · '+esc(c.res):''}</div></div>${esc(c.blurb||'')}</div>`}
@@ -953,6 +973,8 @@ const cdisp=id=>DATA.champ[id]?.name||'?';
 const spImg=id=>DATA.spell[id]?`<img src="${CDN}${DD}/img/spell/${DATA.spell[id].img}" title="${esc(DATA.spell[id].name)}" alt="">`:'<img alt="">';
 const pkImg=id=>DATA.perk[id]?`<img src="${CDN}img/${DATA.perk[id].icon}" title="${esc(DATA.perk[id].name)}" alt="">`:'<img alt="">';
 const stImg=id=>DATA.style[id]?`<img src="${CDN}img/${DATA.style[id].icon}" title="${esc(DATA.style[id].name)}" alt="">`:'<img alt="">';
+const isBoots=i=>!!(i&&DATA.item[i]&&(DATA.item[i].tags||[]).includes('Boots'));
+function itemsOrd(it){const main=it.slice(0,6),bi=main.findIndex(isBoots),out=[];if(bi>=0)out.push(main[bi]);main.forEach((i,k)=>{if(i&&k!==bi)out.push(i)});while(out.length<6)out.push(0);out.push(it[6]||0);return out}
 const itemTitle=i=>esc(DATA.item[i]?.name||'Item '+i);
 
 /* ---------- helpers ---------- */
@@ -1446,7 +1468,7 @@ function cardHTML(m){
   const imp=impact(m)[p.pid],scv=m._impS[p.pid],col=scCol(scv),C=2*Math.PI*17;
   const open=OPEN.has(m.id),vm=m.dur?(p.v/(m.dur/60)).toFixed(1):'0.0';
   const sp=id=>DATA.spell[id]?`<img src="${CDN}${DD}/img/spell/${DATA.spell[id].img}" title="${esc(DATA.spell[id].name)}" alt="">`:'<img alt="">';
-  const sty=DATA.style[p.ps]?`<img src="${CDN}img/${DATA.style[p.ps].icon}" title="${esc(DATA.style[p.ps].name)}" alt="">`:'<img alt="">';
+  const sty=DATA.style[p.ps]?`<img src="${CDN}img/${DATA.style[p.ps].icon}" data-rn="${((p.rn&&p.rn[1]&&p.rn[1][1])||[]).join(',')}" alt="">`:'<img alt="">';
   const rimg=POS[p.r]?`<img class="m2-rb" src="${roleImg(p.r)}" alt="" onerror="this.style.display='none'">`:'';
   const orb=o=>POS[o.r]?`<img class="m2-rb" src="${roleImg(o.r)}" alt="" onerror="this.style.display='none'">`:'';
   const lp=(()=>{const x=LPMAP.get(m.id);return x&&x.lp!=null?`<span class="m2-lp" style="color:${x.lp>=0?'var(--win-color)':'var(--loss-color)'}">${x.lp>0?'+':''}${x.lp} LP</span>`:''})();
@@ -1456,7 +1478,7 @@ function cardHTML(m){
    <div class="m2-k"><div class="m2-kda">${p.k} <span>/</span> <i>${p.d}</i> <span>/</span> ${p.a}</div><span class="m2-tp ${tq[1]}" title="Team rating from the team's total kills/deaths/assists">${tq[0]}</span></div>
    <div class="m2-s"><b style="color:${kdaTx(r)}">${fmtR(r)} KDA</b><small>${vm} VS/m</small><small>${kp}% KP</small><small class="m2-lob" data-lob="${m.id}">${lobHTML(m)}</small></div>
    <div class="m2-r">${pkImg(p.ks)}${sty}${sp(p.sp[0])}${sp(p.sp[1])}</div>
-   <div class="m2-i">${p.it.map(i=>i?`<img src="${iimg(i)}" title="${itemTitle(i)}" alt="">`:'<i></i>').join('')}</div>
+   <div class="m2-i">${itemsOrd(p.it).map(i=>i?`<img src="${iimg(i)}" title="${itemTitle(i)}" alt="">`:'<i></i>').join('')}</div>
    <div class="m2-v">${opp?`<span>VS</span><img src="${cimg(opp.c)}" alt="" title="${esc(opp.c)}">${orb(opp)}`:''}</div>
    <div class="m2-sc" title="Our own per-game score (not from Riot)"><div class="m2-st"><b style="color:${col}">${scv}</b><small>${ord(imp)}</small></div><svg viewBox="0 0 44 44" width="40" height="40"><circle cx="22" cy="22" r="17" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/><circle cx="22" cy="22" r="17" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C*scv/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 22 22)"/></svg></div>
    <div class="m2-x"><span class="mc-chev ${open?'open':''}" style="pointer-events:none">${IC.chev}</span></div>
@@ -1513,14 +1535,14 @@ async function ensureRanks(m){
     finally{RKPUS.delete(pu)}
   }
 }
-const OBJ=[['gr','Voidgrubs / Atakhan','#b48cff','<path d="M4 14c0-4 3-8 8-8s8 4 8 8-3 5-8 5-8-1-8-5z"/><circle cx="9" cy="12" r="1.4" fill="#17171d"/><circle cx="15" cy="12" r="1.4" fill="#17171d"/>'],['dr','Dragons','#e8b54a','<path d="M12 2l3 4 6-1-3 6 3 4-6 1-3 6-3-6-6-1 3-4-3-6 6 1z"/>'],['ba','Barons','#9b6cff','<path d="M3 19l2-12 5 5 2-8 2 8 5-5 2 12z"/>'],['hr','Rift Heralds','#b9bcff','<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3.2" fill="#17171d"/>'],['tw','Towers','#6fd69a','<path d="M7 3h10v5h-2v3l2 2v8H7v-8l2-2V8H7z"/>']];
+const OBJ=[['gr','Voidgrubs / Atakhan','grub'],['dr','Dragons','dragon'],['ba','Barons','baron'],['hr','Rift Heralds','herald'],['tw','Towers','tower']];
 function detailHTML(m){
   const tab=DT.get(m.id)||'general',P=m.parts,teams=[...new Set(P.map(p=>p.t))].sort(),I=impact(m),S=m._impS;
   const rk=p=>{const i=ROLE_ORDER.indexOf(p.r);return i<0?9:i};
   const tb=[['general','General','<path d="M4 6h16M4 12h16M4 18h16"/>'],['details','Details','<circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/>'],['runes','Runes','<circle cx="6" cy="6" r="1.5"/><circle cx="12" cy="6" r="1.5"/><circle cx="18" cy="6" r="1.5"/><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/><circle cx="6" cy="18" r="1.5"/><circle cx="12" cy="18" r="1.5"/><circle cx="18" cy="18" r="1.5"/>']];
   let h=`<div class="detail"><div class="dtabs">${tb.map(([k,l,ic])=>`<button data-act="dtab" data-id="${m.id}" data-t="${k}" class="${tab===k?'on':''}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${ic}</svg>${l}</button>`).join('')}</div>`;
   const best=p=>!P.some(x=>x.t===p.t&&I[x.pid]<I[p.pid]);
-  const head=(t,ps,win,ti)=>`<div class="dg-h"><b class="${win?'w':'l'}">${win?'Victory':'Defeat'}</b><span class="dg-side">(${t===100?'Blue':'Red'} Side)</span>${ti&&teams.length===2?OBJ.map(o=>`<span class="dg-o" title="${o[1]}"><b>${ti[o[0]]==null?'–':ti[o[0]]}</b><svg width="22" height="22" viewBox="0 0 24 24" fill="${o[2]}">${o[3]}</svg></span>`).join(''):''}${t===teams[0]?`<button class="dg-cp" data-act="copyid" data-id="${m.id}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg>Copy match ID</button>`:''}</div>`;
+  const head=(t,ps,win,ti)=>`<div class="dg-h"><b class="${win?'w':'l'}">${win?'Victory':'Defeat'}</b><span class="dg-side">(${t===100?'Blue':'Red'} Side)</span>${ti&&teams.length===2?OBJ.map(o=>`<span class="dg-o" title="${o[1]}"><b>${ti[o[0]]==null?'–':ti[o[0]]}</b><img src="obj/${o[2]}.png" width="24" height="24" alt=""></span>`).join(''):''}${t===teams[0]?`<button class="dg-cp" data-act="copyid" data-id="${m.id}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg>Copy match ID</button>`:''}</div>`;
   if(tab==='general'){
     for(const t of teams){
       const ps=P.filter(p=>p.t===t).sort((a,b)=>rk(a)-rk(b)),win=ps[0].w,ti=m.teams.find(x=>x.id===t);
@@ -1528,12 +1550,12 @@ function detailHTML(m){
       h+=head(t,ps,win,ti)+ps.map(p=>{
         const mine=p.puuid===ctx.puuid,pl=best(p)?(win?'MVP':'ACE'):ord(I[p.pid]),pc=pl==='MVP'?'mvp':pl==='ACE'?'ace':'';
         const kp=tkk?Math.round((p.k+p.a)/tkk*100):0,sc=S[p.pid];
-        const sty=DATA.style[p.ps]?`<img src="${CDN}img/${DATA.style[p.ps].icon}" alt="">`:'<img alt="">';
+        const sty=DATA.style[p.ps]?`<img src="${CDN}img/${DATA.style[p.ps].icon}" data-rn="${((p.rn&&p.rn[1]&&p.rn[1][1])||[]).join(',')}" alt="">`:'<img alt="">';
         return `<div class="dg-r ${mine?'me':''}"><span class="dg-pl ${pc}">${pl}</span>
          <span class="dg-c"><img src="${cimg(p.c)}" alt="" title="${esc(p.c)}"><em>${p.lv}</em></span>
          <span class="dg-n"><a data-act="search" data-riot="${esc(p.n+'#'+p.tg)}" title="${esc(p.n+'#'+p.tg)}">${esc(p.n)}</a><small data-rk="${p.puuid}">${rkInline((cache.get('rkmap')||{})[p.puuid])}</small></span>
          <span class="dg-ru">${spImg(p.sp[0])}${pkImg(p.ks)}${spImg(p.sp[1])}${sty}</span>
-         <span class="dg-it">${p.it.map(i=>i?`<img src="${iimg(i)}" title="${itemTitle(i)}" alt="">`:'<i></i>').join('')}</span>
+         <span class="dg-it">${itemsOrd(p.it).map(i=>i?`<img src="${iimg(i)}" title="${itemTitle(i)}" alt="">`:'<i></i>').join('')}</span>
          <span class="dg-k">${p.k} <s>/</s> <i>${p.d}</i> <s>/</s> ${p.a}</span>
          <span class="dg-s"><b>${kp}%</b><small>KP</small></span>
          <span class="dg-s"><b>${p.r==='UTILITY'?(p.v/mn).toFixed(1):(p.cs/mn).toFixed(1)}</b><small>${p.r==='UTILITY'?'vision':'CS/min'}</small></span>
@@ -1554,7 +1576,7 @@ function detailHTML(m){
          <td>${p.dm.toLocaleString()}<span class="dbar"><i style="width:${p.dm/maxD*100}%"></i></span></td>
          <td>${p.dt.toLocaleString()}<span class="dbar t"><i style="width:${p.dt/maxT*100}%"></i></span></td>
          <td>${p.g.toLocaleString()}</td><td>${p.cs}<br><span class="mut sm">${(p.cs/(m.dur/60)).toFixed(1)}/m</span></td><td>${p.v}<br><span class="mut sm">${p.wp}/${p.wk}</span></td>
-         <td><div class="items" style="margin:0;justify-content:flex-end">${p.it.map(i=>i?`<img src="${iimg(i)}" title="${itemTitle(i)}" alt="">`:'<i></i>').join('')}</div></td></tr>`}
+         <td><div class="items" style="margin:0;justify-content:flex-end">${itemsOrd(p.it).map(i=>i?`<img src="${iimg(i)}" title="${itemTitle(i)}" alt="">`:'<i></i>').join('')}</div></td></tr>`}
       h+='</table>';
     }
     h+=teams.length===2?`<div class="tlbox" id="tl-${m.id}">${TL.has(m.id)?tlHTML(m,TL.get(m.id)):`<button data-act="tl" data-id="${m.id}">Load gold / XP timeline</button>`}</div>`:'';
@@ -1564,7 +1586,7 @@ function detailHTML(m){
       const ps=P.filter(p=>p.t===t).sort((a,b)=>rk(a)-rk(b)),win=ps[0].w;
       h+=`<div class="dg-h"><b class="${win?'w':'l'}">${win?'Victory':'Defeat'}</b><span class="dg-side">(${t===100?'Blue':'Red'} Side)</span></div>`+ps.map(p=>{
         const mine=p.puuid===ctx.puuid,pg=(p.rn&&p.rn.length)?p.rn:null;
-        const st=i=>pg&&pg[i]&&DATA.style[pg[i][0]]?`<img class="rn-s" src="${CDN}img/${DATA.style[pg[i][0]].icon}" title="${esc(DATA.style[pg[i][0]].name)}" alt="">`:'';
+        const st=i=>pg&&pg[i]&&DATA.style[pg[i][0]]?`<img class="rn-s" src="${CDN}img/${DATA.style[pg[i][0]].icon}" data-rn="${pg[i][1].join(',')}" alt="">`:'';
         const rn=i=>pg&&pg[i]?pg[i][1].map(id=>pkImg(id)).join(''):'';
         return `<div class="dg-r rn ${mine?'me':''}"><span class="dg-c"><img src="${cimg(p.c)}" alt=""><em>${p.lv}</em></span><span class="dg-n"><a data-act="search" data-riot="${esc(p.n+'#'+p.tg)}">${esc(p.n)}</a><small>${esc(p.c)}</small></span>
          <span class="rn-p">${pg?`${st(0)}${rn(0)}<span class="rn-sep"></span>${st(1)}${rn(1)}`:`${pkImg(p.ks)}${DATA.style[p.ps]?`<img class="rn-s" src="${CDN}img/${DATA.style[p.ps].icon}" alt="">`:''}`}</span><span class="rn-p">${(p.sh||[]).map(shImg).join('')}</span><span class="dg-ru">${spImg(p.sp[0])}${spImg(p.sp[1])}</span></div>`}).join('');
