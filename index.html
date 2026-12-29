@@ -780,7 +780,7 @@ header{display:block;padding:0}
 .mu-k{flex:0 0 86px;display:flex;flex-direction:column;gap:6px}
 .mu-cv{position:relative;height:200px;border-radius:7px;overflow:hidden;background-size:cover;background-position:center top;border:1px solid rgba(255,255,255,.08)}
 .mu-ov{position:absolute;left:0;right:0;bottom:0;padding:34px 0 7px;text-align:center;background:linear-gradient(to bottom,transparent,rgba(8,8,14,.92) 62%)}
-.mu-ov b{display:block;font-size:17px}.mu-ov b.g{color:#a5a8f5}.mu-ov b.b{color:#ff6b6b}.mu-ov small{color:#b9bccf;font-size:11px}
+.mu-ov b{display:block;font-size:17px}.mu-ov b.g{color:#a5a8f5}.mu-ov b.b{color:#ff6b6b}.mu-ov .wl{font-style:normal;font-weight:700}.mu-ov .wl.w{color:#6FC98D}.mu-ov .wl.l{color:#ff6b6b}.mu-ov small{color:#b9bccf;font-size:11px}
 .mu-t{font-style:normal;text-align:center;font-size:10px;font-weight:700;background:rgba(255,255,255,.07);border-radius:6px;padding:5px 0;color:#cfd0dc;border:1px solid rgba(255,255,255,.05)}.mu-t.g{color:#f0c040}.mu-t.b{color:#f0883e}.mu-t.nt{opacity:.5}
 .mu-fl{width:104px;height:200px;margin-top:26px;background:rgba(255,255,255,.04);border:1px solid var(--hb);border-radius:8px;color:var(--text-main);font-weight:700;font-size:13px;cursor:pointer}.mu-fl span{display:block;font-size:26px;font-weight:300}
 .mu-xh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.mu-xh .mu-l{margin:0}.mu-col{background:none;border:0;color:var(--text-muted);font-size:11px;font-weight:700;cursor:pointer}
@@ -859,7 +859,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.85</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.86</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -2002,7 +2002,7 @@ function vMatchBody(sel){
   const all=Object.values(by).filter(e=>e.n>=2&&(!q||cdisp2(e.c).toLowerCase().includes(q))).map(e=>({...e,wr:e.w/e.n*100,dl:e.w/e.n*100-base,gv:e.gn?e.gd/e.gn:null}));
   const good=all.filter(e=>e.dl>0).sort((a,b)=>b.dl-a.dl||b.n-a.n).slice(0,5),bad=all.filter(e=>e.dl<0).sort((a,b)=>a.dl-b.dl||b.n-a.n).slice(0,5);
   const tag=e=>e.gv==null?'<i class="mu-t nt">–</i>':e.gv>=150?'<i class="mu-t g">Good Lane</i>':e.gv<=-150?'<i class="mu-t b">Bad Lane</i>':'<i class="mu-t">Average</i>';
-  const card=(e,g)=>`<div class="mu-k"><div class="mu-cv" style="background-image:url(${CDN}img/champion/centered/${e.c}_0.jpg)" title="${esc(cdisp2(e.c))}: ${e.w}W-${e.n-e.w}L"><div class="mu-ov"><b class="${e.dl>=0?'g':'b'}">${e.dl>0?'+':''}${e.dl.toFixed(1)}%</b><small>${e.n}</small></div></div>${tag(e)}</div>`;
+  const card=(e,g)=>`<div class="mu-k"><div class="mu-cv" style="background-image:url(${CDN}img/champion/centered/${e.c}_0.jpg)" title="${esc(cdisp2(e.c))}: ${e.w}W-${e.n-e.w}L"><div class="mu-ov"><b class="${e.dl>=0?'g':'b'}">${e.dl>0?'+':''}${e.dl.toFixed(1)}%</b><small><i class="wl w">${e.w}W</i> <i class="wl l">${e.n-e.w}L</i></small></div></div>${tag(e)}</div>`;
   const slots=(l,g)=>l.map(e=>card(e,g)).join('');
   const rbtn=r=>`<button class="${effR===r?'on':''}" data-act="mur" data-r="${r}" title="${r==='all'?'All roles':ROLES[r]}">${RICO(r)}</button>`;
   const allSorted=all.slice().sort((x,y)=>y.dl-x.dl||y.n-x.n);
