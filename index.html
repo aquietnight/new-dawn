@@ -670,6 +670,8 @@ header{display:block;padding:0}
 .dg-sc{font-size:15px;font-weight:800;text-align:center;font-family:'Rajdhani',sans-serif}
 .dg-r.rn{grid-template-columns:34px minmax(90px,150px) 1fr 50px}
 .rn-p{display:flex;align-items:center;gap:3px}.rn-p img{width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.35)}.rn-p img.rn-s{width:18px;height:18px;border-radius:0;background:none;margin-right:2px}.rn-sep{width:1px;height:20px;background:var(--hb);margin:0 6px}
+.m2-lob{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:700;white-space:nowrap}.m2-lob:empty{display:none}.m2-lob img,.m2-lob svg{flex:none}
+.m2{height:62px}.m2-s{line-height:1.2}
 </style>
 </head>
 <body>
@@ -696,7 +698,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.37</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.38</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -1149,7 +1151,7 @@ async function startMMR(qk){
     paintMMR(qk);if(dirty%10===0)cache.set('rkmap',map);
   }
   const ks=Object.keys(map);if(ks.length>3000){ks.sort((a,b)=>map[a].t-map[b].t).slice(0,ks.length-2000).forEach(k=>delete map[k])}
-  cache.set('rkmap',map);if(job===MMRJOB[qk]){MMRRUN[qk]=false;paintMMR(qk)}
+  cache.set('rkmap',map);paintLobbies();if(job===MMRJOB[qk]){MMRRUN[qk]=false;paintMMR(qk)}
 }
 function startRankExtras(){fillAcctIcons();if(!isOwnAcct()){paintMMR('solo');paintMMR('flex');return}(async()=>{for(const q of ['solo','flex'])await startMMR(q)})()}
 function rkBlock(qk){
@@ -1368,7 +1370,7 @@ function cardHTML(m){
    <div class="m2-t"><div><b>${mmss(m.dur)}</b><small>${agoS(m.end)}</small></div><span>${esc(qnm(m.q))}</span></div>
    <div class="m2-c"><img class="m2-ch" src="${cimg(p.c)}" alt="" title="${esc(p.c)}">${opp?`<img class="m2-op" src="${cimg(opp.c)}" alt="" title="${esc(opp.c)}">`:''}${rimg}</div>
    <div class="m2-k"><div class="m2-kda">${p.k} <span>/</span> <i>${p.d}</i> <span>/</span> ${p.a}</div><span class="m2-tp ${tq[1]}" title="Team rating from the team's total kills/deaths/assists">${tq[0]}</span></div>
-   <div class="m2-s"><b style="color:${kdaTx(r)}">${fmtR(r)} KDA</b><small>${vm} VS/m</small><small>${kp}% KP</small></div>
+   <div class="m2-s"><b style="color:${kdaTx(r)}">${fmtR(r)} KDA</b><small>${vm} VS/m</small><small>${kp}% KP</small><small class="m2-lob" data-lob="${m.id}">${lobHTML(m)}</small></div>
    <div class="m2-r">${pkImg(p.ks)}${sty}${sp(p.sp[0])}${sp(p.sp[1])}</div>
    <div class="m2-i">${p.it.map(i=>i?`<img src="${iimg(i)}" title="${itemTitle(i)}" alt="">`:'<i></i>').join('')}</div>
    <div class="m2-v">${opp?`<span>VS</span><img src="${cimg(opp.c)}" alt="" title="${esc(opp.c)}">${orb(opp)}`:''}</div>
@@ -1385,7 +1387,17 @@ function rkInline(e){
   if(e.v==null)return '<span class="dr-rk mut">Unranked</span>';
   const r=rkTxt(e.v);return `${rankEmblem(r.t,16)}<span class="dr-rk" style="color:${RCOL[r.t]||'inherit'}">${esc(r.txt)}</span>`;
 }
-function paintRk(pu,e){document.querySelectorAll(`[data-rk="${pu}"]`).forEach(n=>n.innerHTML=rkInline(e))}
+function paintRk(pu,e){document.querySelectorAll(`[data-rk="${pu}"]`).forEach(n=>n.innerHTML=rkInline(e));paintLobbies()}
+/* lobby average rank (from ranks already cached; never fetches) */
+function lobHTML(m){
+  const map=cache.get('rkmap')||{},vs=[];
+  m.parts.forEach(p=>{const e=p.puuid&&map[p.puuid];if(e&&e.v!=null)vs.push(e.v)});
+  if(vs.length<5)return '';
+  const avg=Math.round(vs.reduce((a,b)=>a+b,0)/vs.length),sh=lpShort(avg),apex=TIERS.indexOf(sh.l.t.toUpperCase())>=7;
+  const dv=apex?'':' '+({I:1,II:2,III:3,IV:4})[sh.l.txt.split(' · ')[0].split(' ')[1]];
+  return `${rankEmblem(sh.l.t,13)}<span style="color:${RCOL[sh.l.t]||'inherit'}" title="Average Solo/Duo rank of the ${vs.length} players in this lobby whose rank is known">${sh.l.t}${dv}</span>`;
+}
+function paintLobbies(){document.querySelectorAll('.m2-lob[data-lob]').forEach(n=>{const m=M.get(n.dataset.lob);if(m)n.innerHTML=lobHTML(m)})}
 async function ensureRanks(m){
   if(!ctx)return;const plat=ctx.plat,pus=[...new Set(m.parts.map(p=>p.puuid).filter(Boolean))];
   for(const pu of pus){
