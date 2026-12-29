@@ -859,7 +859,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.81</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.82</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -871,7 +871,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const CDN='https://ddragon.leagueoflegends.com/cdn/';
 let DD='15.1.1';const DATA={champ:{},spell:{},perk:{},style:{},item:{}};
-let ctx=null,ids=[],M=new Map(),OPEN=new Set(),TL=new Map(),tab='overview',liveData=null,mastData=null,loading=false;
+let ctx=null,ids=[],GONE=new Set(),M=new Map(),OPEN=new Set(),TL=new Map(),tab='overview',liveData=null,mastData=null,loading=false;
 const F={q:'solo',role:'all',res:'all',champ:'all',sc:'all',opp:'all'};
 let SORT={k:'n',dir:-1};
 
@@ -1144,7 +1144,7 @@ async function load(riotId,regSel){
   if(k<1||!tag)return fail('Format: GameName#TAG');
   const tok=++LOADTOK;MMRJOB.solo++;MMRJOB.flex++; // cancels background MMR/ladder work of the previous account
   const snapKey='snap_'+riotId.trim().toLowerCase()+'|'+regSel,snap=cache.get(snapKey);
-  ids=[];M=new Map();CPM=new Map();CPX={};CPBUSY='';OPEN=new Set();TL=new Map();liveData=null;mastData=null;SIS=null;Object.assign(F,{q:'solo',role:'all',res:'all',champ:'all'});tab='overview';
+  ids=[];GONE=new Set();RESTTOK++;RESTON=false;M=new Map();CPM=new Map();CPX={};CPBUSY='';OPEN=new Set();TL=new Map();liveData=null;mastData=null;SIS=null;Object.assign(F,{q:'solo',role:'all',res:'all',champ:'all'});tab='overview';
   if(!snap){$('#status').className='';$('#status').hidden=false;$('#status').textContent='Loading…';setHidden(true)}
   try{
     await loadDD();
@@ -1164,12 +1164,12 @@ async function load(riotId,regSel){
     $('#status').hidden=true;setHidden(false);
     rememberAcct(acc.gameName+'#'+acc.tagLine,regSel,sum.profileIconId);fixMinary();
     renderProfile();renderTabs();renderView();
-    await loadBatch(20);if(tok!==LOADTOK)return;trackLP();renderProfile();renderView();
+    await loadBatch(20);if(tok!==LOADTOK)return;trackLP();renderProfile();renderView();loadRest(tok);
     if(snap&&stale){ // refresh in the background: rank + match list + new games only
       try{
         const [rk,nid]=await Promise.all([api(`/${plat}/lol/league/v4/entries/by-puuid/${acc.puuid}`).catch(()=>ctx.ranks),api(`/${cl}/lol/match/v5/matches/by-puuid/${acc.puuid}/ids?start=0&count=100`)]);
         if(tok!==LOADTOK)return;ctx.ranks=rk;ctx.fetched=Date.now();ids=nid;cache.set(snapKey,{acc,sum,ranks:rk,ids:nid,fetched:ctx.fetched});
-        renderProfile();await loadBatch(0,true);if(tok!==LOADTOK)return;trackLP();renderProfile();renderView();
+        renderProfile();await loadBatch(0,true);if(tok!==LOADTOK)return;trackLP();renderProfile();renderView();loadRest(tok);
       }catch(e){note('Could not refresh: '+e.message,3000)}
     }
   }catch(e){if(tok!==LOADTOK)return;fail(e.code===404?'Player not found. Check name, tag and region.':e.code===403?'Riot API key rejected (expired or blocked).':e.message)}
@@ -1217,19 +1217,38 @@ function compact(full){
 }
 async function getMatch(id,low){
   let m=cache.get('m_'+id);if(m&&m.parts)return m;
-  m=compact(await api(`/${ctx.cl}/lol/match/v5/matches/${id}`,3,low));cache.set('m_'+id,m);return m;
+  m=compact(await api(`/${ctx.cl}/lol/match/v5/matches/${id}`,3,low));saveMatch(id,m);return m;
 }
-async function loadBatch(n,onlyNew){
+function saveMatch(id,m){ // keep the match on this device; if storage is full, drop the oldest saved games that are not in the current list
+  const k='aya2_m_'+id,v=JSON.stringify(m);
+  for(let t=0;t<40;t++){try{localStorage.setItem(k,v);break}catch{
+    const keep=new Set(ids.map(i=>'aya2_m_'+i));let del=null;
+    for(let i=0;i<localStorage.length;i++){const kk=localStorage.key(i);if(kk&&kk.startsWith('aya2_m_')&&!keep.has(kk)){del=kk;break}}
+    if(!del)break;localStorage.removeItem(del)}}
+  if(window.cloudPush)window.cloudPush('m_'+id,m);
+}
+async function loadBatch(n,onlyNew,low){
   if(loading)return;loading=true;
-  const todo=(onlyNew?ids.slice(0,20):ids).filter(id=>!M.has(id));const next=onlyNew?todo:todo.slice(0,n);
+  const todo=(onlyNew?ids.slice(0,20):ids).filter(id=>!M.has(id)&&!GONE.has(id));const next=onlyNew?todo:todo.slice(0,n);
   let done=0;const total=next.length;
   const cached=next.filter(id=>cache.get('m_'+id)?.parts).length;
   if(total-cached>5)note(`Loading ${total} games (${total-cached} from Riot)…`);
   let idx=0;
-  const worker=async()=>{while(idx<next.length){const id=next[idx++];const fresh=!cache.get('m_'+id)?.parts;try{M.set(id,await getMatch(id));const mm=M.get(id);if(fresh&&mm&&mm.end&&Date.now()-mm.end<1296e5)snapRanks(mm,true)}catch(e){if(e.code===404)M.set(id,null)}done++;if(done%4===0)updateProgress(done,total)}};
+  const worker=async()=>{while(idx<next.length){const id=next[idx++];const fresh=!cache.get('m_'+id)?.parts;try{M.set(id,await getMatch(id,low));const mm=M.get(id);if(fresh&&mm&&mm.end&&Date.now()-mm.end<1296e5)snapRanks(mm,true)}catch(e){if(e.code===404){M.set(id,null);GONE.add(id)}}done++;if(done%4===0)updateProgress(done,total)}};
   await Promise.all([worker(),worker(),worker(),worker()]);
   for(const [k,v] of M)if(!v)M.delete(k);
   loading=false;note('');migrateRanks();renderProfile();renderView();startRankExtras();
+}
+let RESTTOK=0,RESTON=false;
+async function loadRest(tok){ // after the first 20, quietly load the remaining games (saved ones are instant, others go slowly within the rate limit)
+  const my=++RESTTOK;RESTON=true;
+  while(tok===LOADTOK&&my===RESTTOK){
+    const miss=ids.filter(id=>!M.has(id)&&!GONE.has(id));if(!miss.length)break;
+    if(loading){await new Promise(r=>setTimeout(r,1500));continue}
+    const before=M.size;await loadBatch(10,false,true);
+    if(M.size===before)break;
+  }
+  if(my===RESTTOK){RESTON=false;renderView()}
 }
 function updateProgress(d,t){note(`Loading games ${d}/${t}…`)}
 const list=()=>ids.filter(id=>M.has(id)).map(id=>M.get(id));
@@ -1337,8 +1356,7 @@ function renderView(){
   if(tab==='champions')ensureSister();
   if(tab==='live'&&!liveData)loadLive();
 }
-const loadBar=()=>M.size<ids.length&&!loading?`<div class="card" style="padding:14px 16px"><div class="sm mut">Only ${M.size} of the last ${ids.length} games are loaded (Riot rate limit: 100 requests / 2 min).</div>
- <div style="display:flex;gap:8px;margin-top:8px"><button data-act="load" data-n="20">Load 20 more</button><button data-act="load" data-n="100" class="pri">Load all (${ids.length-M.size} requests)</button></div></div>`:'';
+const loadBar=()=>{const n=ids.filter(id=>!M.has(id)&&!GONE.has(id)).length;return n&&!loading?`<div class="card" style="padding:14px 16px"><div class="sm mut">${RESTON?`Loading the other ${n} games in the background (Riot rate limit: 100 requests / 2 min)…</div></div>`:`${n} games could not be loaded (Riot rate limit?).</div><div style="display:flex;gap:8px;margin-top:8px"><button data-act="load" data-n="100" class="pri">Try again</button></div></div>`}`:''};
 
 /* ----- helpers for overview ----- */
 const klr=(k,d,a)=>d?(k+a)/d:Infinity;
