@@ -518,6 +518,15 @@ header{display:block;padding:0}
 .st2-pv{font-family:'Rajdhani',sans-serif;font-size:32px;font-weight:800;line-height:1}.st2-pv small{font-size:14px;color:var(--text-muted);font-weight:600;margin-left:2px}
 .st2-bd{display:flex;gap:8px;justify-content:center;margin-top:8px}.st2-bd span{font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px}
 .st2-bd .mvp{background:rgba(224,177,92,.18);color:#e0b15c}.st2-bd .ace{background:rgba(165,168,245,.16);color:#a5a8f5}
+
+.pg-r{position:relative;display:flex;align-items:center;gap:10px;padding:9px 16px;overflow:hidden}
+.pg-r>i{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.055);border-radius:0 4px 4px 0}
+.pg-r>*:not(i){position:relative}
+.pg-i{width:20px;text-align:center;font-size:15px;font-weight:800}.pg-n{flex:1;font-weight:600;font-size:13px}
+.pg-v,.pg-f>span:last-child{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}.pg-v b,.pg-f b{font-size:14px;font-weight:800}.pg-v small,.pg-f small{font-size:11px;color:var(--text-muted)}
+.pg-f{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-top:1px solid var(--border);font-size:11px;font-weight:700;color:var(--text-muted);letter-spacing:.4px}
+.pg-f>span:last-child{flex-direction:row;align-items:baseline;gap:8px}.pg-f b{color:var(--text-main)}
+.pg-e,.pg-m{padding:12px 16px;font-size:11px;color:var(--text-muted)}.pg-m{padding-top:0;color:var(--text-dark)}
 </style>
 </head>
 <body>
@@ -544,7 +553,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.28</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.29</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -814,12 +823,23 @@ function recordLP(ranks){
 }
 
 /* ---------- matches ---------- */
+const PINGS=[['onMyWayPings','On my way','#4aa8e0','▼'],['enemyMissingPings','Enemy missing','#f0c040','?'],['assistMePings','Assist me','#3fbf8f','⚑'],['enemyVisionPings','Enemy vision','#e0505a','◉'],['pushPings','Push','#3fbf8f','»'],['needVisionPings','Need vision','#3fbf8f','◎'],['allInPings','All in','#e0705a','!'],['getBackPings','Get back','#e0b15c','↩'],['holdPings','Hold','#a5a8f5','■'],['dangerPings','Danger','#e0705a','▲'],['retreatPings','Retreat','#e0b15c','◄'],['visionClearedPings','Vision cleared','#4aa8e0','✓'],['commandPings','Command','#a5a8f5','●'],['basicPings','Basic','#9aa0a6','•']];
+function pingsOf(p){const o={};let any=0;PINGS.forEach(x=>{const v=p[x[0]]||0;if(v)o[x[0]]=v;if(x[0] in p)any=1});return any?o:null}
+function pingsHTML(ms){
+  let g=ms.filter(m=>!isRemake(m));if(SUMF.mode==='last')g=g.slice(0,SUMF.n);
+  const t={};let n=0;g.forEach(m=>{const p=me(m);if(!p||!p.pg)return;n++;for(const k in p.pg)t[k]=(t[k]||0)+p.pg[k]});
+  const rows=PINGS.map(x=>({k:x[0],l:x[1],c:x[2],i:x[3],v:t[x[0]]||0})).filter(r=>r.v).sort((a,b)=>b.v-a.v);
+  const tot=rows.reduce((q,r)=>q+r.v,0),mx=rows.length?rows[0].v:1;
+  const body=rows.length?rows.map(r=>`<div class="pg-r"><i style="width:${Math.max(8,Math.round(r.v/mx*100))}%"></i><span class="pg-i" style="color:${r.c}">${r.i}</span><span class="pg-n">${r.l}</span><span class="pg-v"><b>${r.v.toLocaleString('en')}</b><small>${(r.v/n).toFixed(1)} / game</small></span></div>`).join(''):`<div class="pg-e">${g.length?'No ping data in these games yet. Newly loaded games include it.':'No games'}</div>`;
+  const miss=g.length-n;
+  return `<div class="card flush pg"><div class="card-header"><div>TOTAL PINGS</div></div>${body}<div class="pg-f"><span>TOTAL</span><span><b>${tot.toLocaleString('en')}</b><small>${n?(tot/n).toFixed(1):'0.0'} / game</small></span></div>${miss>0&&n?`<div class="pg-m">${n} of ${g.length} games have ping data (older cached games don't).</div>`:''}</div>`;
+}
 function compact(full){
   const i=full.info;
   const parts=i.participants.map(p=>({pid:p.participantId,puuid:p.puuid,n:p.riotIdGameName||p.summonerName||'?',tg:p.riotIdTagline||'',c:p.championName,cid:p.championId,t:p.teamId,
     k:p.kills,d:p.deaths,a:p.assists,cs:(p.totalMinionsKilled||0)+(p.neutralMinionsKilled||0),g:p.goldEarned,dm:p.totalDamageDealtToChampions,dt:p.totalDamageTaken,v:p.visionScore,
     it:[p.item0,p.item1,p.item2,p.item3,p.item4,p.item5,p.item6],sp:[p.summoner1Id,p.summoner2Id],ks:p.perks?.styles?.[0]?.selections?.[0]?.perk,ps:p.perks?.styles?.[1]?.style,
-    r:p.teamPosition||'NONE',w:p.win,lv:p.champLevel,mk:p.largestMultiKill,wp:p.wardsPlaced,wk:p.wardsKilled,ob:p.damageDealtToObjectives||0,cc:p.timeCCingOthers||0}));
+    r:p.teamPosition||'NONE',w:p.win,lv:p.champLevel,mk:p.largestMultiKill,wp:p.wardsPlaced,wk:p.wardsKilled,ob:p.damageDealtToObjectives||0,cc:p.timeCCingOthers||0,pg:pingsOf(p)}));
   const tm=(i.teams||[]).map(t=>{const o=t.objectives||{};const g=x=>o[x]?.kills||0;return{id:t.teamId,w:t.win,k:g('champion'),tw:g('tower'),dr:g('dragon'),ba:g('baron'),hr:g('riftHerald'),inh:g('inhibitor')}});
   return{id:full.metadata.matchId,q:i.queueId,end:i.gameEndTimestamp||i.gameStartTimestamp,dur:i.gameEndTimestamp?i.gameDuration:Math.round(i.gameDuration/1000),parts,teams:tm};
 }
@@ -1164,6 +1184,7 @@ function vOverview(){
     <div class="card-header"><div>Winrate par rôle</div></div><div style="padding-bottom:4px">${roleList}</div>
    </div>
    <div class="card flush"><div class="card-header"><div>TOP CHAMPIONS</div></div>${tops}</div>
+   ${pingsHTML(ms)}
   </div><div class="col-right">
    ${stripHTML(ms)}
    <div class="history-controls"><div class="role-filters">${rb('all','All')}${ROLE_ORDER.map(r=>rb(r,ROLES[r])).join('')}</div>
