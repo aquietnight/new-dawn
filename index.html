@@ -816,7 +816,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.56</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.58</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -1176,10 +1176,10 @@ async function loadBatch(n,onlyNew){
   const cached=next.filter(id=>cache.get('m_'+id)?.parts).length;
   if(total-cached>5)note(`Loading ${total} games (${total-cached} from Riot)…`);
   let idx=0;
-  const worker=async()=>{while(idx<next.length){const id=next[idx++];try{M.set(id,await getMatch(id))}catch(e){if(e.code===404)M.set(id,null)}done++;if(done%4===0)updateProgress(done,total)}};
+  const worker=async()=>{while(idx<next.length){const id=next[idx++];const fresh=!cache.get('m_'+id)?.parts;try{M.set(id,await getMatch(id));const mm=M.get(id);if(fresh&&mm&&mm.end&&Date.now()-mm.end<1296e5)snapRanks(mm,true)}catch(e){if(e.code===404)M.set(id,null)}done++;if(done%4===0)updateProgress(done,total)}};
   await Promise.all([worker(),worker(),worker(),worker()]);
   for(const [k,v] of M)if(!v)M.delete(k);
-  loading=false;note('');renderProfile();renderView();startRankExtras();
+  loading=false;note('');migrateRanks();renderProfile();renderView();startRankExtras();
 }
 function updateProgress(d,t){note(`Loading games ${d}/${t}…`)}
 const list=()=>ids.filter(id=>M.has(id)).map(id=>M.get(id));
@@ -1218,7 +1218,7 @@ function scoreOf(m,p){
   const kp=tk?(p.k+p.a)/tk*100:0,sup=p.r==='UTILITY',jg=p.r==='JUNGLE',cm=p.cs/mn;
   const G=[R('Kills',p.k,rp.k*p.k),R('Deaths',p.d,-rp.d*p.d),R('Assists',p.a,rp.a*p.a),R('CS/min',cm.toFixed(1),sup?0:Math.max(-5,Math.min(5,lin(cm,rp.cs)))),R('Gold/min',(p.g/mn).toFixed(1),cl(lin(p.g/mn,rp.g),-5,10)),R('DMG/min',(p.dm/mn).toFixed(1),Math.min(10,p.dm/mn*rp.dm)),R('Vision/min',(p.v/mn).toFixed(1),lin(p.v/mn,rp.vis)),R('First blood',x?x.fb:'–',x?x.fb*5:null)];
   const V=opp?[R('XP diff',x&&ox?x.xp-ox.xp:'–',x&&ox?(x.xp-ox.xp)*rp.xp:null),R('Gold diff',p.g-opp.g,(p.g-opp.g)*(sup?.00163:.0015)),R('Vision diff',((p.v-opp.v)/mn).toFixed(1),(p.v-opp.v)/mn*3),R('Max CS diff',x?(+x.mc).toFixed(x.mc%1?1:0):'–',x&&!sup&&!jg?x.mc*.0805:x?0:null)]:[];
-  const O=[R('Rift Herald',x?x.hr:'–',x?x.hr*3:null),R('Dragons',x?x.dr:'–',x?x.dr*2:null),R('Barons',x?x.ba:'–',x?x.ba*2:null),R('Grubs',x?x.gr:'–',x?x.gr*.5:null),R('Damage to objectives',p.ob,rp.ob(p.ob)),R('Epic monster steals',x?x.st:'–',x?x.st*3:null)];
+  const TO=(m.teams||[]).find(q=>q.id===p.t)||{},O=[R('Rift Herald',TO.hr||0,(TO.hr||0)*3),R('Dragons',TO.dr||0,(TO.dr||0)*2),R('Barons',TO.ba||0,(TO.ba||0)*2),R('Grubs',TO.gr||0,(TO.gr||0)*.5),R('Damage to objectives',p.ob,rp.ob(p.ob)),R('Epic monster steals',x?x.st:'–',x?x.st*3:null)];
   const T=[R('Kill participation',kp.toFixed(1),Math.max(0,rp.kp*(kp-25.3))),R('Damage taken %',(p.dt/tdt*100).toFixed(1),p.dt/tdt*100*rp.dt),R('Damage dealt %',(p.dm/tdm*100).toFixed(1),p.dm/tdm*100*rp.dd)];
   let RL=[],rt='';
   if(sup){rt='Support';RL=[R('Control wards placed',x?x.cw:'–',x?x.cw*.6:null),R('Wards killed',p.wk,p.wk*.4),R('Wards placed',p.wp,Math.min(3.5,p.wp*.16)),R('Pick kill with ally',x?x.pk:'–',x?Math.min(4,x.pk*.208):null),R('Save ally from death',x?x.sv:'–',x?x.sv:null)]}
@@ -1338,29 +1338,44 @@ const QC={solo:{type:'RANKED_SOLO_5x5',qid:420,auto:'auto_',sfx:''},flex:{type:'
 const MMRJOB={solo:0,flex:0};let MMRFAIL=false;const MMRRUN={solo:false,flex:false};
 const entOf=(qk,a)=>(a||[]).find(x=>x.queueType===QC[qk].type);
 function lpShort(v){const l=lpLabel(v),parts=l.txt.split(' · '),apex=TIERS.indexOf(l.t.toUpperCase())>=7;return{l,txt:apex?parts[1]:(parts[0].split(' ')[1]+' · '+parts[1])}}
-function mmrPlayers(qk){const gs=list().filter(m=>m.q===QC[qk].qid&&!isRemake(m)).slice(0,10);const set=new Set();gs.forEach(m=>m.parts.forEach(p=>{if(p.puuid&&p.puuid!==ctx.puuid)set.add(p.puuid)}));return set}
+/* ---------- rank snapshots: a player's rank is frozen per game the first time it is seen ---------- */
+let RKSO=null;const rks=()=>RKSO||(RKSO=cache.get('rks')||{}),rksSave=()=>cache.set('rks',rks()),RKR={};
+window.rksReload=()=>{RKSO=null};
+function rkFrozen(m,pu){const s=rks()[m.id],e=s&&s[pu];return e?{v:e[0],f:e[1],t:e[2]}:null}
+function rkFreeze(m,pu,v,f,t){const o=rks();const s=o[m.id]??(o[m.id]={});if(!s[pu])s[pu]=[v==null?null:v,f==null?null:f,t||Date.now()]}
+function migrateRanks(){ // ranks cached before snapshots existed become the frozen snapshot of the games they were cached for
+  const map=cache.get('rkmap')||{};let ch=0;
+  list().forEach(m=>m.parts.forEach(p=>{if(!p.puuid||rkFrozen(m,p.puuid))return;const e=map[p.puuid];if(e&&e.v!==undefined){rkFreeze(m,p.puuid,e.v,e.f,e.t);ch++}}));
+  if(ch)rksSave();
+}
+const SNQ=new Set();
+async function snapRanks(m,low){ // fetch the ranks missing for this game once, then never refresh
+  if(!ctx||!m||!m.parts)return;let ch=0;
+  for(const p of m.parts){const pu=p.puuid;if(!pu||rkFrozen(m,pu))continue;
+    if(pu===ctx.puuid){const so=entOf('solo',ctx.ranks),fx=entOf('flex',ctx.ranks);rkFreeze(m,pu,so?lpVal(so):null,fx?lpVal(fx):null);ch++;paintRk(m.id,pu);continue}
+    const key=m.id+pu;if(SNQ.has(key))continue;SNQ.add(key);
+    try{let r=RKR[pu];if(!r||Date.now()-r.t>6e5){const e=await api(`/${ctx.plat}/lol/league/v4/entries/by-puuid/${pu}`,2,true);const so=entOf('solo',e),fx=entOf('flex',e);r=RKR[pu]={t:Date.now(),v:so?lpVal(so):null,f:fx?lpVal(fx):null}}
+      rkFreeze(m,pu,r.v,r.f,r.t);ch++;if(ch%6===0)rksSave();paintRk(m.id,pu)}
+    catch(err){if(err.code===401||err.code===403){MMRFAIL=true;break}}
+    finally{SNQ.delete(key)}}
+  if(ch){rksSave();paintLobbies()}
+}
+const mmrGames=qk=>list().filter(m=>m.q===QC[qk].qid&&!isRemake(m)).slice(0,10);
 function mmrAvg(qk){
-  if(!ctx)return null;const map=cache.get('rkmap')||{},set=mmrPlayers(qk),f=qk==='flex'?'f':'v';
-  const vs=[...set].map(p=>map[p]).filter(x=>x&&x[f]!=null).map(x=>x[f]);
-  return {n:vs.length,tot:set.size,avg:vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:null};
+  if(!ctx)return null;const f=qk==='flex'?1:0;let tot=0;const vs=[];
+  mmrGames(qk).forEach(m=>m.parts.forEach(p=>{if(!p.puuid||p.puuid===ctx.puuid)return;tot++;const e=rks()[m.id]&&rks()[m.id][p.puuid];if(e&&e[f]!=null)vs.push(e[f])}));
+  return {n:vs.length,tot,avg:vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:null};
 }
 function mmrHTML(qk){
-  const r=mmrAvg(qk);if(!r||r.avg==null)return `<span style="color:var(--text-dark)" title="Average current rank of the players you faced in recent ${qk==='flex'?'Flex':'Solo'} games">${MMRFAIL?'n/a':r&&r.tot?'…':'—'}</span>`.replace('…',(!isOwnAcct()&&!MMRRUN[qk]&&!MMRFAIL&&r&&r.tot)?`<button class="lpbtn on" data-act="mmrcalc" data-q="${qk}" title="Fetches the ranks of the 9 other players in each recent game (about 90 requests, low priority)">Compute</button>`:'…');
+  const r=mmrAvg(qk);if(!r||r.avg==null)return `<span style="color:var(--text-dark)" title="Average rank (frozen when each game was first seen) of the players you faced in recent ${qk==='flex'?'Flex':'Solo'} games">${MMRFAIL?'n/a':r&&r.tot?'…':'—'}</span>`.replace('…',(!isOwnAcct()&&!MMRRUN[qk]&&!MMRFAIL&&r&&r.tot)?`<button class="lpbtn on" data-act="mmrcalc" data-q="${qk}" title="Fetches the ranks of the 9 other players in each recent game (about 90 requests, low priority)">Compute</button>`:'…');
   const sh=lpShort(Math.round(r.avg)),l=sh.l;
-  return `${rankEmblem(l.t,22)}<b style="font-size:13px;color:${RCOL[l.t]||'inherit'}" title="Estimate: average current Ranked ${qk==='flex'?'Flex':'Solo/Duo'} rank of the other players in your last ${qk==='flex'?'Flex':'ranked solo'} games (${r.n} of ${r.tot} players have that rank; unranked players are skipped). Not Riot's real MMR.">${sh.txt}</b>`;
+  return `${rankEmblem(l.t,22)}<b style="font-size:13px;color:${RCOL[l.t]||'inherit'}" title="Estimate: average Ranked ${qk==='flex'?'Flex':'Solo/Duo'} rank of the other players in your last ${qk==='flex'?'Flex':'ranked solo'} games, as it was when each game was first seen (${r.n} of ${r.tot} players have that rank; unranked players are skipped). Not Riot's real MMR.">${sh.txt}</b>`;
 }
 function paintMMR(qk){const e=document.getElementById('mmr-val'+QC[qk].sfx);if(e)e.innerHTML=mmrHTML(qk)}
 async function startMMR(qk){
-  const job=++MMRJOB[qk],pu=ctx.puuid,plat=ctx.plat,set=mmrPlayers(qk);MMRFAIL=false;MMRRUN[qk]=true;
-  let map=cache.get('rkmap')||{};paintMMR(qk);let dirty=0;
-  for(const p of set){
-    if(job!==MMRJOB[qk])break;if(map[p]&&Date.now()-map[p].t<RK_TTL&&(qk==='solo'||map[p].f!==undefined))continue;
-    try{const e=await api(`/${plat}/lol/league/v4/entries/by-puuid/${p}`,2,true);if(job!==MMRJOB[qk])break;const so=entOf('solo',e),fx=entOf('flex',e);map[p]={t:Date.now(),v:so?lpVal(so):null,f:fx?lpVal(fx):null};dirty++}
-    catch(err){if(err.code===401||err.code===403){MMRFAIL=true;break}continue}
-    paintMMR(qk);if(dirty%10===0)cache.set('rkmap',map);
-  }
-  const ks=Object.keys(map);if(ks.length>3000){ks.sort((a,b)=>map[a].t-map[b].t).slice(0,ks.length-2000).forEach(k=>delete map[k])}
-  cache.set('rkmap',map);paintLobbies();if(job===MMRJOB[qk]){MMRRUN[qk]=false;paintMMR(qk)}
+  const job=++MMRJOB[qk];MMRFAIL=false;MMRRUN[qk]=true;paintMMR(qk);
+  for(const m of mmrGames(qk)){if(job!==MMRJOB[qk])break;await snapRanks(m,true);if(MMRFAIL)break;paintMMR(qk)}
+  paintLobbies();if(job===MMRJOB[qk]){MMRRUN[qk]=false;paintMMR(qk)}
 }
 function startRankExtras(){fillAcctIcons();if(!isOwnAcct()){paintMMR('solo');paintMMR('flex');return}(async()=>{for(const q of ['solo','flex'])await startMMR(q)})()}
 function rkBlock(qk){
@@ -1686,30 +1701,18 @@ function rkInline(e){
   if(e.v==null)return '<span class="dr-rk mut">Unranked</span>';
   const r=rkTxt(e.v);return `${rankEmblem(r.t,16)}<span class="dr-rk" style="color:${RCOL[r.t]||'inherit'}">${esc(r.txt)}</span>`;
 }
-function paintRk(pu,e){document.querySelectorAll(`[data-rk="${pu}"]`).forEach(n=>n.innerHTML=rkInline(e));paintLobbies()}
-/* lobby average rank (from ranks already cached; never fetches) */
+function paintRk(mid,pu){const m=M.get(mid);if(!m)return;const e=rkFrozen(m,pu);document.querySelectorAll(`[data-rk="${mid}|${pu}"]`).forEach(n=>n.innerHTML=rkInline(e))}
+/* lobby average rank (from the frozen snapshot of this game; never changes) */
 function lobHTML(m){
-  const map=cache.get('rkmap')||{},vs=[];
-  m.parts.forEach(p=>{const e=p.puuid&&map[p.puuid];if(e&&e.v!=null)vs.push(e.v)});
+  const vs=[];
+  m.parts.forEach(p=>{const e=p.puuid&&rkFrozen(m,p.puuid);if(e&&e.v!=null)vs.push(e.v)});
   if(vs.length<5)return '';
   const avg=Math.round(vs.reduce((a,b)=>a+b,0)/vs.length),sh=lpShort(avg),apex=TIERS.indexOf(sh.l.t.toUpperCase())>=7;
   const dv=apex?' '+(avg-RBASE[TIERS.findIndex(t=>t.toUpperCase()===sh.l.t.toUpperCase())])+' LP':' '+({I:1,II:2,III:3,IV:4})[sh.l.txt.split(' · ')[0].split(' ')[1]];
-  return `${rankEmblem(sh.l.t,13)}<span style="color:${RCOL[sh.l.t]||'inherit'}" title="Average Solo/Duo rank of the ${vs.length} players in this lobby whose rank is known">${sh.l.t}${dv}</span>`;
+  return `${rankEmblem(sh.l.t,13)}<span style="color:${RCOL[sh.l.t]||'inherit'}" title="Average Solo/Duo rank of the ${vs.length} players in this lobby whose rank is known (rank when first seen)">${sh.l.t}${dv}</span>`;
 }
 function paintLobbies(){document.querySelectorAll('.m2-lob[data-lob]').forEach(n=>{const m=M.get(n.dataset.lob);if(m)n.innerHTML=lobHTML(m)})}
-async function ensureRanks(m){
-  if(!ctx)return;const plat=ctx.plat,pus=[...new Set(m.parts.map(p=>p.puuid).filter(Boolean))];
-  for(const pu of pus){
-    let map=cache.get('rkmap')||{};
-    if(map[pu]&&Date.now()-map[pu].t<RK_TTL&&map[pu].f!==undefined){paintRk(pu,map[pu]);continue}
-    if(pu===ctx.puuid){const so=entOf('solo',ctx.ranks),fx=entOf('flex',ctx.ranks);map[pu]={t:Date.now(),v:so?lpVal(so):null,f:fx?lpVal(fx):null};cache.set('rkmap',map);paintRk(pu,map[pu]);continue}
-    if(RKPUS.has(pu))continue;RKPUS.add(pu);
-    try{const e=await api(`/${plat}/lol/league/v4/entries/by-puuid/${pu}`,2,true);const so=entOf('solo',e),fx=entOf('flex',e);
-      map=cache.get('rkmap')||{};map[pu]={t:Date.now(),v:so?lpVal(so):null,f:fx?lpVal(fx):null};cache.set('rkmap',map);paintRk(pu,map[pu])}
-    catch(err){if(err.code===401||err.code===403)break}
-    finally{RKPUS.delete(pu)}
-  }
-}
+async function ensureRanks(m){migrateRanks();await snapRanks(m,true)}
 const OBJ=[['gr','Voidgrubs / Atakhan','grub'],['dr','Dragons','dragon'],['ba','Barons','baron'],['hr','Rift Heralds','herald'],['tw','Towers','tower']];
 function detailHTML(m){
   const tab=DT.get(m.id)||'general',P=m.parts,teams=[...new Set(P.map(p=>p.t))].sort(),I=impact(m),S=m._impS;
@@ -1728,7 +1731,7 @@ function detailHTML(m){
         const sty=DATA.style[p.ps]?`<img src="${CDN}img/${DATA.style[p.ps].icon}" data-rn="${((p.rn&&p.rn[1]&&p.rn[1][1])||[]).join(',')}" alt="">`:'<img alt="">';
         return `<div class="dg-r ${mine?'me':''}"><span class="dg-pl ${pc}">${pl}</span>
          <span class="dg-c"><img src="${cimg(p.c)}" alt="" title="${esc(p.c)}"><em>${p.lv}</em></span>
-         <span class="dg-n"><a data-act="search" data-riot="${esc(p.n+'#'+p.tg)}" title="${esc(p.n+'#'+p.tg)}">${esc(p.n)}</a><small data-rk="${p.puuid}">${rkInline((cache.get('rkmap')||{})[p.puuid])}</small></span>
+         <span class="dg-n"><a data-act="search" data-riot="${esc(p.n+'#'+p.tg)}" title="${esc(p.n+'#'+p.tg)}">${esc(p.n)}</a><small data-rk="${m.id}|${p.puuid}" title="Rank when first seen">${rkInline(rkFrozen(m,p.puuid))}</small></span>
          <span class="dg-ru">${spImg(p.sp[0])}${pkImg(p.ks)}${spImg(p.sp[1])}${sty}</span>
          <span class="dg-it">${itemsOrd(p.it).map(i=>i?`<img src="${iimg(i)}" title="${itemTitle(i)}" alt="">`:'<i></i>').join('')}</span>
          <span class="dg-k">${p.k} <s>/</s> <i>${p.d}</i> <s>/</s> ${p.a}</span>
@@ -2009,11 +2012,12 @@ import {getFirestore,collection,doc,getDocs,setDoc,deleteDoc} from "https://www.
 const app=initializeApp({apiKey:"AIzaSyBiLTZjhti-S_04MWQAfEo-1uV_mcDuElk",authDomain:"new-dawn-f152e.firebaseapp.com",projectId:"new-dawn-f152e",storageBucket:"new-dawn-f152e.firebasestorage.app",messagingSenderId:"656933616043",appId:"1:656933616043:web:d5063bbb2f0b158e6bbaee"});
 const auth=getAuth(app),db=getFirestore(app),btn=document.querySelector('#auth');
 let user=null,ready=false;const timers={};
-const synced=k=>/^(lp_|auto_|autof_|min_|accounts$|favcats$)/.test(k);
+const synced=k=>/^(lp_|auto_|autof_|min_|rks$|accounts$|favcats$)/.test(k);
 const ref=k=>doc(db,'users',user.uid,'data',k);
 const rd=k=>{try{return JSON.parse(localStorage.getItem('aya2_'+k))}catch{return null}};
-function merge(a,b){
-  if(a==null)return b;if(b==null)return a;
+function mergeRks(a,b){const o=JSON.parse(JSON.stringify(a));for(const id in b){const s=o[id]??(o[id]={});for(const pu in b[id])if(!s[pu]||(b[id][pu][2]||0)<(s[pu][2]||0))s[pu]=b[id][pu]}return o}
+function merge(a,b,k){
+  if(a==null)return b;if(b==null)return a;if(k==='rks')return mergeRks(a,b);
   if(Array.isArray(a)&&Array.isArray(b)){const m=new Map();[...a,...b].forEach(x=>m.set(x&&x.t!=null?x.t:JSON.stringify(x),x));return [...m.values()].sort((x,y)=>(x.t||0)-(y.t||0))}
   return (b.at||0)>(a.at||0)?b:a;
 }
@@ -2026,7 +2030,7 @@ async function pull(){
   const keys=new Set(Object.keys(remote));
   for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(n.startsWith('aya2_')&&synced(n.slice(5)))keys.add(n.slice(5))}
   for(const k of keys){
-    const l=rd(k),r=remote[k],m=merge(l,r);
+    const l=rd(k),r=remote[k],m=merge(l,r,k);
     if(JSON.stringify(m)!==JSON.stringify(l))cache.set(k,m,true);
     if(JSON.stringify(m)!==JSON.stringify(r))await put(k,m);
   }
@@ -2045,7 +2049,7 @@ onAuthStateChanged(auth,async u=>{
   user=u;ready=false;paintAuth('sync',u);
   if(!u)return;
   try{await pull();ready=true;paintAuth('ok',u);
-    if(typeof ctx!=='undefined'&&ctx&&typeof renderView==='function')renderView()}
+    if(window.rksReload)window.rksReload();if(typeof ctx!=='undefined'&&ctx&&typeof renderView==='function')renderView()}
   catch(e){console.warn(e);paintAuth('bad',u);note('Cloud sync refused: '+(e.code||e.message),6000)}
 });
 btn.onclick=()=>{if(user)menu.hidden=!menu.hidden;else signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>note('Sign-in failed: '+(e.code||e.message),6000))};
