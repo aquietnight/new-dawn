@@ -398,7 +398,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const CDN='https://ddragon.leagueoflegends.com/cdn/';
 let DD='15.1.1';const DATA={champ:{},spell:{},perk:{},style:{},item:{}};
 let ctx=null,ids=[],M=new Map(),OPEN=new Set(),TL=new Map(),tab='overview',liveData=null,mastData=null,loading=false;
-const F={q:'all',role:'all',res:'all',champ:'all'};
+const F={q:'solo',role:'all',res:'all',champ:'all'};
 let SORT={k:'n',dir:-1};
 
 /* ---------- notes ---------- */
@@ -487,7 +487,7 @@ async function load(riotId,regSel){
   const [plat,cl]=regSel.split('|');const k=riotId.indexOf('#');const name=riotId.slice(0,k),tag=riotId.slice(k+1);
   if(k<1||!tag)return fail('Format: GameName#TAG');
   $('#status').className='';$('#status').hidden=false;$('#status').textContent='Loading…';setHidden(true);
-  ids=[];M=new Map();OPEN=new Set();TL=new Map();liveData=null;mastData=null;Object.assign(F,{q:'all',role:'all',res:'all',champ:'all'});tab='overview';
+  ids=[];M=new Map();OPEN=new Set();TL=new Map();liveData=null;mastData=null;Object.assign(F,{q:'solo',role:'all',res:'all',champ:'all'});tab='overview';
   try{
     await loadDD();
     const acc=await api(`/${cl}/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(name.trim())}/${encodeURIComponent(tag.trim())}`);
