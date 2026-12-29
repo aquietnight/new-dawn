@@ -857,7 +857,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.76</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.77</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -1870,7 +1870,7 @@ function tlHTML(m,tl){
 }
 
 /* ---------- champions ---------- */
-let CHT='champs',CHQ='all',CHR='all',CHS='games',CHK='all',CHSEL='all',CHSORT={k:'n',dir:-1};const CHMORE={},CHX=new Set();
+let CHT='champs',CHQ='solo',CHR='all',CHS='games',CHK='solo',CHSEL='all',CHSORT={k:'n',dir:-1};const CHMORE={},CHX=new Set();
 const loadArt=c=>`${CDN}img/champion/loading/${c}_0.jpg`;
 const wrC=v=>v>=60?'#6FC98D':v<40?'#f0883e':'#e8e8f0';
 const RICO=r=>r==='all'?`<span class="chr-a">✱</span>`:`<img src="${roleImg(r)}" alt="">`;
