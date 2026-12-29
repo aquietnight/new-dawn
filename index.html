@@ -497,6 +497,27 @@ header{display:block;padding:0}
 *::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:3px;min-height:24px}
 *::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.32)}
 @supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}}
+
+.st2{margin-bottom:0;padding:14px 18px 16px}
+.st2-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.st2-t{font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#9d9ff0}
+.st2-f{display:flex;gap:4px;align-items:center}.st2-f .lpbtn{font-size:9px;padding:4px 9px;text-transform:uppercase}.st2-f .finput{width:36px;font-size:10px;padding:4px 2px;text-align:center}
+.st2-row{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.st2-g{text-align:center}.st2-gw{position:relative;width:132px;height:74px;overflow:hidden}
+.st2-gp{position:absolute;left:0;right:0;bottom:2px;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.st2-gp b{font-family:'Rajdhani',sans-serif;font-size:24px;font-weight:800}.st2-gp span{font-size:10px;color:var(--text-muted);text-transform:uppercase}
+.st2-gl{font-size:13px;font-weight:700;margin-top:2px}
+.st2-cs{display:flex;flex-direction:column;gap:6px;min-width:170px}
+.st2-c{display:flex;align-items:center;gap:8px}.st2-c img{width:34px;height:34px;border-radius:6px;flex:none}
+.st2-c b{font-size:14px}.st2-wl{margin-left:8px;font-size:13px;color:var(--text-muted);font-weight:600}
+.st2-kd{font-size:12px;color:var(--text-muted)}.st2-kd b{font-size:12px}
+.st2-k,.st2-p{text-align:center;min-width:140px}
+.st2-kl{font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px}
+.st2-kv{font-family:'Rajdhani',sans-serif;font-size:38px;font-weight:800;line-height:1}
+.st2-ks{font-size:13px;color:var(--text-muted);margin-top:6px}
+.st2-pv{font-family:'Rajdhani',sans-serif;font-size:32px;font-weight:800;line-height:1}.st2-pv small{font-size:14px;color:var(--text-muted);font-weight:600;margin-left:2px}
+.st2-bd{display:flex;gap:8px;justify-content:center;margin-top:8px}.st2-bd span{font-size:11px;font-weight:700;padding:3px 8px;border-radius:5px}
+.st2-bd .mvp{background:rgba(224,177,92,.18);color:#e0b15c}.st2-bd .ace{background:rgba(165,168,245,.16);color:#a5a8f5}
 </style>
 </head>
 <body>
@@ -523,7 +544,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.27</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.28</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -1064,31 +1085,29 @@ function hourChart(ms){
   return `<div style="padding:0 10px 10px"><svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg></div>`;
 }
 function streaks(ms){let bw=0,bl=0,cw=0,cl=0;[...ms].reverse().filter(m=>!isRemake(m)).forEach(m=>{if(me(m).w){cw++;cl=0}else{cl++;cw=0}bw=Math.max(bw,cw);bl=Math.max(bl,cl)});return[bw,bl]}
+/* own performance score (Riot gives no placement/MVP): rank of the player among the 10 */
+function placeOf(m){const p=me(m);if(!p||!m.parts||m.parts.length<2)return null;return{place:impact(m)[p.pid],w:p.w}}
 function stripHTML(ms){
   let g=ms.filter(m=>!isRemake(m));if(SUMF.mode==='last')g=g.slice(0,SUMF.n);
-  const n=g.length;let k=0,d=0,a=0,tk=0,td=0,ta=0,w=0,cs=0,dur=0,kp=0,vis=0;
-  g.forEach(m=>{const p=me(m);k+=p.k;d+=p.d;a+=p.a;w+=p.w?1:0;cs+=p.cs;dur+=m.dur/60;vis+=p.v;const T=m.parts.filter(x=>x.t===p.t);const tkk=T.reduce((q,x)=>q+x.k,0);tk+=tkk;td+=T.reduce((q,x)=>q+x.d,0);ta+=T.reduce((q,x)=>q+x.a,0);kp+=tkk?(p.k+p.a)/tkk:0});
-  const wr=n?Math.round(w/n*100):0,pk=klr(k,d,a),tkr=klr(tk,td,ta);
-  const off=125.6*(1-wr/100);
-  return `<div class="card flush" style="margin-bottom:0"><div class="summary-30g">
-   <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:12px 14px;border-right:1px solid var(--border);flex-shrink:0">
-    <div style="position:relative;width:84px;height:48px;overflow:hidden"><svg viewBox="0 0 100 56" style="width:100%"><path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="10" stroke-linecap="round"/><path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="#6FC98D" stroke-width="10" stroke-linecap="round" stroke-dasharray="125.6" stroke-dashoffset="${off}"/></svg>
-    <div style="position:absolute;bottom:0;left:0;right:0;text-align:center"><div style="font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:800;line-height:1">${wr}%</div></div></div>
-    <div style="font-size:9px;color:var(--text-dark);text-transform:uppercase;font-weight:600">Winrate</div><div style="font-size:9px;color:var(--text-muted)">${w}W - ${n-w}L</div></div>
-   <div class="stat-block" style="padding:12px 14px;border-right:1px solid var(--border);flex-shrink:0"><div class="lbl" style="margin-bottom:6px">KDA</div>
-    <div style="display:flex;gap:10px;justify-content:center;align-items:flex-end">
-     <div style="text-align:center"><div class="val" style="font-size:16px;color:${kdaCol(pk)}">${n?fmtR(pk):'—'}</div><div class="sub" style="font-size:9px;margin-top:2px">${n?(k/n).toFixed(1)+' / '+(d/n).toFixed(1)+' / '+(a/n).toFixed(1):'—'}</div><div style="font-size:8px;color:var(--text-dark);margin-top:3px;text-transform:uppercase">Perso</div></div>
-     <div style="width:1px;height:30px;background:var(--border);align-self:center"></div>
-     <div style="text-align:center"><div class="val" style="font-size:16px;color:${kdaCol(tkr)}">${n?fmtR(tkr):'—'}</div><div class="sub" style="font-size:9px;margin-top:2px">${n?(tk/n).toFixed(1)+' / '+(td/n).toFixed(1)+' / '+(ta/n).toFixed(1):'—'}</div><div style="font-size:8px;color:var(--text-dark);margin-top:3px;text-transform:uppercase">Équipe</div></div></div></div>
-   <div class="sbar-extra">
-    <div class="session-bar-item" style="flex:1;min-width:52px;padding:10px 6px"><div class="sbi-val">${n?Math.round(kp/n*100):'—'}%</div><div class="sbi-lbl">KP%</div></div>
-    <div class="session-bar-item" style="flex:1;min-width:52px;padding:10px 6px"><div class="sbi-val">${dur?(cs/dur).toFixed(1):'—'}</div><div class="sbi-lbl">CS/min</div></div>
-    <div class="session-bar-item" style="flex:1;min-width:52px;padding:10px 6px;border-right:none"><div class="sbi-val">${n?Math.round(vis/n):'—'}</div><div class="sbi-lbl">Vision</div></div></div>
-   <div style="display:flex;flex-direction:column;gap:4px;align-items:stretch;justify-content:center;border-left:1px solid var(--border);padding:10px 8px;width:60px;flex-shrink:0">
-    <button data-act="sumf" data-m="all" class="lpbtn ${SUMF.mode==='all'?'on':''}" style="font-size:7px;padding:4px 0;text-transform:uppercase">All</button>
-    <button data-act="sumf" data-m="last" class="lpbtn ${SUMF.mode==='last'?'on':''}" style="font-size:7px;padding:4px 0;text-transform:uppercase">Last</button>
-    <input id="sumn" class="finput" type="text" inputmode="numeric" maxlength="3" value="${SUMF.n}" style="font-size:8px;padding:3px 2px;text-align:center;width:100%"></div>
-  </div></div>`;
+  const n=g.length;let k=0,d=0,a=0,w=0,pl=0,pn=0,mvp=0,ace=0;const ch={};
+  g.forEach(m=>{const p=me(m);k+=p.k;d+=p.d;a+=p.a;w+=p.w?1:0;
+    const c=ch[p.c]||(ch[p.c]={c:p.c,n:0,w:0,k:0,d:0,a:0});c.n++;c.w+=p.w?1:0;c.k+=p.k;c.d+=p.d;c.a+=p.a;
+    const r=placeOf(m);if(r){pl+=r.place;pn++;if(r.place===1){if(r.w)mvp++;else ace++}}});
+  const pk=klr(k,d,a),top=Object.values(ch).sort((x,y)=>y.n-x.n||y.w-x.w).slice(0,3);
+  const wp=w/(n||1),C=125.66,wl=C*wp,lc='#ff6b6b',wc='#a5a8f5';
+  const wrc=v=>v>=60?'#6FC98D':v>=50?'#a5a8f5':v>=40?'#e08a3c':'#ff6b6b';
+  const gauge=`<svg viewBox="0 0 100 56" width="132"><path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="${lc}" stroke-width="10"/>${n?`<path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="${wc}" stroke-width="10" stroke-dasharray="${wl.toFixed(2)} ${C}"/>`:''}</svg>`;
+  const champs=top.map(c=>{const wr=Math.round(c.w/c.n*100),kr=klr(c.k,c.d,c.a);
+    return `<div class="st2-c"><img src="${cimg(c.c)}" alt="" title="${esc(c.c)}"><div><div><b style="color:${wrc(wr)}">${wr}%</b><span class="st2-wl">${c.w}W-${c.n-c.w}L</span></div><div class="st2-kd"><b style="color:${kdaCol(kr)}">${fmtR(kr)}</b> KDA</div></div></div>`}).join('')||'<div class="st2-kd">—</div>';
+  const tip='Estimated by this tracker (Riot provides no placement or MVP): same #rank shown in each game (1-10) from damage, kill participation, gold, vision and deaths. MVP = 1st on the winning team, ACE = 1st on the losing team.';
+  return `<div class="card st2"><div class="st2-top"><div class="st2-t">Last ${n} game${n===1?'':'s'}</div>
+    <div class="st2-f"><button data-act="sumf" data-m="all" class="lpbtn ${SUMF.mode==='all'?'on':''}">All</button><button data-act="sumf" data-m="last" class="lpbtn ${SUMF.mode==='last'?'on':''}">Last</button><input id="sumn" class="finput" type="text" inputmode="numeric" maxlength="3" value="${SUMF.n}"></div></div>
+   <div class="st2-row">
+    <div class="st2-g"><div class="st2-gw">${gauge}<div class="st2-gp"><b>${n?Math.round(wp*100):0}%</b><span>Winrate</span></div></div><div class="st2-gl"><span style="color:${wc}">${w}W</span> - <span style="color:${lc}">${n-w}L</span></div></div>
+    <div class="st2-cs">${champs}</div>
+    <div class="st2-k"><div class="st2-kl">KDA</div><div class="st2-kv" style="color:${n?kdaCol(pk):'inherit'}">${n?fmtR(pk):'—'}</div><div class="st2-ks">${n?`${(k/n).toFixed(1)} / <span style="color:${lc}">${(d/n).toFixed(1)}</span> / ${(a/n).toFixed(1)}`:'—'}</div></div>
+    <div class="st2-p" title="${esc(tip)}"><div class="st2-kl">Avg. place</div><div class="st2-pv">${pn?(pl/pn).toFixed(1):'—'}<small>/10</small></div><div class="st2-bd"><span class="mvp">MVP ×${mvp}</span><span class="ace">ACE ×${ace}</span></div></div>
+   </div></div>`;
 }
 function dayGroups(ms){
   const o=[],yr=new Date().getFullYear();
