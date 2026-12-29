@@ -670,17 +670,22 @@ function lpDelta(ser,days){
 }
 function lpChart(ser){
   const lim={'1j':1,'30j':30,'3m':90}[LPP];let pts=ser;if(lim)pts=ser.filter(x=>x.t>=Date.now()-lim*864e5);
-  if(pts.length<2)return `<div class="lp-tip" style="padding:14px 12px">${ser.length<2?"No LP history yet. Import your Minary backup (button above) to get your full progression, or come back after a few visits.":'Not enough points in this period.'}</div>`;
-  const W=300,H=110,P=6,vs=pts.map(x=>x.v),mn=Math.min(...vs)-20,mx=Math.max(...vs)+20,rg=mx-mn||1;
-  const X=i=>P+i/(pts.length-1)*(W-2*P),Y=v=>H-8-(v-mn)/rg*(H-18);
-  const up=vs[vs.length-1]>=vs[0],col=up?'#5DA3E0':'#E2827A';
+  if(pts.length<2)return `<div class="lp-tip" style="padding:14px 12px">${ser.length<2?"No LP history yet. Import your Minary backup (link below) to get your full progression, or come back after a few visits.":'Not enough points in this period.'}</div>`;
+  const W=300,H=124,PL=30,PR=8,vs=pts.map(x=>x.v),mn=Math.min(...vs)-25,mx=Math.max(...vs)+25,rg=mx-mn||1;
+  const X=i=>PL+i/(pts.length-1)*(W-PL-PR),Y=v=>H-8-(v-mn)/rg*(H-18);
+  const tcol=v=>{let ri=0;for(let i=RBASE.length-1;i>=0;i--)if(v>=RBASE[i]){ri=i;break}return RCOL[cap(TIERS[ri])]||'#5DA3E0'};
+  const last=vs[vs.length-1],lcol=tcol(last);
   let d=`M${X(0).toFixed(1)},${Y(vs[0]).toFixed(1)}`;
   for(let i=0;i<pts.length-1;i++){const xm=(X(i)+X(i+1))/2;d+=` C${xm.toFixed(1)},${Y(vs[i]).toFixed(1)} ${xm.toFixed(1)},${Y(vs[i+1]).toFixed(1)} ${X(i+1).toFixed(1)},${Y(vs[i+1]).toFixed(1)}`}
   const area=d+` L${X(pts.length-1)},${H} L${X(0)},${H} Z`;
+  const cl=o=>Math.max(0,Math.min(1,o));
+  let stops='';for(let ti=9;ti>=0;ti--){const c=RCOL[cap(TIERS[ti])],o1=ti===9?0:cl(Y(RBASE[ti+1])/H),o2=cl(Y(RBASE[ti])/H);stops+=`<stop offset="${o1.toFixed(3)}" stop-color="${c}"/><stop offset="${o2.toFixed(3)}" stop-color="${c}"/>`}
+  let lines='';for(let ti=1;ti<10;ti++){const v=RBASE[ti];if(v<=mn+8||v>=mx-8)continue;const y=Y(v).toFixed(1);
+    lines+=`<line x1="${PL}" x2="${W-PR}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.22)" stroke-width="1" stroke-dasharray="4 4"/><image href="${rankImg(TIERS[ti])}" x="3" y="${(y-10).toFixed(1)}" width="20" height="20"/>`}
   const tip=(x)=>{const l=lpLabel(x.v);return new Date(x.t).toLocaleDateString()+' · '+l.txt+(x.min?` · ${x.w?'Victory':'Defeat'} ${x.lp>0?'+':''}${x.lp} LP · ${x.c||''}`:x.auto?` · ${x.lp>0?'+':''}${x.lp} LP over ${x.n||0} game${x.n===1?'':'s'}`:'')};
   const hits=pts.length<=250?pts.map((x,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(x.v).toFixed(1)}" r="4" fill="transparent"><title>${esc(tip(x))}</title></circle>`).join(''):'';
-  return `<div style="padding:6px 8px 8px"><svg viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="lpg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".25"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
-   <path d="${area}" fill="url(#lpg)"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="${X(pts.length-1)}" cy="${Y(vs[vs.length-1])}" r="3.5" fill="${col}"/>${hits}</svg></div>`;
+  return `<div style="padding:6px 8px 4px"><svg viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="lps" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${H}">${stops}</linearGradient><linearGradient id="lpg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lcol}" stop-opacity=".22"/><stop offset="1" stop-color="${lcol}" stop-opacity="0"/></linearGradient></defs>
+   ${lines}<path d="${area}" fill="url(#lpg)"/><path d="${d}" fill="none" stroke="url(#lps)" stroke-width="2.2" stroke-linejoin="round"/><circle cx="${X(pts.length-1)}" cy="${Y(last)}" r="3.5" fill="${lcol}"/>${hits}</svg></div>`;
 }
 /* match Riot games to Minary games (same K/D/A + result, closest date) to show LP per card */
 let LPMAP=new Map();
@@ -773,7 +778,7 @@ function vOverview(){
   const ms=filtered(),h=cache.get('lp_'+ctx.puuid)||[];
   const sl=ctx.ranks.find(x=>x.queueType==='RANKED_SOLO_5x5'),fl=ctx.ranks.find(x=>x.queueType==='RANKED_FLEX_SR');
   const apex=sl&&TIERS.indexOf(sl.tier)>=7;
-  const ser=lpSeries(),d30=lpDelta(ser,30),d7=lpDelta(ser,7),mnI=getMin();
+  const ser=lpSeries(),dpd={'1j':1,'30j':30,'3m':90,all:30}[LPP],dper={l:dpd===1?'24h':dpd+'d',v:lpDelta(ser,dpd)},mnI=getMin();
   const dl=(v,l)=>v==null?`<span style="color:var(--text-dark)" title="Needs more recorded visits">— LP (${l})</span>`:`<span style="color:${v>=0?'var(--win-color)':'var(--loss-color)'}">${v>=0?'▲':'▼'} ${Math.abs(v)} LP (${l})</span>`;
   const peakV=Math.max(...ser.map(x=>x.v),sl?lpVal(sl):-1);
   const pk=peakV>=0?lpLabel(peakV):null;
@@ -795,20 +800,18 @@ function vOverview(){
   return `<div class="layout-grid"><div class="col-left">
    <div class="card flush" id="fused-card">
     <div class="card-header"><div style="display:flex;align-items:center;gap:6px">${IC.pulse} Ranked Solo</div><span style="font-size:10px;border:1px solid var(--border-light);padding:2px 4px;border-radius:4px">${ctx.plat.toUpperCase().replace(/\d/g,'')}</span></div>
-    <div class="rs-container"><div class="rs-top">${rankEmblem(sl&&sl.tier,72).replace('<img ','<img class="rs-icon" ')}
-     <div class="rs-info">${sl?`<div class="rs-rank" style="color:${RCOL[cap(sl.tier)]||'var(--accent)'}">${cap(sl.tier)}${apex?'':' '+sl.rank} <span class="rs-lp" style="color:var(--text-main)">${sl.leaguePoints} LP</span></div><div class="rs-wl">${sl.wins}W - ${sl.losses}L (${pct(sl.wins,sl.wins+sl.losses)}%)</div>`:`<div class="rs-rank">Unranked</div>`}</div></div>
-     <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:600;padding:0 8px;margin-top:8px;margin-bottom:10px">${dl(d30,'30d')}${dl(d7,'7d')}</div></div>
-    ${fl?`<div class="rs-flex"><span>Flex</span><b style="color:${RCOL[cap(fl.tier)]}">${cap(fl.tier)}${TIERS.indexOf(fl.tier)>=7?'':' '+fl.rank}</b><span>${fl.leaguePoints} LP</span><span style="margin-left:auto">${fl.wins}W - ${fl.losses}L</span></div>`:''}
-    <div style="height:1px;background:var(--border);margin:0 12px"></div>
-    <div class="card-header"><div style="display:flex;align-items:center;gap:6px">${IC.pulse} LP Progression</div><div style="display:flex;gap:4px;align-items:center">${mnI?`<span class="sm" style="color:var(--text-dark);text-transform:none;letter-spacing:0" title="Imported ${new Date(mnI.at).toLocaleDateString()}">Minary · ${mnI.games.length}g</span><button class="lpbtn" data-act="minclear" title="Remove imported Minary data">✕</button>`:''}<button class="lpbtn on" data-act="minimp" title="Import Minary backup (Sauvegarder → .json). Read-only.">${mnI?'Re-import':'Import Minary'}</button></div></div>
-    <div style="padding:6px 8px 0;display:flex;gap:4px;justify-content:flex-end">${[['1j','1j'],['30j','30j'],['3m','3 mois'],['all','All']].map(([k,l])=>`<button class="lpbtn ${LPP===k?'on':''}" data-act="lpp" data-p="${k}">${l}</button>`).join('')}</div>
+    <div style="display:flex;align-items:center;gap:14px;padding:14px 16px 8px">${rankEmblem(sl&&sl.tier,52)}
+     <div style="flex:1;text-align:right">${sl?`<div style="font-family:'Rajdhani',sans-serif;font-size:21px;font-weight:800;color:${RCOL[cap(sl.tier)]||'var(--accent)'}">${cap(sl.tier).toUpperCase()}${apex?'':' '+sl.rank} - ${sl.leaguePoints} LP</div><div class="rs-wl">${sl.wins}W - ${sl.losses}L (${pct(sl.wins,sl.wins+sl.losses)}%)</div>`:`<div style="font-size:18px;font-weight:700;color:var(--text-muted)">Unranked</div>`}</div></div>
+    <div style="text-align:center;font-size:12px;color:var(--text-muted);padding:4px 0 2px">Last ${dper.l} ${dper.v==null?'<b style="color:var(--text-dark)" title="Needs more recorded visits">— LP</b>':`<b style="color:${dper.v>=0?'var(--win-color)':'var(--loss-color)'};font-size:14px">${dper.v>=0?'▲':'▼'} ${dper.v>=0?'+':'-'}${Math.abs(dper.v)}</b> LP`}</div>
     ${lpChart(ser)}
-    <div style="margin:0 12px 6px;border:1px solid var(--border);border-radius:10px;overflow:hidden"><div style="display:flex;align-items:center;justify-content:center;gap:10px;padding:9px">
-      <span style="font-size:11px;font-weight:700;letter-spacing:.5px;color:var(--text-muted)">PEAK</span>${pk?rankEmblem(pk.t,26):''}<span style="font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:800;color:${RCOL[pk?.t]||'inherit'}">${pk?pk.txt:'—'}</span></div></div>
-    <div style="display:flex;align-items:center;justify-content:center;gap:24px;padding:2px 8px 14px">
-     <div style="text-align:center"><div class="sbi-val">${g.length}</div><div class="sbi-lbl">Games</div></div><div style="width:1px;height:30px;background:var(--border)"></div>
-     <div style="text-align:center"><div class="sbi-val" style="color:var(--win-color)">${ws}</div><div class="sbi-lbl">Win max</div></div><div style="width:1px;height:30px;background:var(--border)"></div>
-     <div style="text-align:center"><div class="sbi-val" style="color:var(--loss-color)">${ls}</div><div class="sbi-lbl">Lose max</div></div></div>
+    <div style="padding:0 10px 8px;display:flex;gap:4px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+     <span class="sm" style="color:var(--text-dark);text-transform:none;letter-spacing:0;font-size:10px">${mnI?`Minary · ${mnI.games.length}g · <a href="#" data-act="minimp" style="color:var(--accent)" title="Import a newer Minary backup (read-only)">re-import</a> · <a href="#" data-act="minclear" style="color:var(--text-dark)" title="Remove imported Minary data">remove</a>`:`<a href="#" data-act="minimp" style="color:var(--accent)" title="Import Minary backup (Sauvegarder → .json). Read-only.">Import Minary</a>`}</span>
+     <span style="display:flex;gap:4px">${[['1j','1j'],['30j','30j'],['3m','3 mois'],['all','All']].map(([k,l])=>`<button class="lpbtn ${LPP===k?'on':''}" data-act="lpp" data-p="${k}">${l}</button>`).join('')}</span></div>
+    <div style="display:flex;border-top:1px solid var(--border)">
+     <div style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 6px;border-right:1px solid var(--border)"><span style="font-size:10px;font-weight:700;letter-spacing:.5px;color:var(--text-muted)">PEAK</span>${pk?rankEmblem(pk.t,22):''}<span style="font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:800;color:${RCOL[pk?.t]||'inherit'}">${pk?pk.txt:'—'}</span></div>
+     <div style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 6px;font-size:11px;color:var(--text-muted)"><b style="color:var(--text-main)">${g.length}</b> games · <b style="color:var(--win-color)">${ws}</b>W / <b style="color:var(--loss-color)">${ls}</b>L max</div></div>
+    <details style="border-top:1px solid var(--border)"><summary style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;cursor:pointer;list-style:none;font-size:12px;font-weight:700;letter-spacing:.4px;color:var(--text-muted)"><span>RANKED FLEX</span><span>${fl?`<b style="font-family:'Rajdhani',sans-serif;font-size:15px;color:${RCOL[cap(fl.tier)]}">${cap(fl.tier)}${TIERS.indexOf(fl.tier)>=7?'':' '+fl.rank} - ${fl.leaguePoints} LP</b>`:'Unranked'} ›</span></summary>
+     ${fl?`<div style="padding:0 16px 12px;font-size:12px;color:var(--text-muted);display:flex;justify-content:space-between"><span>${fl.wins}W - ${fl.losses}L</span><span>${pct(fl.wins,fl.wins+fl.losses)}% winrate</span></div>`:''}</details>
    </div>
    <div class="card flush">
     <div class="card-header"><div>Stats par heure</div><div style="display:flex;gap:4px"><button class="lpbtn ${HMODE==='wr'?'on':''}" data-act="hmode" data-m="wr">WR%</button><button class="lpbtn ${HMODE==='day'?'on':''}" data-act="hmode" data-m="day">Jour</button></div></div>
@@ -1001,7 +1004,7 @@ document.addEventListener('click',e=>{
   else if(a==='livereload'){liveData=null;renderView()}
   else if(a==='liveranks'){liveRanks()}
 });
-document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;if(t.tagName==='A')e.preventDefault();const a=t.dataset.act;
  if(a==='role'){F.role=t.dataset.role;renderView()}
  else if(a==='lpp'){LPP=t.dataset.p;renderView()}
  else if(a==='minimp'){$('#minfile').click()}
