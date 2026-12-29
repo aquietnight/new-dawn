@@ -367,6 +367,7 @@ svg text{fill:var(--dim);font-size:10px}
 <body>
 <header>
   <div class="logo">AYA<b>.</b>TRACKER</div>
+  <select id="acct" title="Switch account"></select>
   <form id="f">
     <select id="reg"><option value="euw1|europe">EUW</option><option value="eun1|europe">EUNE</option><option value="na1|americas">NA</option><option value="kr|asia">KR</option></select>
     <input id="q" value="Aya#nZk" placeholder="GameName#TAG" autocomplete="off">
@@ -426,6 +427,15 @@ async function api(path,tries=3){
   throw new Error('Rate limited, retry in a minute');
 }
 const cache={get:k=>{try{return JSON.parse(localStorage.getItem('aya2_'+k))}catch{return null}},set:(k,v,noSync)=>{try{localStorage.setItem('aya2_'+k,JSON.stringify(v))}catch{}if(!noSync&&window.cloudPush)window.cloudPush(k,v)}};
+
+/* ---------- accounts ---------- */
+const DEF_ACCTS=[{id:'Aya#nZk',reg:'euw1|europe'},{id:'Sawano#NKO',reg:'euw1|europe'}];
+const getAccts=()=>{const a=cache.get('accounts');return Array.isArray(a)&&a.length?a:DEF_ACCTS};
+function renderAccts(){const a=getAccts(),cur=$('#q').value.trim().toLowerCase();
+  $('#acct').innerHTML=a.map(x=>`<option value="${esc(x.id)}|${esc(x.reg)}"${x.id.toLowerCase()===cur?' selected':''}>${esc(x.id)}</option>`).join('')}
+function rememberAcct(id,reg){const a=getAccts();if(!a.some(x=>x.id.toLowerCase()===id.toLowerCase())){a.push({id,reg});cache.set('accounts',a)}renderAccts()}
+document.addEventListener('change',e=>{if(e.target.id==='acct'){const v=e.target.value,i=v.indexOf('|');const id=v.slice(0,i),reg=v.slice(i+1);
+  $('#q').value=id;$('#reg').value=reg;location.hash=encodeURIComponent(reg+'/'+id);load(id,reg)}});
 
 /* ---------- static data ---------- */
 async function loadDD(){
@@ -487,6 +497,7 @@ async function load(riotId,regSel){
     ctx={plat,cl,puuid:acc.puuid,acc,sum,ranks,fetched:Date.now()};
     ids=await api(`/${cl}/lol/match/v5/matches/by-puuid/${acc.puuid}/ids?start=0&count=100`);
     $('#status').hidden=true;setHidden(false);
+    rememberAcct(acc.gameName+'#'+acc.tagLine,regSel);fixMinary();
     renderProfile();renderTabs();renderView();
     await loadBatch(20);trackLP();renderProfile();renderView();
   }catch(e){fail(e.code===404?'Player not found. Check name, tag and region.':e.code===403?'Riot API key rejected (expired or blocked).':e.message)}
@@ -624,7 +635,14 @@ function lpLabel(v){let ri=0;for(let i=RBASE.length-1;i>=0;i--)if(v>=RBASE[i]){r
   const t=cap(TIERS[ri]);if(ri>=7)return{t,txt:t+' · '+(v-RBASE[ri])+' LP'};
   const rem=v-RBASE[ri],di=Math.min(Math.floor(rem/100),3);return{t,txt:t+' '+['IV','III','II','I'][di]+' · '+(rem-di*100)+' LP'}}
 /* ---- Minary backup import (read-only) ---- */
-const getMin=()=>cache.get('min_'+ctx.puuid);
+const minName=r=>String((r&&r.name)||'').split('#')[0].trim().toLowerCase();
+const getMin=()=>{const r=cache.get('min_'+ctx.puuid);return r&&minName(r)&&minName(r)!==ctx.acc.gameName.toLowerCase()?null:r};
+function fixMinary(){ // move Minary data attached to the wrong account onto the account its profile name matches
+  const me=ctx.acc.gameName.toLowerCase();
+  for(let i=localStorage.length-1;i>=0;i--){const n=localStorage.key(i);if(!n||!n.startsWith('aya2_min_'))continue;
+    const k=n.slice(5);if(k==='min_'+ctx.puuid)continue;const r=cache.get(k);
+    if(r&&minName(r)===me&&!cache.get('min_'+ctx.puuid)){cache.set('min_'+ctx.puuid,r);localStorage.removeItem(n);window.cloudDel&&window.cloudDel(k)}}
+}
 function lpSeries(){
   const mn=getMin();let pts=[];
   if(mn&&mn.games.length){pts.push({v:mn.init,t:mn.games[0].ts-1});mn.games.forEach(g=>pts.push({v:g.v,t:g.ts,lp:g.lp,w:g.w,c:g.c,min:1}))}
@@ -684,7 +702,9 @@ function importMinary(file){
     if(d&&!d.profiles&&d.state&&d.state.profiles)d=d.state;
     if(!d||!Array.isArray(d.profiles))throw new Error('Not a Minary backup (no profiles found)');
     const me0=ctx.acc.gameName.toLowerCase();
-    let p=d.profiles.find(x=>x&&x.setup&&String(x.setup.name||'').split('#')[0].trim().toLowerCase()===me0)||[...d.profiles].sort((a,b)=>(b.games||[]).length-(a.games||[]).length)[0];
+    const names=d.profiles.map(x=>x&&x.setup&&x.setup.name).filter(Boolean);
+    let p=d.profiles.find(x=>x&&x.setup&&String(x.setup.name||'').split('#')[0].trim().toLowerCase()===me0);
+    if(!p){if(d.profiles.length===1&&!names.length)p=d.profiles[0];else throw new Error(`No profile named "${ctx.acc.gameName}" in this file (found: ${names.join(', ')||'none'}). Switch to that account and import there.`)}
     if(!p||!p.games||!p.games.length)throw new Error('No games in this profile');
     const ir=p.setup&&p.setup.initialRank?p.setup.initialRank:{rank:'Iron',div:'IV',lp:0};
     const games=[...p.games].filter(g=>g.result!=='remake'&&g.rankAfter).sort((a,b)=>a.ts-b.ts).map(g=>({ts:g.ts,w:g.result==='win',lp:+g.lpChange||0,c:g.champion||'',role:g.role||'',k:+g.k||0,d:+g.d||0,a:+g.a||0,v:r2lp(g.rankAfter.rank,g.rankAfter.div,g.rankAfter.lp)}));
@@ -992,6 +1012,7 @@ document.addEventListener('change',e=>{if(e.target.id==='minfile'&&e.target.file
 document.addEventListener('change',e=>{if(e.target.id==='sumn'){SUMF={mode:'last',n:Math.max(1,+e.target.value||40)};renderView()}});
 document.addEventListener('change',e=>{const k=e.target.dataset.f;if(k){F[k]=e.target.value;renderView()}});
 $('#f').onsubmit=e=>{e.preventDefault();location.hash=encodeURIComponent($('#reg').value+'/'+$('#q').value);load($('#q').value.trim(),$('#reg').value)};
+renderAccts();
 (()=>{const h=decodeURIComponent(location.hash.slice(1));const i=h.indexOf('/');if(i>0){$('#reg').value=h.slice(0,i);$('#q').value=h.slice(i+1)}
  load($('#q').value.trim(),$('#reg').value)})();
 </script>
@@ -1003,7 +1024,7 @@ import {getFirestore,collection,doc,getDocs,setDoc,deleteDoc} from "https://www.
 const app=initializeApp({apiKey:"AIzaSyBiLTZjhti-S_04MWQAfEo-1uV_mcDuElk",authDomain:"new-dawn-f152e.firebaseapp.com",projectId:"new-dawn-f152e",storageBucket:"new-dawn-f152e.firebasestorage.app",messagingSenderId:"656933616043",appId:"1:656933616043:web:d5063bbb2f0b158e6bbaee"});
 const auth=getAuth(app),db=getFirestore(app),btn=document.querySelector('#auth');
 let user=null,ready=false;const timers={};
-const synced=k=>/^(lp_|auto_|min_)/.test(k);
+const synced=k=>/^(lp_|auto_|min_|accounts$)/.test(k);
 const ref=k=>doc(db,'users',user.uid,'data',k);
 const rd=k=>{try{return JSON.parse(localStorage.getItem('aya2_'+k))}catch{return null}};
 function merge(a,b){
