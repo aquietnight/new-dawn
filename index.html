@@ -842,7 +842,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.72</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.73</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -1947,15 +1947,13 @@ function vRoles(){
 /* ---------- mastery ---------- */
 async function loadMastery(){
   try{
-    const accs=getAccts().map(x=>({id:x.id,plat:x.reg.split('|')[0],cl:x.reg.split('|')[1]}));
-    const rid=`${ctx.acc.gameName}#${ctx.acc.tagLine}`;
-    const mine=accs.find(x=>x.id.toLowerCase()===rid.toLowerCase());
-    const pm=cache.get('apu')||{};
-    const list0=[{id:rid,plat:ctx.plat,cl:ctx.cl,pu:ctx.puuid}];
-    for(const x of accs){if(mine&&x===mine)continue;if(x.id.toLowerCase()===rid.toLowerCase())continue;
-      const k=x.id.toLowerCase();let pu=pm[k];
+    const accs=getAccts().filter(x=>x.own).map(x=>({id:x.id,plat:x.reg.split('|')[0],cl:x.reg.split('|')[1]}));
+    const rid=`${ctx.acc.gameName}#${ctx.acc.tagLine}`.toLowerCase();
+    const pm=cache.get('apu')||{};const list0=[];
+    for(const x of accs){const k=x.id.toLowerCase();let pu=k===rid?ctx.puuid:pm[k];
       if(!pu){const i=x.id.indexOf('#');if(i<1)continue;try{const ac=await api(`/${x.cl}/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(x.id.slice(0,i))}/${encodeURIComponent(x.id.slice(i+1))}`,2);pu=ac.puuid;pm[k]=pu;cache.set('apu',pm,true)}catch(e){continue}}
       list0.push({id:x.id,plat:x.plat,cl:x.cl,pu})}
+    if(!list0.length)throw new Error('no own account found');
     const res=await Promise.all(list0.map(async a=>{try{const [ms,sc]=await Promise.all([api(`/${a.plat}/lol/champion-mastery/v4/champion-masteries/by-puuid/${a.pu}`),api(`/${a.plat}/lol/champion-mastery/v4/scores/by-puuid/${a.pu}`).catch(()=>null)]);return {id:a.id,ms,sc}}catch(e){return {id:a.id,err:1}}}));
     const ok=res.filter(r=>!r.err);if(!ok.length)throw new Error('no account could be loaded');
     const by={};
