@@ -782,6 +782,12 @@ header{display:block;padding:0}
 .mu-ov{position:absolute;left:0;right:0;bottom:0;padding:34px 0 7px;text-align:center;background:linear-gradient(to bottom,transparent,rgba(8,8,14,.92) 62%)}
 .mu-ov b{display:block;font-size:17px}.mu-ov b.g{color:#a5a8f5}.mu-ov b.b{color:#ff6b6b}.mu-ov .wl{font-style:normal;font-weight:700}.mu-ov .wl.w{color:#6FC98D}.mu-ov .wl.l{color:#ff6b6b}.mu-ov small{color:#b9bccf;font-size:11px}
 .mu-t{font-style:normal;text-align:center;font-size:10px;font-weight:700;background:rgba(255,255,255,.07);border-radius:6px;padding:5px 0;color:#cfd0dc;border:1px solid rgba(255,255,255,.05)}.mu-t.g{color:#f0c040}.mu-t.b{color:#f0883e}.mu-t.nt{opacity:.5}
+.mu-t[data-act]{cursor:pointer}.mu-t[data-act]:hover{border-color:rgba(255,255,255,.3)}
+.mu-t.c{color:#6FC98D;background:rgba(111,201,141,.14);border-color:rgba(111,201,141,.35)}.mu-t.d{color:#ff6b6b;background:rgba(255,107,107,.14);border-color:rgba(255,107,107,.35)}.mu-t.f{color:#f0c040;background:rgba(240,192,64,.14);border-color:rgba(240,192,64,.35)}
+.mu-cv[data-act]{cursor:pointer}.mu-cv .mu-nd{position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#a5a8f5;box-shadow:0 0 0 2px rgba(0,0,0,.45)}.mu-k.sel .mu-cv{outline:2px solid #a5a8f5}
+.mtm{position:fixed;z-index:60;background:#23232e;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:4px;display:flex;flex-direction:column;gap:2px;min-width:118px;box-shadow:0 8px 24px rgba(0,0,0,.5)}.mtm button{background:none;border:0;text-align:left;font-size:12px;font-weight:700;padding:7px 10px;border-radius:5px;color:#cfd0dc;cursor:pointer;font-family:inherit}.mtm button:hover{background:rgba(255,255,255,.08)}.mtm .c{color:#6FC98D}.mtm .d{color:#ff6b6b}.mtm .f{color:#f0c040}
+.mu-nt{margin-top:16px;border-top:1px solid rgba(255,255,255,.08);padding-top:14px}.mu-nh{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12px;font-weight:800;letter-spacing:.04em;color:#b9bccf}.mu-nh img{width:28px;height:28px;border-radius:6px}.mu-nh button{margin-left:auto}.mu-nt textarea{width:100%;min-height:96px;resize:vertical;background:#15151c;border:1px solid rgba(255,255,255,.1);border-radius:8px;color:var(--text-main);font:inherit;font-size:13px;padding:10px;box-sizing:border-box}
+
 .mu-fl{width:104px;height:200px;margin-top:26px;background:rgba(255,255,255,.04);border:1px solid var(--hb);border-radius:8px;color:var(--text-main);font-weight:700;font-size:13px;cursor:pointer}.mu-fl span{display:block;font-size:26px;font-weight:300}
 .mu-xh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.mu-xh .mu-l{margin:0}.mu-col{background:none;border:0;color:var(--text-muted);font-size:11px;font-weight:700;cursor:pointer}
 .mu-xr{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:thin}
@@ -859,7 +865,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.87</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.88</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -1138,6 +1144,14 @@ function badge(tier,div,sz=52){const c=TCOL[tier]||'#4a5468';
 
 /* ---------- loading a player ---------- */
 try{Object.keys(localStorage).filter(k=>/^aya2_ladderf?_/.test(k)).forEach(k=>localStorage.removeItem(k))}catch{}
+/* Matchup tags and personal notes (saved under the new key 'mutag', separate from all other data) */
+let MTN=null;
+const MTK=(syn,sel,opp)=>(syn?'S':'M')+'|'+sel+'|'+opp;
+const mtAll=()=>cache.get('mutag')||{};
+function mtSave(k,patch){const o=mtAll();o[k]={...(o[k]||{}),...patch,at:Date.now()};cache.set('mutag',o)}
+const MTL={c:'Counter',d:'Countered',f:'Fake counter'};
+document.addEventListener('input',e=>{const n=e.target;if(n&&n.id==='mtnote'){clearTimeout(n._t);n._t=setTimeout(()=>mtSave(n.dataset.k,{n:n.value}),250)}});
+document.addEventListener('focusout',e=>{const n=e.target;if(n&&n.id==='mtnote'){clearTimeout(n._t);mtSave(n.dataset.k,{n:n.value})}});
 /* Full List row: mouse wheel and middle-button drag scroll sideways */
 (()=>{let dr=null;
   document.addEventListener('wheel',e=>{const r=e.target.closest&&e.target.closest('.mu-xr');if(!r||e.ctrlKey)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(!d)return;r.scrollLeft+=d;e.preventDefault()},{passive:false});
@@ -2001,8 +2015,9 @@ function vMatchBody(sel){
   const q=MUQ.trim().toLowerCase();
   const all=Object.values(by).filter(e=>e.n>=2&&(!q||cdisp2(e.c).toLowerCase().includes(q))).map(e=>({...e,wr:e.w/e.n*100,dl:e.w/e.n*100-base,gv:e.gn?e.gd/e.gn:null}));
   const good=all.filter(e=>e.dl>0).sort((a,b)=>b.dl-a.dl||b.n-a.n).slice(0,5),bad=all.filter(e=>e.dl<0).sort((a,b)=>a.dl-b.dl||b.n-a.n).slice(0,5);
-  const tag=e=>e.gv==null?'<i class="mu-t nt">–</i>':e.gv>=150?'<i class="mu-t g">Good Lane</i>':e.gv<=-150?'<i class="mu-t b">Bad Lane</i>':'<i class="mu-t">Average</i>';
-  const card=(e,g)=>`<div class="mu-k"><div class="mu-cv" style="background-image:url(${CDN}img/champion/centered/${e.c}_0.jpg)" title="${esc(cdisp2(e.c))}: ${e.w}W-${e.n-e.w}L"><div class="mu-ov"><b class="${e.dl>=0?'g':'b'}">${e.dl>0?'+':''}${e.dl.toFixed(1)}%</b><small><i class="wl w">${e.w}W</i> <i class="wl l">${e.n-e.w}L</i></small></div></div>${tag(e)}</div>`;
+  const MT=mtAll(),mkey=e=>MTK(syn,sel,e.c);
+  const tag=e=>{const x=MT[mkey(e)],t=x&&x.t;return `<i class="mu-t ${t||'nt'}" data-act="mtag" data-k="${esc(mkey(e))}" title="Click to set a tag${e.gv!=null?` (avg gold diff @15: ${e.gv>0?'+':''}${Math.round(e.gv)})`:''}">${t?MTL[t]:'–'}</i>`};
+  const card=(e,g)=>`<div class="mu-k ${MTN===mkey(e)?'sel':''}"><div class="mu-cv" data-act="mnote" data-k="${esc(mkey(e))}" style="background-image:url(${CDN}img/champion/centered/${e.c}_0.jpg)" title="${esc(cdisp2(e.c))}: ${e.w}W-${e.n-e.w}L. Click to open your note">${(MT[mkey(e)]||{}).n&&(MT[mkey(e)].n||'').trim()?'<i class="mu-nd"></i>':''}<div class="mu-ov"><b class="${e.dl>=0?'g':'b'}">${e.dl>0?'+':''}${e.dl.toFixed(1)}%</b><small><i class="wl w">${e.w}W</i> <i class="wl l">${e.n-e.w}L</i></small></div></div>${tag(e)}</div>`;
   const slots=(l,g)=>l.map(e=>card(e,g)).join('');
   const rbtn=r=>`<button class="${effR===r?'on':''}" data-act="mur" data-r="${r}" title="${r==='all'?'All roles':ROLES[r]}">${RICO(r)}</button>`;
   const allSorted=all.slice().sort((x,y)=>y.dl-x.dl||y.n-x.n);
@@ -2011,6 +2026,7 @@ function vMatchBody(sel){
    ${MUFULL?`<div class="mu-x"><div class="mu-xh"><span class="mu-l g">${syn?'GOOD WITH':'GOOD AGAINST'}</span><button class="mu-col" data-act="mufull">Collapse ▴</button></div><div class="mu-xr">${allSorted.map(e=>card(e,e.dl>=0)).join('')||'<div class="empty">Not enough games (2+ needed per champion).</div>'}</div></div>`:`<div class="mu-g"><div><div class="mu-l g">${syn?'GOOD WITH':'GOOD AGAINST'}</div><div class="mu-row">${slots(good,true)}</div></div>
    <button class="mu-fl" data-act="mufull"><span>+</span>Full List</button>
    <div><div class="mu-l b">${syn?'BAD WITH':'BAD AGAINST'}</div><div class="mu-row">${slots(bad,false)}</div></div></div>`}
+${MTN&&MTN.startsWith((syn?'S':'M')+'|'+sel+'|')?(()=>{const oc=MTN.split('|').slice(2).join('|'),x=MT[MTN]||{};return `<div class="mu-nt"><div class="mu-nh"><img src="${loadArt(oc)}" alt=""><span>${esc(cdisp2(sel)).toUpperCase()} ${syn?'WITH':'VS'} ${esc(cdisp2(oc)).toUpperCase()}${x.t?` · <span class="mu-t ${x.t}" style="padding:3px 8px">${MTL[x.t]}</span>`:''}</span><button data-act="mnclose">Close</button></div><textarea id="mtnote" data-k="${esc(MTN)}" placeholder="Your own notes on this matchup…">${esc(x.n||'')}</textarea></div>`})():''}
 </div>`;
 }
 function vPeers(){
@@ -2121,7 +2137,15 @@ function vLive(){
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
+  const mm0=document.getElementById('mtmenu');if(mm0&&!e.target.closest('#mtmenu'))mm0.remove();
   const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
+  const keepSc=fn=>{const r=document.querySelector('.mu-xr'),sc=r?r.scrollLeft:0;fn();const r2=document.querySelector('.mu-xr');if(r2)r2.scrollLeft=sc};
+  if(a==='mtag'){e.stopPropagation();const k=t.dataset.k;const m=document.createElement('div');m.id='mtmenu';m.className='mtm';
+    m.innerHTML=[['c','Counter'],['d','Countered'],['f','Fake counter'],['','Empty']].map(([v,l])=>`<button class="${v}" data-act="mtset" data-v="${v}" data-k="${esc(k)}">${l}</button>`).join('');
+    document.body.appendChild(m);const b=t.getBoundingClientRect();m.style.left=Math.min(b.left,innerWidth-140)+'px';m.style.top=Math.min(b.bottom+4,innerHeight-m.offsetHeight-8)+'px';return}
+  if(a==='mtset'){mtSave(t.dataset.k,{t:t.dataset.v});const m=document.getElementById('mtmenu');if(m)m.remove();keepSc(renderView);return}
+  if(a==='mnote'){MTN=MTN===t.dataset.k?null:t.dataset.k;keepSc(renderView);if(MTN)setTimeout(()=>{const n=document.getElementById('mtnote');if(n)n.scrollIntoView({block:'nearest',behavior:'smooth'})},50);return}
+  if(a==='mnclose'){MTN=null;keepSc(renderView);return}
   if(a==='tab'){tab=t.dataset.tab;renderView();scrollTo(0,0)}
   else if(a==='toggle'){const id=t.dataset.id;if(OPEN.has(id))OPEN.delete(id);else{OPEN.add(id);const mm=M.get(id);if(mm){setTimeout(()=>ensureRanks(mm),50);upgradeMatch(mm)}}const y=scrollY;renderView();scrollTo(0,y)}
   else if(a==='sctab'){e.stopPropagation();SCT=t.dataset.k;drawScore()}
@@ -2208,12 +2232,12 @@ import {getFirestore,collection,doc,getDocs,setDoc,deleteDoc} from "https://www.
 const app=initializeApp({apiKey:"AIzaSyBiLTZjhti-S_04MWQAfEo-1uV_mcDuElk",authDomain:"new-dawn-f152e.firebaseapp.com",projectId:"new-dawn-f152e",storageBucket:"new-dawn-f152e.firebasestorage.app",messagingSenderId:"656933616043",appId:"1:656933616043:web:d5063bbb2f0b158e6bbaee"});
 const auth=getAuth(app),db=getFirestore(app),btn=document.querySelector('#auth');
 let user=null,ready=false;const timers={};
-const synced=k=>/^(lp_|auto_|autof_|min_|rks$|accounts$|favcats$)/.test(k);
+const synced=k=>/^(lp_|auto_|autof_|min_|rks$|mutag$|accounts$|favcats$)/.test(k);
 const ref=k=>doc(db,'users',user.uid,'data',k);
 const rd=k=>{try{return JSON.parse(localStorage.getItem('aya2_'+k))}catch{return null}};
 function mergeRks(a,b){const o=JSON.parse(JSON.stringify(a));for(const id in b){const s=o[id]??(o[id]={});for(const pu in b[id])if(!s[pu]||(b[id][pu][2]||0)<(s[pu][2]||0))s[pu]=b[id][pu]}return o}
 function merge(a,b,k){
-  if(a==null)return b;if(b==null)return a;if(k==='rks')return mergeRks(a,b);
+  if(a==null)return b;if(b==null)return a;if(k==='rks')return mergeRks(a,b);if(k==='mutag'){const o={...a};for(const x in b)if(!o[x]||(b[x].at||0)>(o[x].at||0))o[x]=b[x];return o}
   if(Array.isArray(a)&&Array.isArray(b)){const m=new Map();[...a,...b].forEach(x=>m.set(x&&x.t!=null?x.t:JSON.stringify(x),x));return [...m.values()].sort((x,y)=>(x.t||0)-(y.t||0))}
   return (b.at||0)>(a.at||0)?b:a;
 }
