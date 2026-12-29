@@ -859,7 +859,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.82</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.83</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -1138,6 +1138,15 @@ function badge(tier,div,sz=52){const c=TCOL[tier]||'#4a5468';
 
 /* ---------- loading a player ---------- */
 try{Object.keys(localStorage).filter(k=>/^aya2_ladderf?_/.test(k)).forEach(k=>localStorage.removeItem(k))}catch{}
+/* Full List row: mouse wheel and middle-button drag scroll sideways */
+(()=>{let dr=null;
+  document.addEventListener('wheel',e=>{const r=e.target.closest&&e.target.closest('.mu-xr');if(!r||e.ctrlKey)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(!d)return;r.scrollLeft+=d;e.preventDefault()},{passive:false});
+  document.addEventListener('mousedown',e=>{if(e.button!==1)return;const r=e.target.closest&&e.target.closest('.mu-xr');if(!r)return;e.preventDefault();dr={r,x:e.clientX,l:r.scrollLeft};r.style.cursor='grabbing'});
+  document.addEventListener('mousemove',e=>{if(dr)dr.r.scrollLeft=dr.l-(e.clientX-dr.x)});
+  const end=()=>{if(dr){dr.r.style.cursor='';dr=null}};
+  document.addEventListener('mouseup',e=>{if(e.button===1)end()});window.addEventListener('blur',end);
+  document.addEventListener('auxclick',e=>{if(e.button===1&&e.target.closest&&e.target.closest('.mu-xr'))e.preventDefault()});
+})();
 let LOADTOK=0;
 async function load(riotId,regSel){
   const [plat,cl]=regSel.split('|');const k=riotId.indexOf('#');const name=riotId.slice(0,k),tag=riotId.slice(k+1);
