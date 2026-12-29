@@ -790,6 +790,8 @@ header{display:block;padding:0}
 .bd-rt{display:flex;flex-direction:column;gap:8px}.bd-sts{display:flex;gap:4px}.bd-st{width:28px;height:28px;padding:3px;border-radius:50%;background:none;border:1.5px solid transparent;opacity:.45;cursor:pointer}.bd-st img{width:100%;height:100%}.bd-st.on{opacity:1;border-color:#c89b3c}
 .bd-rr{display:flex;gap:10px;justify-content:center;padding:5px 0}.bd-r{width:34px;height:34px;padding:0;border-radius:50%;background:#0c0c10;border:1.5px solid transparent;cursor:pointer;filter:grayscale(1) brightness(.6)}.bd-r img{width:100%;height:100%;border-radius:50%}.bd-r:hover{filter:grayscale(.4) brightness(.9)}.bd-r.on{filter:none;border-color:#c89b3c}
 .bd-r.sh{padding:3px}.bd-r.m{width:24px;height:24px}.bd-r.k{width:36px;height:36px}.bd-r:not(.k):not(.m){width:28px;height:28px}span.bd-r{display:inline-block;cursor:default}span.bd-r:hover{filter:grayscale(1) brightness(.6)}span.bd-r.on:hover{filter:none}.bd-gap{height:16px}
+.bd-grps{display:flex;flex-wrap:wrap;gap:20px 34px;align-items:flex-start;margin-left:56px}.bd-g{display:flex;flex-direction:column;align-items:center;gap:10px}.bd-gt{display:flex;align-items:center;gap:4px;min-height:22px}.bd-gt b{font-size:12px;font-weight:800;letter-spacing:.06em;color:#c9cbe0;text-transform:uppercase;text-align:center}
+.bd-gg{display:grid;grid-template-columns:repeat(3,42px);gap:6px}.bd-ti{width:118px;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.2);color:#d6d0ff;font:inherit;font-size:12px;font-weight:800;letter-spacing:.06em;text-align:center;text-transform:uppercase;padding:3px 0;outline:none}.bd-ti:focus{border-bottom-color:#a5a8f5}.bd-x{background:none;border:0;color:#8e90a6;font-size:16px;cursor:pointer;padding:0 4px}.bd-x:hover{color:#ff6b6b}.bd-add{align-self:flex-start;margin-top:26px}
 .bd-p{position:relative;padding:18px 20px}.bd-h{position:absolute;top:12px;right:14px;margin:0;z-index:2}
 .bd-body{gap:20px 30px}
 .bd-pc .bd-rr{gap:16px!important;padding:0!important;height:49px;align-items:center}.bd-pc .bd-r,.bd-pc .bd-r.k{width:38px!important;height:38px!important}.bd-pc .bd-st{margin-bottom:6px}
@@ -879,7 +881,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.93</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.94</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -1164,8 +1166,8 @@ const MTK=(syn,sel,opp)=>(syn?'S':'M')+'|'+sel+'|'+opp;
 const mtAll=()=>cache.get('mutag')||{};
 function mtSave(k,patch){const o=mtAll();o[k]={...(o[k]||{}),...patch,at:Date.now()};cache.set('mutag',o)}
 const MTL={c:'Counter',d:'Countered',f:'Fake counter'};
-document.addEventListener('input',e=>{const n=e.target;if(n&&n.id==='bpq'&&BPK){BPK.q=n.value;bpkGrid();return}if(n&&n.id==='mtnote'){clearTimeout(n._t);n._t=setTimeout(()=>mtSave(n.dataset.k,{n:n.value}),250)}});
-document.addEventListener('focusout',e=>{const n=e.target;if(n&&n.id==='mtnote'){clearTimeout(n._t);mtSave(n.dataset.k,{n:n.value})}});
+document.addEventListener('input',e=>{const n=e.target;if(n&&n.classList&&n.classList.contains('bd-ti')){clearTimeout(n._t);n._t=setTimeout(()=>btSave(n),250);return}if(n&&n.id==='bpq'&&BPK){BPK.q=n.value;bpkGrid();return}if(n&&n.id==='mtnote'){clearTimeout(n._t);n._t=setTimeout(()=>mtSave(n.dataset.k,{n:n.value}),250)}});
+document.addEventListener('focusout',e=>{const n=e.target;if(n&&n.classList&&n.classList.contains('bd-ti')){clearTimeout(n._t);btSave(n);return}if(n&&n.id==='mtnote'){clearTimeout(n._t);mtSave(n.dataset.k,{n:n.value})}});
 /* Full List row: mouse wheel and middle-button drag scroll sideways */
 (()=>{let dr=null;
   document.addEventListener('wheel',e=>{const r=e.target.closest&&e.target.closest('.mu-xr');if(!r||e.ctrlKey)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(!d)return;r.scrollLeft+=d;e.preventDefault()},{passive:false});
@@ -2021,6 +2023,7 @@ const bAll=()=>cache.get('mubuild')||{};
 function bEdit(c,fn){const all=bAll(),b=all[c]||{};fn(b);b.at=Date.now();all[c]=b;cache.set('mubuild',all)}
 const bRowOf=(st,id)=>((DATA.tree||{})[st]||[]).findIndex(r=>r.includes(+id));
 let BEDIT=false;
+function btSave(n){bEdit(BLDC,b=>{b.groups=bGroups(b).map(g=>({t:g.t,it:g.it.slice()}));if(b.groups[+n.dataset.gi])b.groups[+n.dataset.gi].t=n.value})}
 function bldHTML(c){
   if(!c)return '';BLDC=c;chjLoad(c);
   const b=bAll()[c]||{},R=b.r||{},T=DATA.tree||{},E=BEDIT;
@@ -2034,18 +2037,19 @@ function bldHTML(c){
   const secRows=R.s&&T[R.s]?T[R.s].slice(1).map((ids,i)=>rrow('sk',i+1,ids,id=>sk.includes(id),'m')).join(''):'';
   const shRows=BSH.map((ids,i)=>rrow('sh',i,ids,id=>sh[i]===id,'m sh')).join('');
   const sec=(E||R.s||R.sh)?`<div class="bd-sec bd-sc">${E?stBar('s',R.s,R.p||0):''}${secRows}<div class="bd-gap"></div>${shRows}</div>`:'';
-  const bt=b.boots,st=b.start||[],path=b.path||[];
-  const boots=(E||bt)?`<div class="bd-sec"><div class="bd-row">${E?btn(bt,'bopen','data-kind="boots"'):itm(bt)}</div></div>`:'';
-  const start=(E||st.length)?`<div class="bd-sec"><div class="bd-row">${E?st.map((id,i)=>btn(id,'bopen',`data-kind="start" data-i="${i}"`)).join('')+(st.length<3?btn('','bopen',`data-kind="start" data-i="${st.length}"`):''):st.map(itm).join('')}</div></div>`:'';
-  const pathH=(E||path.length)?`<div class="bd-sec"><div class="bd-row">${path.map((step,i)=>`${i?'<span class="bd-ar">›</span>':''}<div class="bd-stp">${step.map((id,j)=>E?btn(id,'bopen',`data-kind="path" data-i="${i}" data-j="${j}"`):itm(id)).join('')}${E&&step.length<3?btn('','bopen',`data-kind="path" data-i="${i}" data-j="${step.length}"`,'bd-sm'):''}</div>`).join('')}${E&&path.length<6?`${path.length?'<span class="bd-ar">›</span>':''}${btn('','bopen',`data-kind="path" data-i="${path.length}" data-j="0"`)}`:''}</div></div>`:'';
-  const empty=!prim&&!sec&&!boots&&!start&&!pathH;
+  const G=bGroups(b).filter(g=>E||g.t||(g.it||[]).length);
+  const grpH=G.length||E?`<div class="bd-grps">${G.map((g,gi)=>`<div class="bd-g">${E?`<div class="bd-gt"><input class="bd-ti" data-gi="${gi}" value="${esc(g.t||'')}" placeholder="Title" maxlength="30" autocomplete="off" spellcheck="false"><button class="bd-x" data-act="gdel" data-gi="${gi}" title="Remove this group">×</button></div>`:`<div class="bd-gt"><b>${esc(g.t||'')}</b></div>`}<div class="bd-gg">${(g.it||[]).map((id,j)=>E?btn(id,'bopen',`data-kind="grp" data-gi="${gi}" data-j="${j}"`):itm(id)).join('')}${E?btn('','bopen',`data-kind="grp" data-gi="${gi}" data-j="${(g.it||[]).length}"`):''}</div></div>`).join('')}${E?'<button class="bd-add" data-act="gadd">+ Add group</button>':''}</div>`:'';
+  const empty=!prim&&!sec&&!G.length;
   return `<div class="card bd-p"><div class="bd-h">${E?'<button data-act="breset">Reset</button>':''}<button data-act="bedit">${E?'Done':'Edit'}</button></div>
-  ${empty?'<div class="bd-hint">Nothing saved yet. Press Edit to pick runes and items.</div>':`<div class="bd-body">${prim}${sec}${(boots||start)?`<div style="display:flex;flex-direction:column;gap:14px">${boots}${start}</div>`:''}${pathH}</div>`}</div>`;
+  ${empty?'<div class="bd-hint">Nothing saved yet. Press Edit to pick runes and items.</div>':`<div class="bd-body">${prim}${sec}${grpH}</div>`}</div>`;
 }
+const bGroups=b=>{if(Array.isArray(b.groups))return b.groups;const g=[];
+  if(b.boots)g.push({t:'Boots',it:[b.boots]});if((b.start||[]).length)g.push({t:'Starter',it:b.start.slice()});
+  const p=[].concat(...(b.path||[]));if(p.length)g.push({t:'Items',it:p});return g};
 let BPK=null,BLDC=null;
 function bpkItems(kind,q){
   q=(q||'').trim().toLowerCase();const seen=new Set();
-  return Object.entries(DATA.item).filter(([id,i])=>i&&i.name&&i.gold&&i.gold.purchasable&&i.maps&&i.maps['11']&&!i.requiredChampion&&!i.requiredAlly&&i.inStore!==false&&(kind!=='boots'||(i.tags||[]).includes('Boots'))&&(!q||i.name.toLowerCase().includes(q)))
+  return Object.entries(DATA.item).filter(([id,i])=>i&&i.name&&i.gold&&i.gold.purchasable&&i.maps&&i.maps['11']&&!i.requiredChampion&&!i.requiredAlly&&i.inStore!==false&&(kind==='boots'?(i.tags||[]).includes('Boots'):!(kind==='item'&&(i.tags||[]).includes('Boots')))&&(!q||i.name.toLowerCase().includes(q)))
    .sort((a,b)=>a[1].gold.total-b[1].gold.total||a[1].name.localeCompare(b[1].name)).filter(([id,i])=>!seen.has(i.name)&&seen.add(i.name)).map(([id])=>id);
 }
 function bpkGrid(){
@@ -2057,12 +2061,13 @@ function bpkGrid(){
 function bpkOpen(o){
   BPK=o;const old=document.getElementById('bpk');if(old)old.remove();
   const d=document.createElement('div');d.id='bpk';
-  const ttl={sum:'Choose a summoner spell',ord:'Choose the ability',boots:'Choose boots',start:'Choose a starter item',path:'Choose an item'}[o.kind];
+  const ttl={sum:'Choose a summoner spell',ord:'Choose the ability',boots:'Choose boots',start:'Choose a starter item',path:'Choose an item',item:'Choose an item'}[o.kind];
   d.innerHTML=`<div class="bpk-b"><h3>${ttl}</h3>${/sum|ord/.test(o.kind)?'':'<input id="bpq" placeholder="Search item…" autocomplete="off" spellcheck="false">'}<div class="bpk-g" id="bpg"></div><div class="bpk-f"><button data-act="bclr">Remove</button><button data-act="bclose">Cancel</button></div></div>`;
   document.body.appendChild(d);bpkGrid();const q=document.getElementById('bpq');if(q)q.focus();
 }
 function bpkApply(v){ // v=null removes
   const o=BPK;if(!o)return;const sel=o.c;
+  if(o.grp){bEdit(sel,b=>{b.groups=bGroups(b).map(g=>({t:g.t,it:g.it.slice()}));const g=b.groups[o.gi];if(!g)return;if(v)g.it[o.j]=v;else g.it.splice(o.j,1);g.it=g.it.filter(Boolean)});return}
   bEdit(sel,b=>{
     if(o.kind==='sum'){const a=b.sum||[];a[o.i]=v;b.sum=a.map(x=>x||null)}
     else if(o.kind==='ord'){const a=b.ord||[];a[o.i]=v;b.ord=a.filter((x,i)=>x||i<o.i)}
@@ -2217,7 +2222,9 @@ document.addEventListener('click',e=>{
   if(a==='mtset'){mtSave(t.dataset.k,{t:t.dataset.v});const m=document.getElementById('mtmenu');if(m)m.remove();keepSc(renderView);return}
   if(a==='mnote'){MTN=MTN===t.dataset.k?null:t.dataset.k;keepSc(renderView);if(MTN)setTimeout(()=>{const n=document.getElementById('mtnote');if(n)n.scrollIntoView({block:'nearest',behavior:'smooth'})},50);return}
   if(a==='bedit'){BEDIT=!BEDIT;const y=scrollY;renderView();scrollTo(0,y);return}
-  if(a==='bopen'){const d=t.dataset;bpkOpen({kind:d.kind,c:BLDC,i:+d.i||0,j:+d.j||0,q:''});return}
+  if(a==='bopen'){const d=t.dataset;if(d.kind==='grp'){const g=bGroups(bAll()[BLDC]||{})[+d.gi]||{};bpkOpen({kind:/^\s*boots?\s*$/i.test(g.t||'')?'boots':'item',grp:1,gi:+d.gi,c:BLDC,i:0,j:+d.j||0,q:''})}else bpkOpen({kind:d.kind,c:BLDC,i:+d.i||0,j:+d.j||0,q:''});return}
+  if(a==='gadd'){bEdit(BLDC,b=>{b.groups=bGroups(b).map(g=>({t:g.t,it:g.it.slice()}));b.groups.push({t:'',it:[]})});const y=scrollY;renderView();scrollTo(0,y);return}
+  if(a==='gdel'){bEdit(BLDC,b=>{b.groups=bGroups(b).map(g=>({t:g.t,it:g.it.slice()}));b.groups.splice(+t.dataset.gi,1)});const y=scrollY;renderView();scrollTo(0,y);return}
   if(a==='bclose'){const o=document.getElementById('bpk');if(o)o.remove();BPK=null;return}
   if(a==='bpick'||a==='bclr'){if(BPK){bpkApply(a==='bclr'?null:t.dataset.v);const o=document.getElementById('bpk');if(o)o.remove();BPK=null;const y=scrollY;renderView();scrollTo(0,y)}return}
   if(a==='breset'){if(!confirm('Reset this champion\'s build?'))return;const all=bAll();all[BLDC]={at:Date.now()};cache.set('mubuild',all);const y=scrollY;renderView();scrollTo(0,y);return}
