@@ -415,7 +415,12 @@ function slot(){
     }});
   chain=p.catch(()=>{});return p;
 }
-async function api(path,tries=3){
+let HIPEND=0; // low-priority calls (ladder/MMR background work) wait while normal calls are pending
+async function api(path,tries=3,low=false){
+  if(low){while(HIPEND>0)await sleep(400)}else HIPEND++;
+  try{return await apiRaw(path,tries)}finally{if(!low)HIPEND--}
+}
+async function apiRaw(path,tries=3){
   for(let i=0;i<tries;i++){
     await slot();
     let r;try{r=await fetch(WORKER+path)}catch(e){if(i==tries-1)throw new Error('Network error, cannot reach the Worker');await sleep(800);continue}
@@ -672,7 +677,7 @@ function lpDelta(ser,days){
 /* ---------- MMR estimate (avg current rank of the 9 other players) & ladder rank, per queue ---------- */
 const RK_TTL=864e5;
 const QC={solo:{type:'RANKED_SOLO_5x5',qid:420,auto:'auto_',lad:'ladder_',sfx:''},flex:{type:'RANKED_FLEX_SR',qid:440,auto:'autof_',lad:'ladderf_',sfx:'-flex'}};
-const MMRJOB={solo:0,flex:0},LADJOB={solo:null,flex:null};let MMRFAIL=false,LADFAIL=false;
+const MMRJOB={solo:0,flex:0},LADJOB={solo:null,flex:null},LADPROG={solo:0,flex:0},LADTTL={solo:864e5,flex:7*864e5};let MMRFAIL=false,LADFAIL=false;
 const entOf=(qk,a)=>(a||[]).find(x=>x.queueType===QC[qk].type);
 function lpShort(v){const l=lpLabel(v),parts=l.txt.split(' · '),apex=TIERS.indexOf(l.t.toUpperCase())>=7;return{l,txt:apex?parts[1]:(parts[0].split(' ')[1]+' · '+parts[1])}}
 function mmrPlayers(qk){const gs=list().filter(m=>m.q===QC[qk].qid&&!isRemake(m)).slice(0,10);const set=new Set();gs.forEach(m=>m.parts.forEach(p=>{if(p.puuid&&p.puuid!==ctx.puuid)set.add(p.puuid)}));return set}
@@ -692,7 +697,7 @@ async function startMMR(qk){
   let map=cache.get('rkmap')||{};paintMMR(qk);let dirty=0;
   for(const p of set){
     if(job!==MMRJOB[qk])break;if(map[p]&&Date.now()-map[p].t<RK_TTL&&(qk==='solo'||map[p].f!==undefined))continue;
-    try{const e=await api(`/${plat}/lol/league/v4/entries/by-puuid/${p}`,2);if(job!==MMRJOB[qk])break;const so=entOf('solo',e),fx=entOf('flex',e);map[p]={t:Date.now(),v:so?lpVal(so):null,f:fx?lpVal(fx):null};dirty++}
+    try{const e=await api(`/${plat}/lol/league/v4/entries/by-puuid/${p}`,2,true);if(job!==MMRJOB[qk])break;const so=entOf('solo',e),fx=entOf('flex',e);map[p]={t:Date.now(),v:so?lpVal(so):null,f:fx?lpVal(fx):null};dirty++}
     catch(err){if(err.code===401||err.code===403){MMRFAIL=true;break}continue}
     paintMMR(qk);if(dirty%10===0)cache.set('rkmap',map);
   }
@@ -704,16 +709,20 @@ function ladderRank(qk){
   const e=ctx&&entOf(qk,ctx.ranks),c=ctx&&cache.get(QC[qk].lad+ctx.puuid);if(!e||!c)return null;
   return c.above+c.lps.filter(x=>x>e.leaguePoints).length+1;
 }
-function ladderHTML(qk){const r=ladderRank(qk);if(r==null)return LADJOB[qk]?'<span style="color:var(--text-dark)">computing…</span>':'';
-  const c=cache.get(QC[qk].lad+ctx.puuid);
-  return `<b style="color:#a9aef2;font-size:13px" title="Exact EUW Ranked ${qk==='flex'?'Flex':'Solo'} position, counted from Riot's ladder (updated ${new Date(c.t).toLocaleString()}). Ties share the best position.">${ord(r)}</b>`}
+function ladderHTML(qk){
+  const e=ctx&&entOf(qk,ctx.ranks);if(!e)return '';
+  if(LADJOB[qk])return `<span style="color:var(--text-dark);font-size:12px" title="Counting players on the ladder in the background (low priority)">computing… ${LADPROG[qk]} requests</span>`;
+  const r=ladderRank(qk),c=ctx&&cache.get(QC[qk].lad+ctx.puuid);
+  if(r==null)return qk==='flex'?`<button class="lpbtn on" data-act="ladflex" title="Counts every player above you on the Flex ladder. Takes several minutes (low priority); cached for 7 days.">Compute</button>`:'';
+  const d=new Date(c.t).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  return `<b style="color:#a9aef2;font-size:13px" title="Exact EUW Ranked ${qk==='flex'?'Flex':'Solo'} position, counted from Riot's ladder (updated ${new Date(c.t).toLocaleString()}). Ties share the best position.">${ord(r)}</b>${qk==='flex'?` <span style="font-size:10px;color:var(--text-dark)">${d}</span> <a href="#" data-act="ladflex" style="font-size:11px;color:var(--text-muted)" title="Recount now">↻</a>`:''}`}
 function paintLadder(qk){const sf=QC[qk].sfx,e=document.getElementById('ladder-val'+sf),row=document.getElementById('ladder-row'+sf);if(!e||!row)return;const h=ladderHTML(qk);e.innerHTML=h;row.style.display=h?'flex':'none'}
-async function startLadder(qk){
+async function startLadder(qk,force){
   const e0=entOf(qk,ctx.ranks);if(!e0||LADFAIL)return;const key=QC[qk].lad+ctx.puuid,c=cache.get(key),type=QC[qk].type;
-  if(c&&Date.now()-c.t<RK_TTL&&c.tier===e0.tier&&c.rank===e0.rank){paintLadder(qk);return}
-  if(LADJOB[qk]===ctx.puuid)return;LADJOB[qk]=ctx.puuid;paintLadder(qk);
+  if(!force&&c&&Date.now()-c.t<LADTTL[qk]&&c.tier===e0.tier&&c.rank===e0.rank){paintLadder(qk);return}
+  if(LADJOB[qk]===ctx.puuid)return;LADJOB[qk]=ctx.puuid;LADPROG[qk]=0;paintLadder(qk);
   const plat=ctx.plat,ti=TIERS.indexOf(e0.tier),DV=['I','II','III','IV'];let above=0,lps=[],reqs=0;
-  const aq=n=>{if(++reqs>220)throw new Error('too many requests');return api(n,2)};
+  const aq=async n=>{if(++reqs>400)throw new Error('too many requests');LADPROG[qk]=reqs;if(reqs%5===0)paintLadder(qk);return api(n,2,true)};
   try{
     for(let i=9;i>=Math.max(ti,7);i--){ // Challenger, Grandmaster, Master leagues
       const nm=['','','','','','','','master','grandmaster','challenger'][i];
@@ -729,7 +738,7 @@ async function startLadder(qk){
   }catch(e){console.warn('ladder',e);if(e.code===400||e.code===401||e.code===403||e.code===404)LADFAIL=true}
   LADJOB[qk]=null;paintLadder(qk);
 }
-function startRankExtras(){(async()=>{for(const q of ['solo','flex']){await startMMR(q);await startLadder(q)}})()}
+function startRankExtras(){(async()=>{for(const q of ['solo','flex']){await startMMR(q);if(q==='solo')await startLadder(q)}})()}
 function rkBlock(qk){
   const e=entOf(qk,ctx.ranks),sf=QC[qk].sfx,ser=lpSeries(qk),d=lpDelta(ser,30),apex=e&&TIERS.indexOf(e.tier)>=7;
   const peakV=Math.max(...ser.map(x=>x.v),e?lpVal(e):-1),pk=peakV>=0?lpShort(peakV):null;
@@ -1074,6 +1083,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;if(t.tagName==='A')e.preventDefault();const a=t.dataset.act;
  if(a==='role'){F.role=t.dataset.role;renderView()}
+ else if(a==='ladflex'){startLadder('flex',true)}
  else if(a==='lpp'){LPP=t.dataset.p;renderView()}
  else if(a==='minimp'){$('#minfile').click()}
  else if(a==='minclear'){localStorage.removeItem('aya2_min_'+ctx.puuid);window.cloudDel&&window.cloudDel('min_'+ctx.puuid);renderView()}
