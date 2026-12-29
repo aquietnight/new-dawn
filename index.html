@@ -715,26 +715,26 @@ function ladderHTML(qk){
   const r=ladderRank(qk),c=ctx&&cache.get(QC[qk].lad+ctx.puuid);
   if(r==null)return qk==='flex'?`<button class="lpbtn on" data-act="ladflex" title="Counts every player above you on the Flex ladder. Takes several minutes (low priority); cached for 7 days.">Compute</button>`:'';
   const d=new Date(c.t).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
-  return `<b style="color:#a9aef2;font-size:13px" title="Exact EUW Ranked ${qk==='flex'?'Flex':'Solo'} position, counted from Riot's ladder (updated ${new Date(c.t).toLocaleString()}). Ties share the best position.">${ord(r)}</b>${qk==='flex'?` <span style="font-size:10px;color:var(--text-dark)">${d}</span> <a href="#" data-act="ladflex" style="font-size:11px;color:var(--text-muted)" title="Recount now">↻</a>`:''}`}
+  return `<b style="color:#a9aef2;font-size:13px" title="Exact EUW Ranked ${qk==='flex'?'Flex':'Solo'} position, counted from Riot's ladder (updated ${new Date(c.t).toLocaleString()}). Ties share the best position.${c.br?' Counted: '+Object.entries(c.br).map(([k,v])=>k+' '+v).join(', ')+' ('+c.above+' in higher tiers/divisions, '+c.lps.filter(x=>x>ctx.ranks.find(y=>y.queueType===QC[qk].type).leaguePoints).length+' in your division with more LP).':''}">${ord(r)}</b>${qk==='flex'?` <span style="font-size:10px;color:var(--text-dark)">${d}</span> <a href="#" data-act="ladflex" style="font-size:11px;color:var(--text-muted)" title="Recount now">↻</a>`:''}`}
 function paintLadder(qk){const sf=QC[qk].sfx,e=document.getElementById('ladder-val'+sf),row=document.getElementById('ladder-row'+sf);if(!e||!row)return;const h=ladderHTML(qk);e.innerHTML=h;row.style.display=h?'flex':'none'}
 async function startLadder(qk,force){
   const e0=entOf(qk,ctx.ranks);if(!e0||LADFAIL)return;const key=QC[qk].lad+ctx.puuid,c=cache.get(key),type=QC[qk].type;
-  if(!force&&c&&Date.now()-c.t<LADTTL[qk]&&c.tier===e0.tier&&c.rank===e0.rank){paintLadder(qk);return}
+  if(!force&&c&&c.br&&Date.now()-c.t<LADTTL[qk]&&c.tier===e0.tier&&c.rank===e0.rank){paintLadder(qk);return}
   if(LADJOB[qk]===ctx.puuid)return;LADJOB[qk]=ctx.puuid;LADPROG[qk]=0;paintLadder(qk);
-  const plat=ctx.plat,ti=TIERS.indexOf(e0.tier),DV=['I','II','III','IV'];let above=0,lps=[],reqs=0;
+  const plat=ctx.plat,ti=TIERS.indexOf(e0.tier),DV=['I','II','III','IV'];let above=0,lps=[],reqs=0;const br={};
   const aq=async n=>{if(++reqs>400)throw new Error('too many requests');LADPROG[qk]=reqs;if(reqs%5===0)paintLadder(qk);return api(n,2,true)};
   try{
     for(let i=9;i>=Math.max(ti,7);i--){ // Challenger, Grandmaster, Master leagues
       const nm=['','','','','','','','master','grandmaster','challenger'][i];
       const r=await aq(`/${plat}/lol/league/v4/${nm}leagues/by-queue/${type}`);
-      if(i===ti)lps=r.entries.map(e=>e.leaguePoints);else above+=r.entries.length}
+      br[nm]=r.entries.length;if(i===ti)lps=r.entries.map(e=>e.leaguePoints);else above+=r.entries.length}
     if(ti<7){
       for(let t=6;t>=ti;t--)for(const dv of DV){
         const own=t===ti&&dv===e0.rank;if(t===ti&&DV.indexOf(dv)>DV.indexOf(e0.rank))break;
         for(let pg=1;;pg++){const r=await aq(`/${plat}/lol/league-exp/v4/entries/${type}/${TIERS[t]}/${dv}?page=${pg}`);if(!r.length)break;
-          if(own)lps.push(...r.map(e=>e.leaguePoints));else above+=r.length}
+          br[TIERS[t]+' '+dv]=(br[TIERS[t]+' '+dv]||0)+r.length;if(own)lps.push(...r.map(e=>e.leaguePoints));else above+=r.length}
       }}
-    cache.set(key,{t:Date.now(),tier:e0.tier,rank:e0.rank,above,lps});
+    br.requests=reqs;cache.set(key,{t:Date.now(),tier:e0.tier,rank:e0.rank,above,lps,br});console.log('ladder breakdown',qk,br,'above',above);
   }catch(e){console.warn('ladder',e);if(e.code===400||e.code===401||e.code===403||e.code===404)LADFAIL=true}
   LADJOB[qk]=null;paintLadder(qk);
 }
