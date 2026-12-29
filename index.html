@@ -781,7 +781,7 @@ header{display:block;padding:0}
 .ms-n{margin-top:12px;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ms-p{display:flex;gap:3px;height:12px;align-items:center;margin:3px 0}.ms-p i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18)}.ms-p i.on{background:#8c7cf0;border-color:#b3a8ff}
 .ms-pt{font-size:12px;color:#b9bccf}
-.ms-c.dim .ms-n,.ms-c.dim .ms-cr,.ms-c.dim .ms-p{opacity:.35}
+.ms-c.dim .ms-n,.ms-c.dim .ms-p{opacity:.4}.ms-c.dim .ms-cr{opacity:.65}
 @media(max-width:900px){.ms-grid{grid-template-columns:repeat(4,1fr)}}
 .fdd{position:relative;flex:1;min-width:0}.fdd-b{display:flex;align-items:center;gap:7px;cursor:pointer;text-align:left}.fdd-b span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fdd-b i{font-style:normal;color:var(--text-muted)}.fdd-b img,.fdd-i img{width:24px;height:24px;border-radius:6px;object-fit:cover}
 .fdd-l{position:absolute;left:0;bottom:calc(100% + 4px);width:100%;min-width:190px;max-height:270px;overflow-y:auto;background:#17171f;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:4px;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.6)}
@@ -842,7 +842,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.73</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.74</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -1082,8 +1082,12 @@ async function loadDD(){
 }
 const cimg=n=>`${CDN}${DD}/img/champion/${n}.png`;
 const iimg=i=>`${CDN}${DD}/img/item/${i}.png`;
-const cnameById=id=>DATA.champ[id]?.id||'Aatrox';
-const cdisp=id=>DATA.champ[id]?.name||'?';
+let CSUM=cache.get('csum')||{};
+async function loadCSUM(){if(CSUM._t&&Date.now()-CSUM._t<6048e5&&Object.keys(CSUM).length>100)return;
+  try{const l=await (await fetch('https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/champion-summary.json')).json();const o={_t:Date.now()};l.forEach(c=>{if(c.id>0&&c.id<10000)o[c.id]={n:c.name,a:c.alias}});CSUM=o;cache.set('csum',o,true)}catch(e){}}
+const cnameById=id=>DATA.champ[id]?.id||CSUM[id]?.a||'Unknown';
+const cdisp=id=>DATA.champ[id]?.name||CSUM[id]?.n||'Champion '+id;
+const cimgById=id=>DATA.champ[id]?`${CDN}${DD}/img/champion/${DATA.champ[id].id}.png`:`https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/champion-icons/${id}.png`;
 const spImg=id=>DATA.spell[id]?`<img src="${CDN}${DD}/img/spell/${DATA.spell[id].img}" title="${esc(DATA.spell[id].name)}" alt="">`:'<img alt="">';
 const pkImg=id=>DATA.perk[id]?`<img src="${CDN}img/${DATA.perk[id].icon}" title="${esc(DATA.perk[id].name)}" alt="">`:'<img alt="">';
 const stImg=id=>DATA.style[id]?`<img src="${CDN}img/${DATA.style[id].icon}" title="${esc(DATA.style[id].name)}" alt="">`:'<img alt="">';
@@ -1947,6 +1951,7 @@ function vRoles(){
 /* ---------- mastery ---------- */
 async function loadMastery(){
   try{
+    await loadCSUM();
     const accs=getAccts().filter(x=>x.own).map(x=>({id:x.id,plat:x.reg.split('|')[0],cl:x.reg.split('|')[1]}));
     const rid=`${ctx.acc.gameName}#${ctx.acc.tagLine}`.toLowerCase();
     const pm=cache.get('apu')||{};const list0=[];
@@ -1975,7 +1980,7 @@ function vMastery(){
   const st=(ic,v,l)=>`<div class="ms-s">${ic}<b>${v}</b><span>${l}</span></div>`;
   const card=c=>{const lv=c.championLevel,dim=lv<10,pips=c.mk>0?Array.from({length:c.mk},(_,i)=>`<i class="${i<c.tok?'on':''}"></i>`).join(''):'';
     return `<div class="ms-c ${dim?'dim':''}" title="${esc(c.per.slice().sort((a,b)=>b[1]-a[1]).map(p=>p[0]+': '+N(p[1])+' pts (M'+p[2]+')').join('\n'))}${c.championPointsUntilNextLevel>0?'\n'+N(c.championPointsUntilNextLevel)+' points to next level':''}\nLast played '+ago(c.lastPlayTime)}">
-     <img class="ms-i" src="${cimg(cnameById(c.championId))}" alt=""><div class="ms-cr"><img src="${MCR(lv)}" alt="">${lv>=10?`<em>${lv}</em>`:''}</div>
+     <img class="ms-i" src="${cimgById(c.championId)}" alt=""><div class="ms-cr"><img src="${MCR(lv)}" alt="">${lv>=10?`<em>${lv}</em>`:''}</div>
      <b class="ms-n">${esc(cdisp(c.championId))}</b><div class="ms-p">${pips}</div><span class="ms-pt">${N(c.championPoints)}</span></div>`};
   return `<div class="ms-top">${st(MSVG.score,N(mastData.score||0),'Total mastery score')}${st(MSVG.pts,N(totalPts),'Total champion points')}${st(MSVG.chp,T.length+' / '+nCh,'Champions mastered')}</div>
    <div class="ms-note">${mastData.n} account${mastData.n===1?'':'s'} combined${mastData.n<mastData.tot?` (${mastData.tot-mastData.n} could not be loaded)`:''}. Hover a champion to see the points per account.</div>
