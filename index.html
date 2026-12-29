@@ -641,6 +641,35 @@ header{display:block;padding:0}
 .st2-k,.st2-p{min-width:110px}.st2-kl{font-size:9px;margin-bottom:2px}
 .st2-kv{font-size:28px}.st2-ks{font-size:11px;margin-top:3px}
 .st2-pv{font-size:24px}.st2-pv small{font-size:11px}.st2-bd{margin-top:4px;gap:5px}.st2-bd span{font-size:9px;padding:2px 6px}
+
+/* expanded game */
+.detail{padding:0;overflow:hidden;background:#17171d;border-radius:0 0 12px 12px}
+.dtabs{display:grid;grid-template-columns:repeat(3,1fr);background:rgba(255,255,255,.03);border-bottom:1px solid var(--hb)}
+.dtabs button{background:transparent;border:0;border-radius:0;padding:11px;font-size:13px;font-weight:700;color:var(--text-muted);display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}
+.dtabs button.on{background:#1c1c25;color:var(--text-main)}
+.detail>:not(.dtabs){margin-left:12px;margin-right:12px}
+.detail>.tlbox,.detail>table,.detail>.tcap{margin-left:12px;margin-right:12px}
+.detail>*:last-child{margin-bottom:12px}
+.dg-h{display:flex;align-items:center;gap:16px;margin-top:14px!important;margin-bottom:6px;font-size:13px;font-weight:700}
+.dg-h>b{font-size:20px;font-weight:800}.dg-h>b.w{color:#8c93ff}.dg-h>b.l{color:#ff5a5a}
+.dg-side{font-size:12px;color:var(--text-muted);font-weight:600}
+.dg-o{display:inline-flex;align-items:center;gap:5px;font-size:15px;font-weight:800}.dg-o i{font-style:normal;font-size:13px}
+.dg-cp{margin-left:auto;background:transparent;border:0;color:var(--text-muted);font-size:11px;font-weight:600;padding:2px 4px;cursor:pointer}.dg-cp:hover{color:var(--text-main)}
+.dg-r{display:grid;grid-template-columns:40px 34px minmax(70px,1fr) 52px 86px 78px 36px 52px 112px 28px;gap:6px;align-items:center;min-height:42px;padding:3px 6px;border-radius:8px}
+.dg-r.me{background:rgba(255,255,255,.06)}
+.dg-pl{justify-self:start;font-size:10px;font-weight:800;padding:3px 7px;border-radius:5px;background:#2b2b33;color:#a9a9b3}
+.dg-pl.mvp{background:#4a3d20;color:#e8b54a}.dg-pl.ace{background:#2d2f5a;color:#a5a8f5}
+.dg-c{position:relative;width:30px;height:30px}.dg-c img{width:30px;height:30px;border-radius:7px}.dg-c em{position:absolute;right:-5px;bottom:-4px;font-style:normal;font-size:8px;font-weight:800;background:#17171d;border-radius:8px;padding:0 4px;color:var(--text-main)}
+.dg-n{display:flex;flex-direction:column;min-width:0;line-height:1.25}.dg-n a{font-size:12px;font-weight:700;color:var(--text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.dg-n small{display:flex;align-items:center;gap:3px;font-size:9px;font-weight:700;white-space:nowrap}.dr-rk{font-size:9px;font-weight:700;text-transform:uppercase}.dr-rk.mut{color:var(--text-dark)}
+.dg-ru{display:grid;grid-template-columns:20px 20px;gap:2px}.dg-ru img{width:20px;height:20px;border-radius:5px;background:rgba(0,0,0,.3)}
+.dg-it{display:grid;grid-template-columns:repeat(4,20px);gap:2px}.dg-it img,.dg-it i{width:20px;height:20px;border-radius:4px;background:rgba(0,0,0,.3);display:block}
+.dg-k{text-align:center;font-size:13px;font-weight:700}.dg-k s{text-decoration:none;color:var(--text-dark);font-weight:500}.dg-k i{font-style:normal;color:#ff6b6b}
+.dg-s{text-align:center;line-height:1.15}.dg-s b{display:block;font-size:12px}.dg-s small{font-size:9px;color:var(--text-muted)}
+.dg-d small{font-size:10px;color:var(--text-muted);display:block;white-space:nowrap}.dg-bar{display:block;height:5px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;margin-bottom:2px}.dg-bar i{display:block;height:100%;background:#8f9f86;border-radius:3px}.dg-bar i.top{background:#e3f5d0}
+.dg-sc{font-size:15px;font-weight:800;text-align:center;font-family:'Rajdhani',sans-serif}
+.dg-r.rn{grid-template-columns:34px minmax(90px,150px) 1fr 50px}
+.rn-p{display:flex;align-items:center;gap:3px}.rn-p img{width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.35)}.rn-p img.rn-s{width:18px;height:18px;border-radius:0;background:none;margin-right:2px}.rn-sep{width:1px;height:20px;background:var(--hb);margin:0 6px}
 </style>
 </head>
 <body>
@@ -667,7 +696,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.36</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.37</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -953,7 +982,7 @@ function compact(full){
   const parts=i.participants.map(p=>({pid:p.participantId,puuid:p.puuid,n:p.riotIdGameName||p.summonerName||'?',tg:p.riotIdTagline||'',c:p.championName,cid:p.championId,t:p.teamId,
     k:p.kills,d:p.deaths,a:p.assists,cs:(p.totalMinionsKilled||0)+(p.neutralMinionsKilled||0),g:p.goldEarned,dm:p.totalDamageDealtToChampions,dt:p.totalDamageTaken,v:p.visionScore,
     it:[p.item0,p.item1,p.item2,p.item3,p.item4,p.item5,p.item6],sp:[p.summoner1Id,p.summoner2Id],ks:p.perks?.styles?.[0]?.selections?.[0]?.perk,ps:p.perks?.styles?.[1]?.style,
-    r:p.teamPosition||'NONE',w:p.win,lv:p.champLevel,mk:p.largestMultiKill,wp:p.wardsPlaced,wk:p.wardsKilled,ob:p.damageDealtToObjectives||0,cc:p.timeCCingOthers||0,pg:pingsOf(p)}));
+    r:p.teamPosition||'NONE',w:p.win,lv:p.champLevel,mk:p.largestMultiKill,wp:p.wardsPlaced,wk:p.wardsKilled,ob:p.damageDealtToObjectives||0,cc:p.timeCCingOthers||0,pg:pingsOf(p),rn:(p.perks&&p.perks.styles||[]).map(x=>[x.style,(x.selections||[]).map(y=>y.perk)])}));
   const tm=(i.teams||[]).map(t=>{const o=t.objectives||{};const g=x=>o[x]?.kills||0;return{id:t.teamId,w:t.win,k:g('champion'),tw:g('tower'),dr:g('dragon'),ba:g('baron'),hr:g('riftHerald'),inh:g('inhibitor')}});
   return{id:full.metadata.matchId,q:i.queueId,end:i.gameEndTimestamp||i.gameStartTimestamp,dur:i.gameEndTimestamp?i.gameDuration:Math.round(i.gameDuration/1000),parts,teams:tm};
 }
@@ -1220,20 +1249,21 @@ function hourChart(ms){
 }
 function streaks(ms){let bw=0,bl=0,cw=0,cl=0;[...ms].reverse().filter(m=>!isRemake(m)).forEach(m=>{if(me(m).w){cw++;cl=0}else{cl++;cw=0}bw=Math.max(bw,cw);bl=Math.max(bl,cl)});return[bw,bl]}
 /* own performance score (Riot gives no placement/MVP): rank of the player among the 10 */
-function placeOf(m){const p=me(m);if(!p||!m.parts||m.parts.length<2)return null;return{place:impact(m)[p.pid],w:p.w}}
+function teamBest(m,p){const I=impact(m);return !m.parts.some(x=>x.t===p.t&&I[x.pid]<I[p.pid])}
+function placeOf(m){const p=me(m);if(!p||!m.parts||m.parts.length<2)return null;return{place:impact(m)[p.pid],w:p.w,best:teamBest(m,p)}}
 function stripHTML(ms){
   let g=ms.filter(m=>!isRemake(m));if(SUMF.mode==='last')g=g.slice(0,SUMF.n);
   const n=g.length;let k=0,d=0,a=0,w=0,pl=0,pn=0,mvp=0,ace=0;const ch={};
   g.forEach(m=>{const p=me(m);k+=p.k;d+=p.d;a+=p.a;w+=p.w?1:0;
     const c=ch[p.c]||(ch[p.c]={c:p.c,n:0,w:0,k:0,d:0,a:0});c.n++;c.w+=p.w?1:0;c.k+=p.k;c.d+=p.d;c.a+=p.a;
-    const r=placeOf(m);if(r){pl+=r.place;pn++;if(r.place===1){if(r.w)mvp++;else ace++}}});
+    const r=placeOf(m);if(r){pl+=r.place;pn++;if(r.best){if(r.w)mvp++;else ace++}}});
   const pk=klr(k,d,a),top=Object.values(ch).sort((x,y)=>y.n-x.n||y.w-x.w).slice(0,3);
   const wp=w/(n||1),C=125.66,wl=C*wp,lc='#ff6b6b',wc='#a5a8f5';
   const wrc=v=>v>=60?'#6FC98D':v>=50?'#a5a8f5':v>=40?'#e08a3c':'#ff6b6b';
   const gauge=`<svg viewBox="0 0 100 56" width="132"><path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="${lc}" stroke-width="10"/>${n?`<path d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="${wc}" stroke-width="10" stroke-dasharray="${wl.toFixed(2)} ${C}"/>`:''}</svg>`;
   const champs=top.map(c=>{const wr=Math.round(c.w/c.n*100),kr=klr(c.k,c.d,c.a);
     return `<div class="st2-c"><img src="${cimg(c.c)}" alt="" title="${esc(c.c)}"><div><div><b style="color:${wrc(wr)}">${wr}%</b><span class="st2-wl">${c.w}W-${c.n-c.w}L</span></div><div class="st2-kd"><b style="color:${kdaCol(kr)}">${fmtR(kr)}</b> KDA</div></div></div>`}).join('')||'<div class="st2-kd">—</div>';
-  const tip='Estimated by this tracker (Riot provides no placement or MVP): same #rank shown in each game (1-10) from damage, kill participation, gold, vision and deaths. MVP = 1st on the winning team, ACE = 1st on the losing team.';
+  const tip='Estimated by this tracker (Riot provides no placement or MVP): same #rank shown in each game (1-10) from damage, kill participation, gold, vision and deaths. MVP = best score on the winning team, ACE = best score on the losing team.';
   return `<div class="card st2"><div class="st2-top"><div class="st2-t">Last ${n} game${n===1?'':'s'}</div>
     <div class="st2-f"><button data-act="sumf" data-m="all" class="lpbtn ${SUMF.mode==='all'?'on':''}">All</button><button data-act="sumf" data-m="last" class="lpbtn ${SUMF.mode==='last'?'on':''}">Last</button><input id="sumn" class="finput" type="text" inputmode="numeric" maxlength="3" value="${SUMF.n}"></div></div>
    <div class="st2-row">
@@ -1347,28 +1377,86 @@ function cardHTML(m){
   </div>${open?detailHTML(m):''}</div>`;
 }
 const rowHTML=cardHTML;
-function detailHTML(m){
-  const P=m.parts,maxD=Math.max(1,...P.map(p=>p.dm)),maxT=Math.max(1,...P.map(p=>p.dt));
-  const teams=[...new Set(P.map(p=>p.t))].sort();const imp=impact(m);
-  const rk=p=>{const i=ROLE_ORDER.indexOf(p.r);return i<0?9:i};
-  let h='<div class="detail">';
-  for(const t of teams){
-    const ps=P.filter(p=>p.t===t).sort((a,b)=>rk(a)-rk(b)),win=ps[0].w,ti=m.teams.find(x=>x.id===t);
-    const tot=f=>ps.reduce((a,p)=>a+p[f],0);
-    h+=`<div class="tcap ${win?'w':'l'}"><b>${win?'Victory':'Defeat'}</b><span><em>${tot('k')}</em> kills</span><span><em>${fmtK(tot('g'))}</em> gold</span>${ti&&teams.length===2?`<span><em>${ti.tw}</em> towers</span><span><em>${ti.dr}</em> dragons</span><span><em>${ti.ba}</em> barons</span><span><em>${ti.hr}</em> heralds</span><span><em>${ti.inh}</em> inhibs</span>`:''}</div>
-     <table><tr><th>Player</th><th>KDA</th><th>Damage</th><th>Taken</th><th>Gold</th><th>CS</th><th>Vision</th><th>Items</th></tr>`;
-    for(const p of ps){const mine=p.puuid===ctx.puuid;
-      h+=`<tr class="${mine?'me':''}"><td><div class="pname"><img class="c" src="${cimg(p.c)}" alt=""><div class="rs">${spImg(p.sp[0])}${spImg(p.sp[1])}${pkImg(p.ks)}</div>
-       <div><a data-act="search" data-riot="${esc(p.n+'#'+p.tg)}" title="Open profile">${esc(p.n)}</a><small>${esc(p.c)} · Lv ${p.lv}${p.r!=='NONE'?' · '+ROLES[p.r]:''} · #${imp[p.pid]}</small></div></div></td>
-       <td><b>${p.k}/${p.d}/${p.a}</b><br><span class="mut sm">${kdaR(p.k,p.d,p.a)}</span></td>
-       <td>${p.dm.toLocaleString()}<span class="dbar"><i style="width:${p.dm/maxD*100}%"></i></span></td>
-       <td>${p.dt.toLocaleString()}<span class="dbar t"><i style="width:${p.dt/maxT*100}%"></i></span></td>
-       <td>${p.g.toLocaleString()}</td><td>${p.cs}<br><span class="mut sm">${(p.cs/(m.dur/60)).toFixed(1)}/m</span></td><td>${p.v}<br><span class="mut sm">${p.wp}/${p.wk}</span></td>
-       <td><div class="items" style="margin:0;justify-content:flex-end">${p.it.map(i=>i?`<img src="${iimg(i)}" title="${itemTitle(i)}" alt="">`:'<i></i>').join('')}</div></td></tr>`}
-    h+='</table>';
+const DT=new Map();
+const RKPUS=new Set();
+function rkTxt(v){const sh=lpShort(v),apex=TIERS.indexOf(sh.l.t.toUpperCase())>=7;return {t:sh.l.t,txt:apex?sh.l.t+' '+sh.txt:sh.l.txt.split(' · ')[0]}}
+function rkInline(e){
+  if(!e)return '<span class="dr-rk mut">…</span>';
+  if(e.v==null)return '<span class="dr-rk mut">Unranked</span>';
+  const r=rkTxt(e.v);return `${rankEmblem(r.t,16)}<span class="dr-rk" style="color:${RCOL[r.t]||'inherit'}">${esc(r.txt)}</span>`;
+}
+function paintRk(pu,e){document.querySelectorAll(`[data-rk="${pu}"]`).forEach(n=>n.innerHTML=rkInline(e))}
+async function ensureRanks(m){
+  if(!ctx)return;const plat=ctx.plat,pus=[...new Set(m.parts.map(p=>p.puuid).filter(Boolean))];
+  for(const pu of pus){
+    let map=cache.get('rkmap')||{};
+    if(map[pu]&&Date.now()-map[pu].t<RK_TTL&&map[pu].f!==undefined){paintRk(pu,map[pu]);continue}
+    if(pu===ctx.puuid){const so=entOf('solo',ctx.ranks),fx=entOf('flex',ctx.ranks);map[pu]={t:Date.now(),v:so?lpVal(so):null,f:fx?lpVal(fx):null};cache.set('rkmap',map);paintRk(pu,map[pu]);continue}
+    if(RKPUS.has(pu))continue;RKPUS.add(pu);
+    try{const e=await api(`/${plat}/lol/league/v4/entries/by-puuid/${pu}`,2,true);const so=entOf('solo',e),fx=entOf('flex',e);
+      map=cache.get('rkmap')||{};map[pu]={t:Date.now(),v:so?lpVal(so):null,f:fx?lpVal(fx):null};cache.set('rkmap',map);paintRk(pu,map[pu])}
+    catch(err){if(err.code===401||err.code===403)break}
+    finally{RKPUS.delete(pu)}
   }
-  const can=teams.length===2;
-  h+=can?`<div class="tlbox" id="tl-${m.id}">${TL.has(m.id)?tlHTML(m,TL.get(m.id)):`<button data-act="tl" data-id="${m.id}">Load gold / XP timeline</button>`}</div>`:'';
+}
+const OBJ=[['tw','Towers','▲','#6fc98d'],['dr','Dragons','◆','#f0883e'],['ba','Barons','♛','#b48cff'],['hr','Heralds','◉','#a5a8f5'],['inh','Inhibitors','▣','#5fd6e8']];
+function detailHTML(m){
+  const tab=DT.get(m.id)||'general',P=m.parts,teams=[...new Set(P.map(p=>p.t))].sort(),I=impact(m),S=m._impS;
+  const rk=p=>{const i=ROLE_ORDER.indexOf(p.r);return i<0?9:i};
+  const tb=[['general','General','<path d="M4 6h16M4 12h16M4 18h16"/>'],['details','Details','<circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/>'],['runes','Runes','<circle cx="6" cy="6" r="1.5"/><circle cx="12" cy="6" r="1.5"/><circle cx="18" cy="6" r="1.5"/><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/><circle cx="6" cy="18" r="1.5"/><circle cx="12" cy="18" r="1.5"/><circle cx="18" cy="18" r="1.5"/>']];
+  let h=`<div class="detail"><div class="dtabs">${tb.map(([k,l,ic])=>`<button data-act="dtab" data-id="${m.id}" data-t="${k}" class="${tab===k?'on':''}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${ic}</svg>${l}</button>`).join('')}</div>`;
+  const best=p=>!P.some(x=>x.t===p.t&&I[x.pid]<I[p.pid]);
+  const head=(t,ps,win,ti)=>`<div class="dg-h"><b class="${win?'w':'l'}">${win?'Victory':'Defeat'}</b><span class="dg-side">(${t===100?'Blue':'Red'} Side)</span>${ti&&teams.length===2?OBJ.map(o=>`<span class="dg-o" title="${o[1]}"><i style="color:${o[3]}">${o[2]}</i>${ti[o[0]]}</span>`).join(''):''}${t===teams[0]?`<button class="dg-cp" data-act="copyid" data-id="${m.id}">Copy match ID</button>`:''}</div>`;
+  if(tab==='general'){
+    for(const t of teams){
+      const ps=P.filter(p=>p.t===t).sort((a,b)=>rk(a)-rk(b)),win=ps[0].w,ti=m.teams.find(x=>x.id===t);
+      const maxD=Math.max(1,...P.map(p=>p.dm)),tkk=ps.reduce((q,x)=>q+x.k,0),mn=m.dur/60;
+      h+=head(t,ps,win,ti)+ps.map(p=>{
+        const mine=p.puuid===ctx.puuid,pl=best(p)?(win?'MVP':'ACE'):ord(I[p.pid]),pc=pl==='MVP'?'mvp':pl==='ACE'?'ace':'';
+        const kp=tkk?Math.round((p.k+p.a)/tkk*100):0,sc=S[p.pid];
+        const sty=DATA.style[p.ps]?`<img src="${CDN}img/${DATA.style[p.ps].icon}" alt="">`:'<img alt="">';
+        return `<div class="dg-r ${mine?'me':''}"><span class="dg-pl ${pc}">${pl}</span>
+         <span class="dg-c"><img src="${cimg(p.c)}" alt="" title="${esc(p.c)}"><em>${p.lv}</em></span>
+         <span class="dg-n"><a data-act="search" data-riot="${esc(p.n+'#'+p.tg)}" title="${esc(p.n+'#'+p.tg)}">${esc(p.n)}</a><small data-rk="${p.puuid}">${rkInline((cache.get('rkmap')||{})[p.puuid])}</small></span>
+         <span class="dg-ru">${spImg(p.sp[0])}${pkImg(p.ks)}${spImg(p.sp[1])}${sty}</span>
+         <span class="dg-it">${p.it.map(i=>i?`<img src="${iimg(i)}" title="${itemTitle(i)}" alt="">`:'<i></i>').join('')}</span>
+         <span class="dg-k">${p.k} <s>/</s> <i>${p.d}</i> <s>/</s> ${p.a}</span>
+         <span class="dg-s"><b>${kp}%</b><small>KP</small></span>
+         <span class="dg-s"><b>${p.r==='UTILITY'?(p.v/mn).toFixed(1):(p.cs/mn).toFixed(1)}</b><small>${p.r==='UTILITY'?'vision':'CS/min'}</small></span>
+         <span class="dg-d"><span class="dg-bar"><i class="${p.dm===maxD?'top':''}" style="width:${Math.round(p.dm/maxD*100)}%"></i></span><small>${fmtK(p.dm)} (${Math.round(p.dm/mn)} /m)</small></span>
+         <span class="dg-sc" style="color:${scCol(sc)}">${sc}</span></div>`}).join('');
+    }
+  }else if(tab==='details'){
+    const maxD=Math.max(1,...P.map(p=>p.dm)),maxT=Math.max(1,...P.map(p=>p.dt));
+    for(const t of teams){
+      const ps=P.filter(p=>p.t===t).sort((a,b)=>rk(a)-rk(b)),win=ps[0].w,ti=m.teams.find(x=>x.id===t);
+      const tot=f=>ps.reduce((a,p)=>a+p[f],0);
+      h+=`<div class="tcap ${win?'w':'l'}"><b>${win?'Victory':'Defeat'}</b><span><em>${tot('k')}</em> kills</span><span><em>${fmtK(tot('g'))}</em> gold</span>${ti&&teams.length===2?`<span><em>${ti.tw}</em> towers</span><span><em>${ti.dr}</em> dragons</span><span><em>${ti.ba}</em> barons</span><span><em>${ti.hr}</em> heralds</span><span><em>${ti.inh}</em> inhibs</span>`:''}</div>
+       <table><tr><th>Player</th><th>KDA</th><th>Damage</th><th>Taken</th><th>Gold</th><th>CS</th><th>Vision</th><th>Items</th></tr>`;
+      for(const p of ps){const mine=p.puuid===ctx.puuid;
+        h+=`<tr class="${mine?'me':''}"><td><div class="pname"><img class="c" src="${cimg(p.c)}" alt=""><div class="rs">${spImg(p.sp[0])}${spImg(p.sp[1])}${pkImg(p.ks)}</div>
+         <div><a data-act="search" data-riot="${esc(p.n+'#'+p.tg)}" title="Open profile">${esc(p.n)}</a><small>${esc(p.c)} · Lv ${p.lv}${p.r!=='NONE'?' · '+ROLES[p.r]:''} · #${I[p.pid]}</small></div></div></td>
+         <td><b>${p.k}/${p.d}/${p.a}</b><br><span class="mut sm">${kdaR(p.k,p.d,p.a)}</span></td>
+         <td>${p.dm.toLocaleString()}<span class="dbar"><i style="width:${p.dm/maxD*100}%"></i></span></td>
+         <td>${p.dt.toLocaleString()}<span class="dbar t"><i style="width:${p.dt/maxT*100}%"></i></span></td>
+         <td>${p.g.toLocaleString()}</td><td>${p.cs}<br><span class="mut sm">${(p.cs/(m.dur/60)).toFixed(1)}/m</span></td><td>${p.v}<br><span class="mut sm">${p.wp}/${p.wk}</span></td>
+         <td><div class="items" style="margin:0;justify-content:flex-end">${p.it.map(i=>i?`<img src="${iimg(i)}" title="${itemTitle(i)}" alt="">`:'<i></i>').join('')}</div></td></tr>`}
+      h+='</table>';
+    }
+    h+=teams.length===2?`<div class="tlbox" id="tl-${m.id}">${TL.has(m.id)?tlHTML(m,TL.get(m.id)):`<button data-act="tl" data-id="${m.id}">Load gold / XP timeline</button>`}</div>`:'';
+  }else{
+    const noPage=!P.some(p=>p.rn&&p.rn.length);
+    for(const t of teams){
+      const ps=P.filter(p=>p.t===t).sort((a,b)=>rk(a)-rk(b)),win=ps[0].w;
+      h+=`<div class="dg-h"><b class="${win?'w':'l'}">${win?'Victory':'Defeat'}</b><span class="dg-side">(${t===100?'Blue':'Red'} Side)</span></div>`+ps.map(p=>{
+        const mine=p.puuid===ctx.puuid,pg=(p.rn&&p.rn.length)?p.rn:null;
+        const st=i=>pg&&pg[i]&&DATA.style[pg[i][0]]?`<img class="rn-s" src="${CDN}img/${DATA.style[pg[i][0]].icon}" title="${esc(DATA.style[pg[i][0]].name)}" alt="">`:'';
+        const rn=i=>pg&&pg[i]?pg[i][1].map(id=>pkImg(id)).join(''):'';
+        return `<div class="dg-r rn ${mine?'me':''}"><span class="dg-c"><img src="${cimg(p.c)}" alt=""><em>${p.lv}</em></span><span class="dg-n"><a data-act="search" data-riot="${esc(p.n+'#'+p.tg)}">${esc(p.n)}</a><small>${esc(p.c)}</small></span>
+         <span class="rn-p">${pg?`${st(0)}${rn(0)}<span class="rn-sep"></span>${st(1)}${rn(1)}`:`${pkImg(p.ks)}${DATA.style[p.ps]?`<img class="rn-s" src="${CDN}img/${DATA.style[p.ps].icon}" alt="">`:''}`}</span><span class="dg-ru">${spImg(p.sp[0])}${spImg(p.sp[1])}</span></div>`}).join('');
+    }
+    if(noPage)h+='<div class="pg-m" style="padding:10px 2px">Full rune pages are only stored for games loaded after this update. Keystone and secondary tree shown for this game.</div>';
+  }
   return h+'</div>';
 }
 function vMatches(){
@@ -1487,7 +1575,7 @@ function vLive(){
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
   if(a==='tab'){tab=t.dataset.tab;renderView();scrollTo(0,0)}
-  else if(a==='toggle'){const id=t.dataset.id;OPEN.has(id)?OPEN.delete(id):OPEN.add(id);const y=scrollY;renderView();scrollTo(0,y)}
+  else if(a==='toggle'){const id=t.dataset.id;if(OPEN.has(id))OPEN.delete(id);else{OPEN.add(id);const mm=M.get(id);if(mm)setTimeout(()=>ensureRanks(mm),50)}const y=scrollY;renderView();scrollTo(0,y)}
   else if(a==='tl'){loadTL(t.dataset.id)}
   else if(a==='load'){loadBatch(+t.dataset.n)}
   else if(a==='refresh'){refresh()}
@@ -1499,6 +1587,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;if(t.tagName==='A')e.preventDefault();const a=t.dataset.act;
  if(a==='role'){F.role=t.dataset.role;renderView()}
  else if(a==='grp'){GRP=t.dataset.g;renderView()}
+ else if(a==='dtab'){e.stopPropagation();DT.set(t.dataset.id,t.dataset.t);const y=scrollY;renderView();scrollTo(0,y)}
+ else if(a==='copyid'){e.stopPropagation();const id=t.dataset.id;(navigator.clipboard?navigator.clipboard.writeText(id):Promise.reject()).then(()=>note('Match ID copied: '+id,2500)).catch(()=>note(id,6000))}
  else if(a==='cpq'){CPQ=t.dataset.q;CPALL=false;renderView()}
  else if(a==='cpall'){CPALL=!CPALL;renderView()}
  else if(a==='qclear'){F.q='all';renderView()}
