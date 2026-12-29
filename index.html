@@ -780,7 +780,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.50</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.51</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -1125,7 +1125,7 @@ function compact(full){
   const parts=i.participants.map(p=>({pid:p.participantId,puuid:p.puuid,n:p.riotIdGameName||p.summonerName||'?',tg:p.riotIdTagline||'',c:p.championName,cid:p.championId,t:p.teamId,
     k:p.kills,d:p.deaths,a:p.assists,cs:(p.totalMinionsKilled||0)+(p.neutralMinionsKilled||0),g:p.goldEarned,dm:p.totalDamageDealtToChampions,dt:p.totalDamageTaken,v:p.visionScore,
     it:[p.item0,p.item1,p.item2,p.item3,p.item4,p.item5,p.item6],sp:[p.summoner1Id,p.summoner2Id],ks:p.perks?.styles?.[0]?.selections?.[0]?.perk,ps:p.perks?.styles?.[1]?.style,
-    r:p.teamPosition||'NONE',w:p.win,lv:p.champLevel,mk:p.largestMultiKill,wp:p.wardsPlaced,wk:p.wardsKilled,ob:p.damageDealtToObjectives||0,cc:p.timeCCingOthers||0,pg:pingsOf(p),x:(()=>{const c=p.challenges||{};return{cw:c.controlWardsPlaced??p.visionWardsBoughtInGame??0,pk:c.pickKillWithAlly||0,sv:c.saveAllyFromDeath||0,hr:c.riftHeraldTakedowns||0,dr:c.dragonTakedowns||0,ba:c.baronTakedowns||0,gr:c.voidMonsterKill||0,st:c.epicMonsterSteals??p.objectivesStolen??0,mc:c.maxCsAdvantageOnLaneOpponent||0,fb:p.firstBloodKill?1:0,xp:p.champExperience||0}})(),sc:[p.spell1Casts,p.spell2Casts,p.spell3Casts,p.spell4Casts,p.summoner1Casts,p.summoner2Casts],rn:(p.perks&&p.perks.styles||[]).map(x=>[x.style,(x.selections||[]).map(y=>y.perk)]),sh:p.perks&&p.perks.statPerks?[p.perks.statPerks.offense,p.perks.statPerks.flex,p.perks.statPerks.defense]:null}));
+    r:p.teamPosition||'NONE',w:p.win,lv:p.champLevel,mk:p.largestMultiKill,wp:p.wardsPlaced,wk:p.wardsKilled,ob:p.damageDealtToObjectives||0,cc:p.timeCCingOthers||0,pg:pingsOf(p),x:(()=>{const c=p.challenges||{};return{cw:c.controlWardsPlaced??p.visionWardsBoughtInGame??0,pk:c.pickKillWithAlly||0,sv:c.saveAllyFromDeath||0,hr:c.riftHeraldTakedowns||0,dr:c.dragonTakedowns||0,ba:c.baronTakedowns||0,gr:c.voidMonsterKill||0,st:c.epicMonsterSteals??p.objectivesStolen??0,mc:c.maxCsAdvantageOnLaneOpponent||0,fb:p.firstBloodKill?1:0,xp:p.champExperience||0,so:c.soloKills||0,pl:c.turretPlatesTaken||0,c10:c.laneMinionsFirst10Minutes||0,tu:p.turretTakedowns||0,ic:c.initialCrabCount||0,sc:c.scuttleCrabKills||0,j10:c.jungleCsBefore10Minutes||0,v:2}})(),sc:[p.spell1Casts,p.spell2Casts,p.spell3Casts,p.spell4Casts,p.summoner1Casts,p.summoner2Casts],rn:(p.perks&&p.perks.styles||[]).map(x=>[x.style,(x.selections||[]).map(y=>y.perk)]),sh:p.perks&&p.perks.statPerks?[p.perks.statPerks.offense,p.perks.statPerks.flex,p.perks.statPerks.defense]:null}));
   const tm=(i.teams||[]).map(t=>{const o=t.objectives||{};const g=x=>o[x]?.kills||0;return{id:t.teamId,w:t.win,gr:(o.horde||o.atakhan)?g('horde')+g('atakhan'):null,k:g('champion'),tw:g('tower'),dr:g('dragon'),ba:g('baron'),hr:g('riftHerald'),inh:g('inhibitor')}});
   return{id:full.metadata.matchId,q:i.queueId,end:i.gameEndTimestamp||i.gameStartTimestamp,dur:i.gameEndTimestamp?i.gameDuration:Math.round(i.gameDuration/1000),parts,teams:tm};
 }
@@ -1162,22 +1162,35 @@ function agg(ms){
 }
 /* own "impact" ranking among the 10 players (not Riot's score) */
 /* ---------- transparent points score (weights calibrated on the reference sample) ---------- */
-const SBASE=21,SMAX={g:40,v:5,o:14,t:7,s:12};
+/* points model reverse-engineered from the 10-player reference game (row weights per role; final mapping is a fit, see notes) */
+const RP={
+ TOP:{k:.8,d:1.5,a:.8,cs:[2,5.35],g:[.043,318],dm:.00706,vis:[6,.53],xp:.001,so:.75,c10:[.354,54.1],tu:.833,ob:x=>Math.min(4,x*.000235),kp:.137,dt:.07,dd:.089},
+ JUNGLE:{k:.75,d:1.5,a:.75,cs:[1.5,6],g:[.0438,349.8],dm:.0072,vis:[6,.53],xp:.0012,ob:x=>Math.max(0,(x-624)*.00005),kp:.128,dt:.049,dd:.0485},
+ MIDDLE:{k:.75,d:1.5,a:.75,cs:[1.8,5.71],g:[.0431,344.9],dm:.00675,vis:[6,.53],xp:.00112,so:.85,c10:[.35,53],tu:.77,ob:x=>x*.000242,kp:.1386,dt:.051,dd:.0709},
+ BOTTOM:{k:.75,d:1.5,a:.75,cs:[1.867,6.1],g:[.04,351],dm:.0067,vis:[6,.53],xp:.00101,so:1.5,c10:[.369,50.9],tu:.76,ob:x=>x*.00012,kp:.119,dt:.0278,dd:.1018},
+ UTILITY:{k:.8,d:1.256,a:.9,cs:[0,0],g:[.0612,270.4],dm:.0045,vis:[5.75,1.53],xp:.00116,ob:x=>0,kp:.1395,dt:.0585,dd:.055}};
+RP.NONE=RP.MIDDLE;
+const SMAP={v:.4,o:2,a:.985,b:9.36,w:2.55};
 function scoreOf(m,p){
   if(p._sc&&p._sc.m===m)return p._sc;
   const P=m.parts,mn=Math.max(1,m.dur/60),tp=P.filter(x=>x.t===p.t),tk=tp.reduce((q,x)=>q+x.k,0),tdt=tp.reduce((q,x)=>q+x.dt,0)||1,tdm=tp.reduce((q,x)=>q+x.dm,0)||1;
-  const opp=p.r!=='NONE'?P.find(x=>x.t!==p.t&&x.r===p.r):null,x=p.x||null,ox=opp&&opp.x||null,cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
-  const R=(l,val,pts)=>({l,val,pts:pts==null?null:pts});
-  const kp=tk?(p.k+p.a)/tk*100:0,sup=p.r==='UTILITY';
-  const G=[R('Kills',p.k,.8*p.k),R('Deaths',p.d,-8.8/7*p.d),R('Assists',p.a,.9*p.a),R('CS/min',(p.cs/mn).toFixed(1),cl(((p.cs/mn)-5)*1.2,0,6)),R('Gold/min',(p.g/mn).toFixed(1),p.g/mn*.0094),R('DMG/min',(p.dm/mn).toFixed(1),p.dm/mn*.0046),R('Vision/min',(p.v/mn).toFixed(1),p.v/mn*1.91),R('First blood',x?x.fb:'–',x?x.fb*2:null)];
-  const V=opp?[R('XP diff',x&&ox?p.x.xp-ox.xp:'–',x&&ox?(x.xp-ox.xp)*.0012:null),R('Gold diff',p.g-opp.g,(p.g-opp.g)*.0016),R('Vision diff',((p.v-opp.v)/mn).toFixed(1),(p.v-opp.v)/mn*2.5),R('Max CS diff',x?x.mc:'–',x?Math.max(0,x.mc-10)*.1:null)]:[];
-  const O=[R('Rift Herald',x?x.hr:'–',x?x.hr*3:null),R('Dragons',x?x.dr:'–',x?x.dr*2:null),R('Barons',x?x.ba:'–',x?x.ba*2:null),R('Grubs',x?x.gr:'–',x?x.gr:null),R('Damage to objectives',p.ob,cl((p.ob-5000)*.0004,0,4)),R('Epic monster steals',x?x.st:'–',x?x.st*3:null)];
-  const T=[R('Kill participation',Math.round(kp),kp*.082),R('Damage taken %',(p.dt/tdt*100).toFixed(1),p.dt/tdt*100*.058),R('Damage dealt %',(p.dm/tdm*100).toFixed(1),p.dm/tdm*100*.052)];
-  const S=sup?[R('Control wards placed',x?x.cw:'–',x?x.cw*.6:null),R('Wards killed',p.wk,p.wk*.4),R('Wards placed',p.wp,p.wp*.146),R('Pick kill with ally',x?x.pk:'–',x?x.pk*.16:null),R('Save ally from death',x?x.sv:'–',x?x.sv:null)]:[];
-  const grp=(k,t,rows)=>{const sum=rows.reduce((q,r)=>q+(r.pts||0),0);const ra=sum/SMAX[k];return{k,t,rows,sum,g:ra>=1?'S':ra>=.8?'A':ra>=.55?'B':ra>=.35?'C':'D'}};
-  const groups=[grp('g','Global',G),...(opp?[grp('v','vs Opponent',V)]:[]),grp('o','Objectives',O),grp('t','Team',T),...(sup?[grp('s','Support',S)]:[])];
-  const total=cl(SBASE+groups.reduce((q,g)=>q+g.sum,0),0,100);
-  const o={m,groups,total,opp};Object.defineProperty(p,'_sc',{value:o,enumerable:false,configurable:true,writable:true});return o;
+  const opp=p.r!=='NONE'?P.find(x=>x.t!==p.t&&x.r===p.r):null,x=p.x||null,ox=opp&&opp.x||null,full=!!(x&&x.v===2),cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  const rp=RP[p.r]||RP.MIDDLE,R=(l,val,pts)=>({l,val,pts:pts==null?null:pts}),lin=(v,[k,b])=>k*(v-b);
+  const kp=tk?(p.k+p.a)/tk*100:0,sup=p.r==='UTILITY',jg=p.r==='JUNGLE',cm=p.cs/mn;
+  const G=[R('Kills',p.k,rp.k*p.k),R('Deaths',p.d,-rp.d*p.d),R('Assists',p.a,rp.a*p.a),R('CS/min',cm.toFixed(1),sup?0:Math.max(-5,Math.min(5,lin(cm,rp.cs)))),R('Gold/min',(p.g/mn).toFixed(1),cl(lin(p.g/mn,rp.g),-5,10)),R('DMG/min',(p.dm/mn).toFixed(1),Math.min(10,p.dm/mn*rp.dm)),R('Vision/min',(p.v/mn).toFixed(1),lin(p.v/mn,rp.vis)),R('First blood',x?x.fb:'–',x?x.fb*5:null)];
+  const V=opp?[R('XP diff',x&&ox?x.xp-ox.xp:'–',x&&ox?(x.xp-ox.xp)*rp.xp:null),R('Gold diff',p.g-opp.g,(p.g-opp.g)*(sup?.00163:.0015)),R('Vision diff',((p.v-opp.v)/mn).toFixed(1),(p.v-opp.v)/mn*3),R('Max CS diff',x?(+x.mc).toFixed(x.mc%1?1:0):'–',x&&!sup&&!jg?x.mc*.0805:x?0:null)]:[];
+  const O=[R('Rift Herald',x?x.hr:'–',x?x.hr*3:null),R('Dragons',x?x.dr:'–',x?x.dr*2:null),R('Barons',x?x.ba:'–',x?x.ba*2:null),R('Grubs',x?x.gr:'–',x?x.gr*.5:null),R('Damage to objectives',p.ob,rp.ob(p.ob)),R('Epic monster steals',x?x.st:'–',x?x.st*3:null)];
+  const T=[R('Kill participation',kp.toFixed(1),Math.max(0,rp.kp*(kp-25.3))),R('Damage taken %',(p.dt/tdt*100).toFixed(1),p.dt/tdt*100*rp.dt),R('Damage dealt %',(p.dm/tdm*100).toFixed(1),p.dm/tdm*100*rp.dd)];
+  let RL=[],rt='';
+  if(sup){rt='Support';RL=[R('Control wards placed',x?x.cw:'–',x?x.cw*.6:null),R('Wards killed',p.wk,p.wk*.4),R('Wards placed',p.wp,Math.min(3.5,p.wp*.16)),R('Pick kill with ally',x?x.pk:'–',x?Math.min(4,x.pk*.208):null),R('Save ally from death',x?x.sv:'–',x?x.sv:null)]}
+  else if(jg){rt='Jungle';RL=[R('Initial crabs',x&&full?x.ic:'–',full?x.ic*1.5:null),R('Scuttle crabs',x&&full?x.sc:'–',full?Math.min(2,x.sc*.5):null),R('Jungle CS @ 10',x&&full?(+x.j10).toFixed(1):'–',full?Math.max(0,.205*(x.j10-45.4)):null),R('Pick kill with ally',x?x.pk:'–',x?Math.min(5,x.pk*.258):null)]}
+  else if(p.r!=='NONE'){rt=p.r==='TOP'?'Top':p.r==='MIDDLE'?'Mid':'Bot';RL=[R('Solo kills',full?x.so:'–',full?x.so*rp.so:null),R('Turret plates',full?x.pl:'–',full?Math.min(2.5,x.pl*.3):null),R('CS @ 10',full?x.c10:'–',full?Math.max(0,lin(x.c10,rp.c10)):null),R('Turrets',full?x.tu:'–',full?x.tu*rp.tu:null)]}
+  const SC={g:30,v:12,o:12,t:6,r:12};
+  const grp=(k,t,rows,th)=>{const sum=rows.reduce((q,r)=>q+(r.pts||0),0);let g='D';for(const [lim,L] of th){if(sum>=lim){g=L;break}}return{k,t,rows,sum,g}};
+  const groups=[grp('g','Global',G,[[45,'S+'],[35,'S'],[27,'A'],[20,'B'],[10,'C']]),...(opp?[grp('v','vs Opponent',V,[[18,'S+'],[14,'S'],[9,'A'],[5,'B'],[3,'C']])]:[]),grp('o','Objectives',O,[[16,'S'],[12,'A'],[8,'B'],[4.5,'C']]),grp('t','Team',T,[[8,'S'],[6,'A'],[4,'B'],[3.3,'C']]),...(rt?[grp('r',rt,RL,[[17,'S+'],[13.5,'S'],[10.5,'A'],[7,'B'],[3.5,'C']])]:[])];
+  const gs=k=>(groups.find(g=>g.k===k)||{sum:0}).sum;
+  const total=cl(SMAP.a*(gs('g')+SMAP.v*gs('v')+SMAP.o*gs('o')+gs('t')+gs('r'))+SMAP.b+(p.w?SMAP.w:0),0,100);
+  const o={m,groups,total,opp,full};Object.defineProperty(p,'_sc',{value:o,enumerable:false,configurable:true,writable:true});return o;
 }
 function impact(m){
   if(m._imp)return m._imp;
@@ -1425,15 +1438,17 @@ function streaks(ms){let bw=0,bl=0,cw=0,cl=0;[...ms].reverse().filter(m=>!isRema
 function teamBest(m,p){const I=impact(m);return !m.parts.some(x=>x.t===p.t&&I[x.pid]<I[p.pid])}
 function placeOf(m){const p=me(m);if(!p||!m.parts||m.parts.length<2)return null;return{place:impact(m)[p.pid],w:p.w,best:teamBest(m,p)}}
 
-let SCT='g',SCQ=null;
+let SCT='g',SCQ=null;const UPG=new Set();
+async function upgradeMatch(m){if(!ctx||UPG.has(m.id)||m.parts.every(p=>p.x&&p.x.v===2))return;UPG.add(m.id);
+  try{const nm=compact(await api(`/${ctx.cl}/lol/match/v5/matches/${m.id}`));cache.set('m_'+m.id,nm);if(M.has(m.id))M.set(m.id,nm);else if(CPM.has(m.id))CPM.set(m.id,nm);if(SCQ&&SCQ.m.id===m.id)SCQ.m=nm;renderView();if(SCQ&&!$('#scdlg').hidden)drawScore()}catch(e){UPG.delete(m.id)}}
 const GCOL={S:'#b79bff',A:'#8fd8ff',B:'#8fd68f',C:'#e0b15c',D:'#8a8a94'};
-function showScore(id,pid){const m=M.get(id)||CPM.get(id);if(!m)return;SCQ={m,pid};SCT='g';let d=$('#scdlg');if(!d){d=document.createElement('div');d.id='scdlg';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d)d.hidden=true})}d.hidden=false;drawScore()}
+function showScore(id,pid){const m=M.get(id)||CPM.get(id);if(!m)return;SCQ={m,pid};SCT='g';upgradeMatch(m);let d=$('#scdlg');if(!d){d=document.createElement('div');d.id='scdlg';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d)d.hidden=true})}d.hidden=false;drawScore()}
 function drawScore(){
   const d=$('#scdlg');if(!d||!SCQ)return;const {m,pid}=SCQ,p=m.parts.find(x=>x.pid===pid);if(!p)return;const sc=scoreOf(m,p);
   const g=sc.groups.find(x=>x.k===SCT)||sc.groups[0];if(g.k!==SCT)SCT=g.k;
   const f=v=>v==null?'<span class="sc-z">n/a</span>':`<span class="${Math.abs(v)<.05?'sc-z':v>0?'sc-p':'sc-n'}">${Math.abs(v)<.05?'0':(Math.round(v*10)/10)}</span>`;
   const oppH=g.k==='v'&&sc.opp?`<img class="sc-op" src="${cimg(sc.opp.c)}" alt=""><div class="sc-vs">VS</div>`:'';
-  const miss=g.rows.some(r=>r.pts==null)?'<div class="sc-nt">Some values were not stored for this older game, so they count as 0.</div>':'';
+  const miss=!sc.full?'<div class="sc-nt">Loading the full stats of this game…</div>':'';
   d.innerHTML=`<div class="sc-box"><button class="sc-x" data-act="scx">✕</button><h3>Score</h3><div class="sc-top"><img src="${cimg(p.c)}" alt=""><b>${sc.total.toFixed(2)}</b></div>
    <div class="sc-tabs">${sc.groups.map(x=>`<button class="${x.k===g.k?'on':''}" data-act="sctab" data-k="${x.k}">${x.t}</button>`).join('')}</div>
    <div class="sc-pn"><h4>${g.t}</h4><div class="sc-g" style="color:${GCOL[g.g]}">${g.g}</div>${oppH}
@@ -1828,7 +1843,7 @@ function vLive(){
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
   if(a==='tab'){tab=t.dataset.tab;renderView();scrollTo(0,0)}
-  else if(a==='toggle'){const id=t.dataset.id;if(OPEN.has(id))OPEN.delete(id);else{OPEN.add(id);const mm=M.get(id);if(mm)setTimeout(()=>ensureRanks(mm),50)}const y=scrollY;renderView();scrollTo(0,y)}
+  else if(a==='toggle'){const id=t.dataset.id;if(OPEN.has(id))OPEN.delete(id);else{OPEN.add(id);const mm=M.get(id);if(mm){setTimeout(()=>ensureRanks(mm),50);upgradeMatch(mm)}}const y=scrollY;renderView();scrollTo(0,y)}
   else if(a==='sctab'){e.stopPropagation();SCT=t.dataset.k;drawScore()}
   else if(a==='scx'){e.stopPropagation();$('#scdlg').hidden=true}
   else if(a==='tl'){loadTL(t.dataset.id)}
