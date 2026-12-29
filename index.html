@@ -364,31 +364,33 @@ svg text{fill:var(--dim);font-size:10px}
 @media(max-width:700px){.dh-stats-right{gap:8px}.dh-stat:nth-child(2){display:none}.profile-header{flex-wrap:wrap;gap:10px}}
 
 /* ---- profile card (tabs strip, header, nav) ---- */
-.pcard{max-width:1140px;margin:28px auto 0;background:#17171d;border:1px solid rgba(255,255,255,.1);border-radius:10px;overflow:hidden}
-.ptabs{display:flex;border-bottom:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.12);overflow-x:auto}
-.pt{display:flex;align-items:center;gap:8px;padding:0 26px;height:44px;font-size:14px;font-weight:600;color:var(--text-dark);cursor:pointer;border-right:1px solid rgba(255,255,255,.1);white-space:nowrap;transition:color .15s}
+#out{max-width:1140px;margin:24px auto 0;padding:0 16px}
+.pcard{background:#17171d;border:1px solid rgba(255,255,255,.1);border-radius:10px;overflow:hidden}
+.ptabs,.pnav{display:flex;flex-wrap:wrap;overflow:hidden}
+.ptabs{border-bottom:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.12)}
+.pt{display:flex;align-items:center;gap:7px;padding:0 18px;height:38px;font-size:13px;font-weight:600;color:var(--text-dark);cursor:pointer;border-right:1px solid rgba(255,255,255,.1);white-space:nowrap;transition:color .15s;flex-shrink:0}
 .pt:hover{color:var(--text-main)}
-.pt.on{background:#17171d;color:#fff;margin-bottom:-1px;height:45px}
-.pt img{width:22px;height:22px;border-radius:6px}
-.pt small{font-size:12px;font-weight:600;color:var(--text-muted)}
-.phead{display:flex;align-items:center;gap:30px;padding:16px 26px 16px 26px}
-.pic{position:relative;width:84px;height:84px;flex-shrink:0}
-.pic img{width:84px;height:84px;border-radius:12px;object-fit:cover;display:block}
-.lvl{position:absolute;right:0;bottom:0;background:rgba(10,10,14,.92);color:#fff;font-size:12px;font-weight:700;padding:2px 6px;border-radius:5px 0 8px 0}
-.pname{display:flex;align-items:center;gap:10px}
-.pname b{font-size:26px;font-weight:700;color:#fff;line-height:1.1}
-.pname span{font-size:15px;color:var(--text-muted);font-weight:500;margin-top:5px}
-.preg{display:inline-flex;align-items:center;gap:6px;font-style:normal;font-size:12px;font-weight:600;color:var(--text-main);background:rgba(255,255,255,.07);border-radius:5px;padding:4px 9px;margin-left:4px}
-.pbtns{display:flex;align-items:center;gap:10px;margin-top:12px}
-.pbtn{display:inline-flex;align-items:center;gap:8px;background:#1d1d24;border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:6px 12px;font-size:12px;font-weight:600;color:var(--text-main)}
+.pt.on{background:#17171d;color:#fff}
+.pt img{width:20px;height:20px;border-radius:5px}
+.phead{display:flex;align-items:center;gap:18px;padding:14px 20px}
+.pic{position:relative;width:68px;height:68px;flex-shrink:0}
+.pic img{width:68px;height:68px;border-radius:10px;object-fit:cover;display:block}
+.lvl{position:absolute;right:0;bottom:0;background:rgba(10,10,14,.92);color:#fff;font-size:11px;font-weight:700;padding:1px 5px;border-radius:4px 0 8px 0}
+.pname{display:flex;align-items:center;gap:8px}
+.pname b{font-size:22px;font-weight:700;color:#fff;line-height:1.1}
+.pname span{font-size:13px;color:var(--text-muted);font-weight:500;margin-top:4px}
+.preg{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:11px;font-weight:600;color:var(--text-main);background:rgba(255,255,255,.07);border-radius:5px;padding:3px 8px;margin-left:2px}
+.preg svg{width:12px;height:12px}
+.pbtns{display:flex;align-items:center;gap:10px;margin-top:9px}
+.pbtn{display:inline-flex;align-items:center;gap:7px;background:#1d1d24;border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:4px 10px;font-size:11px;font-weight:600;color:var(--text-main)}
 .pbtn:hover{background:#25252d}
-.pbtn .dot{width:9px;height:9px;border-radius:50%;background:#f2c14e;display:inline-block}
+.pbtn .dot{width:8px;height:8px;border-radius:50%;background:#f2c14e;display:inline-block}
 .pinfo{font-size:11px;color:var(--text-dark)}
-.pnav{display:flex;gap:6px;padding:0 14px;border-top:1px solid rgba(255,255,255,.1);overflow-x:auto}
-.pn{padding:16px 12px;font-size:14px;font-weight:600;color:var(--text-muted);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;margin:0 2px 0 0}
+.pnav{gap:2px;padding:0 12px;border-top:1px solid rgba(255,255,255,.1)}
+.pn{padding:12px 11px;font-size:13px;font-weight:600;color:var(--text-muted);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;flex-shrink:0}
 .pn:hover{color:var(--text-main)}
-.pn.on{color:#fff;border-bottom-color:#8b7cf6;margin-bottom:-1px}
-@media(max-width:700px){.phead{gap:16px;padding:14px}.pic,.pic img{width:68px;height:68px}.pname b{font-size:20px}.pt{padding:0 16px}}
+.pn.on{color:#fff;border-bottom-color:#8b7cf6}
+@media(max-width:700px){.phead{gap:12px;padding:12px}.pic,.pic img{width:56px;height:56px}.pname b{font-size:18px}.pt{padding:0 12px}}
 </style>
 </head>
 <body>
@@ -411,7 +413,7 @@ svg text{fill:var(--dim);font-size:10px}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.10</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.12</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <input type="file" id="minfile" accept=".json,application/json" style="display:none">
