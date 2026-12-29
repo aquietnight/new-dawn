@@ -492,7 +492,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.20</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.21</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -929,7 +929,13 @@ function rkBlock(qk){
 }
 function lpChart(ser,qk='solo'){const sx=QC[qk].sfx;
   const lim={'1j':1,'30j':30,'3m':90}[LPP];let pts=ser;if(lim)pts=ser.filter(x=>x.t>=Date.now()-lim*864e5);
-  if(pts.length<2)return `<div class="lp-tip" style="padding:14px 12px">${ser.length<2?(qk==='flex'?"No Flex LP history yet. It is recorded on each visit, so the chart fills in as you play.":"No LP history yet. Import your Minary backup (link below) to get your full progression, or come back after a few visits."):'Not enough points in this period.'}</div>`;
+  if(pts.length<2){ // no history: same chart area (tier lines + emblems), no curve
+    const W=300,H=130,PL=38,PR=6,e=entOf(qk,ctx.ranks),cur=e?lpVal(e):(ser.length?ser[ser.length-1].v:0);
+    const lo=[...RBASE].reverse().find(b=>b<=cur),hi=RBASE.find(b=>b>cur);
+    const mn=(lo!=null?lo:cur)-6,mx=(hi!=null&&hi-lo<1500?hi:cur+400)+6,Y=v=>H-6-(v-mn)/(mx-mn)*(H-12);let lines='';
+    for(let ti=0;ti<10;ti++){const v=RBASE[ti];if(v<mn||v>mx)continue;const y=Y(v).toFixed(1);
+      lines+=`<line x1="${PL-4}" x2="${W-PR}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.2)" stroke-width="1" stroke-dasharray="4 4"/><image href="${rankImg(TIERS[ti])}" x="4" y="${(y-14).toFixed(1)}" width="28" height="28"/>`}
+    return `<div style="padding:6px 8px 4px"><svg viewBox="0 0 ${W} ${H}" width="100%">${lines}</svg></div>`}
   const W=300,H=130,PL=38,PR=6,vs=pts.map(x=>x.v);let mn=Math.min(...vs),mx=Math.max(...vs);
   {const lo=[...RBASE].reverse().find(b=>b<=mn);mn=(lo!=null&&mn-lo<600?lo:mn)-6;const hi=RBASE.find(b=>b>mx);mx=(hi!=null&&hi-mx<600&&mx<2800?hi:mx)+6}
   const rg=mx-mn||1;
