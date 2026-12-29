@@ -483,8 +483,13 @@ header{display:block;padding:0}
 .fv-r>img{position:static;width:28px;height:28px;border-radius:50%}.fv-r .noic{position:static}
 .fv-n{padding-left:0}.fv-k{min-width:0;overflow:hidden}.fv-k>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fv-k img,.fv-k svg{flex:none}
 
-#lbbody,#fvbody{overflow-y:auto;scrollbar-gutter:stable;flex:none;max-height:396px;min-height:0}
-#lbpanel .lb-h,#folmenu .lb-h{overflow-y:hidden;scrollbar-gutter:stable}
+#lbbody,#fvbody{overflow-y:auto;scrollbar-width:none;flex:none;max-height:396px;min-height:0;margin-right:16px}
+#lbbody::-webkit-scrollbar,#fvbody::-webkit-scrollbar{display:none}
+#lbpanel .lb-h,#folmenu .lb-h{margin-right:16px}
+#lbpanel,#folmenu{padding-right:10px}
+.sbt{position:absolute;right:8px;width:7px;display:none}
+.sbt i{position:absolute;left:0;top:0;width:7px;height:34px;border-radius:7px;background:rgba(255,255,255,.2);cursor:grab;transition:background .15s}
+.sbt i:hover,.sbt.drag i{background:rgba(255,255,255,.38)}
 #lbpanel,#folmenu{max-height:none}
 *::-webkit-scrollbar{width:3px;height:3px}
 *::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent}
@@ -518,7 +523,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.26</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.27</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -645,6 +650,27 @@ async function lbRefresh(force){
   }
   if(job===LBJOB){LBSTAT='';paintLB()}
 }
+/* overlay scrollbar: fixed-length rounded thumb for panel lists */
+function sbAttach(panel){
+  panel.querySelectorAll('.sbt').forEach(n=>n.remove());
+  const body=panel.querySelector('#lbbody,#fvbody');if(!body)return;
+  const tr=document.createElement('div');tr.className='sbt';const th=document.createElement('i');tr.appendChild(th);panel.appendChild(tr);
+  const TH=34;
+  const sync=()=>{const ov=body.scrollHeight>body.clientHeight+1;tr.style.display=ov?'block':'none';if(!ov)return;
+    tr.style.top=body.offsetTop+'px';tr.style.height=body.clientHeight+'px';
+    const mx=body.scrollHeight-body.clientHeight,r=body.clientHeight-TH;th.style.top=(mx>0?body.scrollTop/mx*r:0)+'px'};
+  body.addEventListener('scroll',sync);
+  if(window.ResizeObserver)new ResizeObserver(sync).observe(body);
+  new MutationObserver(sync).observe(body,{childList:true,subtree:true});
+  let y0=0,s0=0;
+  th.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();th.setPointerCapture(e.pointerId);y0=e.clientY;s0=body.scrollTop;tr.classList.add('drag')});
+  th.addEventListener('pointermove',e=>{if(!tr.classList.contains('drag'))return;const mx=body.scrollHeight-body.clientHeight,r=body.clientHeight-TH;body.scrollTop=s0+(e.clientY-y0)*(mx/r)});
+  const end=()=>tr.classList.remove('drag');th.addEventListener('pointerup',end);th.addEventListener('pointercancel',end);
+  tr.addEventListener('pointerdown',e=>{if(e.target!==tr)return;const b=tr.getBoundingClientRect();body.scrollTop=(e.clientY-b.top-TH/2)/(b.height-TH)*(body.scrollHeight-body.clientHeight)});
+  sync();requestAnimationFrame(sync);
+}
+['lbpanel','folmenu'].forEach(id=>{const p=document.getElementById(id);new MutationObserver(()=>{if(!p.querySelector('.sbt')&&p.querySelector('#lbbody,#fvbody'))sbAttach(p)}).observe(p,{childList:true});new MutationObserver(()=>{const b=p.querySelector('#lbbody,#fvbody');if(b&&!p.hidden)requestAnimationFrame(()=>b.dispatchEvent(new Event('scroll')))}).observe(p,{attributes:true,attributeFilter:['hidden']})});
+
 function showLB(btn){const m=$('#lbpanel');
   m.innerHTML=`<div class="lb-top"><svg class="lb-ico" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 21V11h5v10M9.5 21V4h5v17M16 21v-7h5v7M3 21h18"/><path d="M12 7.2l.5 1 1.1.2-.8.8.2 1.1-1-.5-1 .5.2-1.1-.8-.8 1.1-.2z" fill="currentColor" stroke="none"/></svg><div><b>Leaderboard</b><small>Next update: <span id="lbnext">--:--</span></small></div><span class="lb-badge">Ranked Solo/Duo</span><button class="lpbtn" data-act="lbrefresh" title="Refresh now">↻</button></div>
    <input id="lbq" placeholder="Search…" autocomplete="off" spellcheck="false"><div class="lb-h"><span>#</span><span>Rank</span><span>Summoner</span><span>Wins</span></div><div id="lbbody"></div><div id="lbstat"></div>`;
