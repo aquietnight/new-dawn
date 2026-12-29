@@ -613,6 +613,10 @@ header{display:block;padding:0}
 .m2-sc{background:#1b1b22;border:1px solid rgba(255,255,255,.06);padding:5px 8px 5px 12px}
 .m2-sc circle:first-child{stroke:#2e2e36}
 .m2-x svg{width:18px;height:18px}
+.seg.cps{width:100%;justify-content:space-between}.seg.cps button{flex:1;text-align:center}
+.cpf-b{display:block;width:100%;background:rgba(0,0,0,.18);border:0;border-top:1px solid var(--hb);border-radius:0 0 14px 14px;padding:12px;font-size:12px;font-weight:800;letter-spacing:.4px;color:var(--text-main);cursor:pointer}
+.cpf-b:hover{background:rgba(255,255,255,.05)}
+.col-left>.seg.cps{margin-bottom:var(--hgap)}
 </style>
 </head>
 <body>
@@ -639,7 +643,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.33</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.34</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -1215,7 +1219,7 @@ function stripHTML(ms){
     <div class="st2-p" title="${esc(tip)}"><div class="st2-kl">Avg. place</div><div class="st2-pv">${pn?(pl/pn).toFixed(1):'—'}<small>/10</small></div><div class="st2-bd"><span class="mvp">MVP ×${mvp}</span><span class="ace">ACE ×${ace}</span></div></div>
    </div></div>`;
 }
-let GRP='day',FILTO=false;
+let GRP='day',FILTO=false,CPQ='solo',CPALL=false;
 function dayGroups(ms){
   const o=[],yr=new Date().getFullYear(),fd=d=>d.toLocaleDateString('en',{month:'short',day:'numeric',...(d.getFullYear()!==yr?{year:'numeric'}:{})});
   if(GRP==='none')return ms.length?[{k:'all',label:'',ms:[...ms]}]:[];
@@ -1249,7 +1253,8 @@ function vOverview(){
     return `<div style="display:flex;align-items:center;gap:10px;padding:7px 12px;border-bottom:1px solid var(--border)"><span style="font-size:11px;font-weight:600;color:var(--text-muted);width:52px;flex-shrink:0">${ROLES[r]}</span>
      <div style="flex:1;height:5px;background:var(--border-light);border-radius:3px;overflow:hidden"><div style="width:${wr}%;height:100%;background:${c};border-radius:3px"></div></div>
      <span style="font-size:12px;font-weight:700;color:${c};width:34px;text-align:right;font-family:'Rajdhani',sans-serif">${wr}%</span><span style="font-size:10px;color:var(--text-dark);width:44px;text-align:right">${w}W/${t-w}L</span></div>`}).join('')||'<div class="empty sm">Role data needs ranked games</div>';
-  const tops=byChamp(ms).sort((a,b)=>b.n-a.n||b.w-a.w).slice(0,6).map(c=>{const wr=c.w/c.n*100,kr=klr(c.k,c.d,c.a);
+  const cpAll=byChamp(list().filter(m=>qgroup(m.q)===CPQ)).sort((a,b)=>b.n-a.n||b.w-a.w);
+  const tops=cpAll.slice(0,CPALL?999:6).map(c=>{const wr=c.w/c.n*100,kr=klr(c.k,c.d,c.a);
     return `<div class="cpf"><img src="${cimg(c.c)}" alt=""><div class="cpf-m"><b>${esc(c.c)}</b><small>${fmtR(kr)} KDA · ${c.dur?(c.v/c.dur).toFixed(1):'0.0'} VS/m</small></div><div class="cpf-r"><b style="color:${wrCol(wr)}">${wr.toFixed(1)}%<span>WR</span></b><small>${c.w}W - ${c.n-c.w}L</small></div></div>`}).join('')||'<div class="empty">No games</div>';
   const champs=[...new Set(list().map(m=>me(m)?.c).filter(Boolean))].sort();
   const sel=(k,o)=>`<select class="fselect" data-f="${k}" style="width:auto">${o.map(([v,l])=>`<option value="${v}" ${F[k]===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
@@ -1269,7 +1274,8 @@ function vOverview(){
     <div style="height:1px;background:var(--border);margin:0 12px"></div>
     <div class="card-header"><div>Winrate par rôle</div></div><div style="padding-bottom:4px">${roleList}</div>
    </div>
-   <div class="card flush"><div class="card-header"><div>CHAMPION PERFORMANCE</div></div><div class="cpf-l">${tops}</div></div>
+   <div class="seg cps">${[['solo','Solo'],['flex','Flex'],['normal','Normal']].map(([v,l])=>`<button data-act="cpq" data-q="${v}" class="${CPQ===v?'on':''}">${l}</button>`).join('')}</div>
+   <div class="card flush"><div class="card-header"><div>CHAMPION PERFORMANCE</div></div><div class="cpf-l">${tops}</div>${cpAll.length>6?`<button class="cpf-b" data-act="cpall" title="Covers only the ${list().length} loaded games (of ${ids.length}). Load more games to see every champion.">${CPALL?'SHOW LESS ▴':'SHOW ALL ▸'}</button>`:''}</div>
    ${pingsHTML(ms)}
   </div><div class="col-right">
    ${stripHTML(ms)}
@@ -1469,6 +1475,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;if(t.tagName==='A')e.preventDefault();const a=t.dataset.act;
  if(a==='role'){F.role=t.dataset.role;renderView()}
  else if(a==='grp'){GRP=t.dataset.g;renderView()}
+ else if(a==='cpq'){CPQ=t.dataset.q;CPALL=false;renderView()}
+ else if(a==='cpall'){CPALL=!CPALL;renderView()}
  else if(a==='qclear'){F.q='all';renderView()}
  else if(a==='filt'){FILTO=!FILTO;renderView()}
  else if(a==='acct'){if(e.target.closest('select'))return;$('#folmenu').hidden=true;$('#lbpanel').hidden=true;$('#favpick').hidden=true;openAcct(t.dataset.id,t.dataset.reg)}
