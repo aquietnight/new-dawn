@@ -754,6 +754,13 @@ header{display:block;padding:0}
 #wrtip b{display:block;font-size:14px;margin-bottom:5px}#wrtip .wt-wl{font-size:13px;font-weight:600}#wrtip .wt-p{font-size:20px;font-weight:800;margin:2px 0}#wrtip small{color:var(--text-muted);font-size:12px}
 .tt-b2{font-size:12.5px;line-height:1.5;color:#cfcfd8}.tt-k{color:#fff;font-weight:700}.tt-p{margin-top:8px;margin-bottom:1px}
 .si{display:inline-block;width:15px;height:14.4px;flex:none;vertical-align:-2px;margin-right:3px;background:url(https://raw.communitydragon.org/latest/game/assets/ux/fonts/texticons.png) calc(var(--c)*-15px) calc(var(--r)*-14.375px)/160px 320px no-repeat}.tt-st .si{width:18px;height:17.25px;margin:0;background-position:calc(var(--c)*-18px) calc(var(--r)*-17.25px);background-size:192px 384px}.tt-s{font-weight:700}.tt-st>div{gap:6px!important}.tt-st>div b{margin-right:-3px!important}
+
+.pg-r{padding:5px 12px!important;gap:8px!important}.pg-i{width:22px!important;height:22px!important;object-fit:contain}.pg-n{font-size:12px!important}
+.pg-v{flex-direction:row!important;align-items:baseline!important;gap:8px}.pg-v b{font-size:13px!important}.pg-v small{font-size:10px!important;min-width:40px;text-align:right}
+.pg-f{padding:7px 12px!important}.pg-m{padding:2px 12px 8px!important;font-size:10px!important}
+.rp-r{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:10px}.rp-r.top{background:rgba(255,255,255,.055)}
+.rp-i{width:22px;height:22px;object-fit:contain;opacity:.9}.rp-n{flex:1;display:flex;flex-direction:column;line-height:1.2}.rp-n b{font-size:14px;font-weight:700}.rp-n small,.rp-w small{font-size:11px;color:var(--text-muted)}
+.rp-w{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}.rp-w b{font-size:16px;font-weight:800}.rp-w em{font-style:normal;font-size:10px;font-weight:700;opacity:.8}
 </style>
 </head>
 <body>
@@ -780,7 +787,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.52</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.53</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -1109,14 +1116,14 @@ function recordLP(ranks){
 }
 
 /* ---------- matches ---------- */
-const PINGS=[['onMyWayPings','On my way','#4aa8e0','▼'],['enemyMissingPings','Enemy missing','#f0c040','?'],['assistMePings','Assist me','#3fbf8f','⚑'],['enemyVisionPings','Enemy vision','#e0505a','◉'],['pushPings','Push','#3fbf8f','»'],['needVisionPings','Need vision','#3fbf8f','◎'],['allInPings','All in','#e0705a','!'],['getBackPings','Get back','#e0b15c','↩'],['holdPings','Hold','#a5a8f5','■'],['dangerPings','Danger','#e0705a','▲'],['retreatPings','Retreat','#e0b15c','◄'],['visionClearedPings','Vision cleared','#4aa8e0','✓'],['commandPings','Command','#a5a8f5','●'],['basicPings','Basic','#9aa0a6','•']];
+const PINGS=[['onMyWayPings','On my way','#4aa8e0','onmyway'],['enemyMissingPings','Enemy missing','#f0c040','missing'],['assistMePings','Assist me','#3fbf8f','assist'],['enemyVisionPings','Enemy vision','#e0505a','enemyvision'],['pushPings','Push','#3fbf8f','push'],['needVisionPings','Need vision','#3fbf8f','needvision'],['allInPings','All in','#e0b15c','allin'],['getBackPings','Retreat','#e0505a','retreat'],['holdPings','Hold','#3fbf8f','hold'],['dangerPings','Danger','#f0c040','caution'],['retreatPings','Retreat','#e0505a','retreat'],['visionClearedPings','Vision cleared','#4aa8e0','cleared'],['commandPings','Command','#e0505a','target'],['basicPings','Generic','#4aa8e0','generic']];
 function pingsOf(p){const o={};let any=0;PINGS.forEach(x=>{const v=p[x[0]]||0;if(v)o[x[0]]=v;if(x[0] in p)any=1});return any?o:null}
 function pingsHTML(ms){
   let g=ms.filter(m=>!isRemake(m));if(SUMF.mode==='last')g=g.slice(0,SUMF.n);
   const t={};let n=0;g.forEach(m=>{const p=me(m);if(!p||!p.pg)return;n++;for(const k in p.pg)t[k]=(t[k]||0)+p.pg[k]});
   const rows=PINGS.map(x=>({k:x[0],l:x[1],c:x[2],i:x[3],v:t[x[0]]||0})).filter(r=>r.v).sort((a,b)=>b.v-a.v);
   const tot=rows.reduce((q,r)=>q+r.v,0),mx=rows.length?rows[0].v:1;
-  const body=rows.length?rows.map(r=>`<div class="pg-r"><i style="width:${Math.max(8,Math.round(r.v/mx*100))}%"></i><span class="pg-i" style="color:${r.c}">${r.i}</span><span class="pg-n">${r.l}</span><span class="pg-v"><b>${r.v.toLocaleString('en')}</b><small>${(r.v/n).toFixed(1)} / game</small></span></div>`).join(''):`<div class="pg-e">${g.length?'No ping data in these games yet. Newly loaded games include it.':'No games'}</div>`;
+  const body=rows.length?rows.map(r=>`<div class="pg-r"><i style="width:${Math.max(8,Math.round(r.v/mx*100))}%"></i><img class="pg-i" src="ping/${r.i}.png" alt=""><span class="pg-n">${r.l}</span><span class="pg-v"><b>${r.v.toLocaleString('en')}</b><small>${(r.v/n).toFixed(1)}/g</small></span></div>`).join(''):`<div class="pg-e">${g.length?'No ping data in these games yet. Newly loaded games include it.':'No games'}</div>`;
   const miss=g.length-n;
   return `<div class="card flush pg"><div class="card-header"><div>TOTAL PINGS</div></div>${body}<div class="pg-f"><span>TOTAL</span><span><b>${tot.toLocaleString('en')}</b><small>${n?(tot/n).toFixed(1):'0.0'} / game</small></span></div>${miss>0&&n?`<div class="pg-m">${n} of ${g.length} games have ping data (older cached games don't).</div>`:''}</div>`;
 }
@@ -1514,10 +1521,9 @@ function vOverview(){
   const g=ms.filter(m=>!isRemake(m));
   // role winrates
   const rs={};g.forEach(m=>{const p=me(m);if(ROLES[p.r]&&p.r!=='NONE'){(rs[p.r]??={w:0,t:0}).t++;rs[p.r].w+=p.w?1:0}});
-  const roleList=ROLE_ORDER.filter(r=>rs[r]).map(r=>{const {w,t}=rs[r],wr=Math.round(w/t*100),c=wr>=60?'var(--win-color)':wr>=50?'#E0B15C':'var(--loss-color)';
-    return `<div data-wr="${ROLES[r]}|${w}|${t-w}|${wr}|${t} game${t>1?'s':''}" style="display:flex;align-items:center;gap:10px;padding:7px 12px;border-bottom:1px solid var(--border)"><span style="font-size:11px;font-weight:600;color:var(--text-muted);width:52px;flex-shrink:0">${ROLES[r]}</span>
-     <div style="flex:1;height:5px;background:var(--border-light);border-radius:3px;overflow:hidden"><div style="width:${wr}%;height:100%;background:${c};border-radius:3px"></div></div>
-     <span style="font-size:12px;font-weight:700;color:${c};width:34px;text-align:right;font-family:'Rajdhani',sans-serif">${wr}%</span><span style="font-size:10px;color:var(--text-dark);width:44px;text-align:right">${w}W/${t-w}L</span></div>`}).join('')||'<div class="empty sm">Role data needs ranked games</div>';
+  const maxG=Math.max(0,...ROLE_ORDER.map(r=>rs[r]?rs[r].t:0));
+  const roleList=ROLE_ORDER.filter(r=>rs[r]).sort((x,y)=>rs[y].t-rs[x].t).map(r=>{const {w,t}=rs[r],wr=w/t*100,c=wr>=60?'#6FC98D':wr>=50?'#E0B15C':wr>=40?'#e08a3c':'#E2827A';
+    return `<div class="rp-r ${t===maxG?'top':''}" data-wr="${ROLES[r]}|${w}|${t-w}|${Math.round(wr)}|${t} game${t>1?'s':''}"><img class="rp-i" src="${roleImg(r)}" alt=""><div class="rp-n"><b>${ROLES[r]==='ADC'?'ADC':ROLES[r]}</b><small>${t} game${t>1?'s':''}</small></div><div class="rp-w"><b style="color:${c}">${wr.toFixed(1)}%<em> WR</em></b><small>${w}W - ${t-w}L</small></div></div>`}).join('')||'<div class="empty sm">Role data needs ranked games</div>';
   const cpSrc=[...list(),...[...CPM.values()].filter(m=>m&&!M.has(m.id))].filter(m=>qgroup(m.q)===CPQ);
   const cpAll=byChamp(cpSrc).sort((a,b)=>b.n-a.n||b.w-a.w);
   const tops=cpAll.slice(0,CPALL?999:6).map(c=>{const wr=c.w/c.n*100,kr=klr(c.k,c.d,c.a);
@@ -1537,7 +1543,7 @@ function vOverview(){
     <div class="card-header"><div>Stats par heure</div><div style="display:flex;gap:4px"><button class="lpbtn ${HMODE==='wr'?'on':''}" data-act="hmode" data-m="wr">WR%</button><button class="lpbtn ${HMODE==='day'?'on':''}" data-act="hmode" data-m="day">Jour</button><button class="lpbtn ${HMODE==='ses'?'on':''}" data-act="hmode" data-m="ses" title="Winrate by number of games played in one session (sessions = games less than 2h apart)">Session</button></div></div>
     ${hourChart(ms)}
     <div style="height:1px;background:var(--border);margin:0 12px"></div>
-    <div class="card-header"><div>Winrate par rôle</div></div><div style="padding-bottom:4px">${roleList}</div>
+    <div class="card-header"><div>Role performance</div></div><div style="padding:0 8px 8px">${roleList}</div>
    </div>
    <div class="seg cps">${[['solo','Solo'],['flex','Flex'],['normal','Normal']].map(([v,l])=>`<button data-act="cpq" data-q="${v}" class="${CPQ===v?'on':''}">${l}</button>`).join('')}</div>
    <div class="card flush"><div class="card-header"><div>CHAMPION PERFORMANCE</div></div><div class="cpf-l">${tops}</div><div class="cpf-f">${CPBUSY?`<button class="cpf-b" disabled>${esc(CPBUSY)}</button>`:`<button class="cpf-b" data-act="cpmore" title="Shows every champion played in ${CPQ==='solo'?'Solo/Duo':CPQ==='flex'?'Flex':'Normal'} games. Loads more of this queue's match history (up to 40 games per click, cached). ${cpSrc.length} games counted so far.">${(!CPALL||!(CPX[CPQ]&&CPX[CPQ].done))?'SHOW MORE ▸':'SHOW LESS ▴'}</button>`}${CPALL&&!CPBUSY&&(CPX[CPQ]&&!CPX[CPQ].done)?`<button class="cpf-b" data-act="cpless">SHOW LESS ▴</button>`:''}</div></div>
