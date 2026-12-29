@@ -761,6 +761,7 @@ header{display:block;padding:0}
 .rp-r{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:10px}.rp-r.top{background:rgba(255,255,255,.055)}
 .rp-i{width:22px;height:22px;object-fit:contain;opacity:.9}.rp-n{flex:1;display:flex;flex-direction:column;line-height:1.2}.rp-n b{font-size:14px;font-weight:700}.rp-n small,.rp-w small{font-size:11px;color:var(--text-muted)}
 .rp-w{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}.rp-w b{font-size:16px;font-weight:800}.rp-w em{font-style:normal;font-size:10px;font-weight:700;opacity:.8}
+.st2-row{justify-content:space-evenly!important;flex-wrap:nowrap!important;gap:8px!important;margin:0 -14px}.st2-cs{min-width:0!important}.st2-k,.st2-p{min-width:0!important}.st2-kv{font-size:34px!important}.st2-pv{font-size:28px!important;color:#fff}.st2-gw{width:112px!important;height:62px!important}.st2-g svg{width:112px!important}.st2-gp b{font-size:21px!important}
 </style>
 </head>
 <body>
@@ -787,7 +788,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.53</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.54</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -1487,7 +1488,7 @@ function stripHTML(ms){
    <div class="st2-row">
     <div class="st2-g"><div class="st2-gw">${gauge}<div class="st2-gp"><b>${n?Math.round(wp*100):0}%</b><span>Winrate</span></div></div><div class="st2-gl"><span style="color:${wc}">${w}W</span> - <span style="color:${lc}">${n-w}L</span></div></div>
     <div class="st2-cs">${champs}</div>
-    <div class="st2-k"><div class="st2-kl">KDA</div><div class="st2-kv" style="color:${n?kdaCol(pk):'inherit'}">${n?fmtR(pk):'—'}</div><div class="st2-ks">${n?`${(k/n).toFixed(1)} / <span style="color:${lc}">${(d/n).toFixed(1)}</span> / ${(a/n).toFixed(1)}`:'—'}</div></div>
+    <div class="st2-k"><div class="st2-kl">KDA</div><div class="st2-kv" style="color:#a9aef2">${n?fmtR(pk):'—'}</div><div class="st2-ks">${n?`${(k/n).toFixed(1)} / <span style="color:${lc}">${(d/n).toFixed(1)}</span> / ${(a/n).toFixed(1)}`:'—'}</div></div>
     <div class="st2-p" title="${esc(tip)}"><div class="st2-kl">Avg. place</div><div class="st2-pv">${pn?(pl/pn).toFixed(1):'—'}<small>/10</small></div><div class="st2-bd"><span class="mvp">MVP ×${mvp}</span><span class="ace">ACE ×${ace}</span></div></div>
    </div></div>`;
 }
