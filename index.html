@@ -753,6 +753,7 @@ header{display:block;padding:0}
 #wrtip{position:fixed;z-index:700;pointer-events:none;background:#101015;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:10px 14px;min-width:140px;box-shadow:0 8px 24px rgba(0,0,0,.5)}#wrtip[hidden]{display:none}
 #wrtip b{display:block;font-size:14px;margin-bottom:5px}#wrtip .wt-wl{font-size:13px;font-weight:600}#wrtip .wt-p{font-size:20px;font-weight:800;margin:2px 0}#wrtip small{color:var(--text-muted);font-size:12px}
 .tt-b2{font-size:12.5px;line-height:1.5;color:#cfcfd8}.tt-k{color:#fff;font-weight:700}.tt-p{margin-top:8px;margin-bottom:1px}
+.si{display:inline-block;width:15px;height:14.4px;flex:none;vertical-align:-2px;margin-right:3px;background:url(https://raw.communitydragon.org/latest/game/assets/ux/fonts/texticons.png) calc(var(--c)*-15px) calc(var(--r)*-14.375px)/160px 320px no-repeat}.tt-st .si{width:18px;height:17.25px;margin:0;background-position:calc(var(--c)*-18px) calc(var(--r)*-17.25px);background-size:192px 384px}.tt-s{font-weight:700}.tt-st>div{gap:6px!important}.tt-st>div b{margin-right:-3px!important}
 </style>
 </head>
 <body>
@@ -779,7 +780,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.49</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.50</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -929,19 +930,22 @@ function sbAttach(panel){
 
 /* ---------- hover tooltips for items, summoner spells and runes (Data Dragon text) ---------- */
 const STI={ad:['#f0883e','<path d="M13 2l1 4-7 7-2-2zM3 11l-1 3 3-1"/>'],le:['#ff6b6b','<path d="M3 2h9v6l-4.5 6L3 8z"/>'],cr:['#ff6b6b','<path d="M3 3l6 6V5l3 6H6l-3-8z"/>'],ap:['#b48cff','<path d="M8 1l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>'],ar:['#e0b15c','<path d="M8 1l6 2v5c0 3-3 6-6 7-3-1-6-4-6-7V3z"/>'],mr:['#7fd8ff','<path d="M8 1l6 2v5c0 3-3 6-6 7-3-1-6-4-6-7V3z"/>'],hp:['#3fbf8f','<path d="M8 14S2 10 2 6a3 3 0 016-1 3 3 0 016 1c0 4-6 8-6 8z"/>'],mp:['#4aa8e0','<path d="M8 1S3 7 3 10a5 5 0 0010 0c0-3-5-9-5-9z"/>'],as:['#e8d66a','<path d="M9 1L3 9h4l-1 6 7-9H9z"/>'],ah:['#a5a8f5','<circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 4v4l3 2" fill="none" stroke="currentColor" stroke-width="1.6"/>'],ms:['#e8e8f0','<path d="M2 9h8M6 5l4 4-4 4M12 3v10" fill="none" stroke="currentColor" stroke-width="1.8"/>'],ls:['#ff6b6b','<path d="M8 14S2 10 2 6a3 3 0 016-1 3 3 0 016 1c0 4-6 8-6 8z"/>'],pen:['#f0883e','<path d="M8 1l2 6-2 8-2-8z"/>'],gold:['#e0b15c','<circle cx="8" cy="8" r="6"/>'],def:['#9a9aa8','<circle cx="8" cy="8" r="3"/>']};
-function stIcon(lab){const k=/attack damage/i.test(lab)?'ad':/lethality/i.test(lab)?'le':/crit/i.test(lab)?'cr':/ability power/i.test(lab)?'ap':/magic resist/i.test(lab)?'mr':/armor/i.test(lab)&&!/pen/i.test(lab)?'ar':/mana/i.test(lab)?'mp':/health|heal and shield/i.test(lab)?'hp':/attack speed/i.test(lab)?'as':/haste/i.test(lab)?'ah':/move/i.test(lab)?'ms':/life ?steal|omnivamp/i.test(lab)?'ls':/pen/i.test(lab)?'pen':/gold/i.test(lab)?'gold':'def';
-  return `<svg width="13" height="13" viewBox="0 0 16 16" fill="${STI[k][0]}" style="color:${STI[k][0]}">${STI[k][1]}</svg>`}
+const SPR={ad:[0,1,'#f0883e'],ap:[4,1,'#59b4f5'],ar:[0,2,'#e0b15c'],as:[1,2,'#e8d66a'],ah:[2,2,'#a5a8f5'],cr:[3,2,'#ff5a4a'],hp:[4,2,'#3fbf8f'],mr:[3,0,'#4fd0ff'],mp:[0,0,'#4aa8e0'],hpr:[0,4,'#3fbf8f'],ls:[1,1,'#ff6b6b'],ms:[2,1,'#a58cff'],pen:[0,3,'#ff6b6b'],mpr:[1,0,'#4aa8e0']};
+const spi=k=>SPR[k]?`<i class="si" style="--c:${SPR[k][0]};--r:${SPR[k][1]}"></i>`:'';
+function stKey(lab){return /base health regen|health regen/i.test(lab)?'hpr':/base mana regen|mana regen/i.test(lab)?'mpr':/attack damage/i.test(lab)?'ad':/lethality|penetration/i.test(lab)?'pen':/crit/i.test(lab)?'cr':/ability power/i.test(lab)?'ap':/magic resist/i.test(lab)?'mr':/armor/i.test(lab)?'ar':/mana/i.test(lab)?'mp':/omnivamp|life ?steal/i.test(lab)?'ls':/health|heal and shield/i.test(lab)?'hp':/attack speed/i.test(lab)?'as':/haste/i.test(lab)?'ah':/move/i.test(lab)?'ms':'def'}
+function stIcon(lab){return spi(stKey(lab))}
 function ddHtml(h){
   h=String(h||'').replace(/<\/?mainText>/g,'');
   let st='';
   h=h.replace(/<stats>([\s\S]*?)<\/stats>/,(_,b)=>{st='<div class="tt-st">'+b.split(/<br\s*\/?>/).filter(x=>x.trim()).map(l=>{
-    const lab=l.replace(/<[^>]+>/g,''),c=STI[/attack damage/i.test(lab)?'ad':/lethality/i.test(lab)?'le':/crit/i.test(lab)?'cr':/ability power/i.test(lab)?'ap':/magic resist/i.test(lab)?'mr':/armor/i.test(lab)?'ar':/mana/i.test(lab)?'mp':/health|heal/i.test(lab)?'hp':/attack speed/i.test(lab)?'as':'def'][0];
+    const lab=l.replace(/<[^>]+>/g,''),c=(SPR[stKey(lab)]||[0,0,'#9a9aa8'])[2];
     const m=l.match(/<attention>([\s\S]*?)<\/attention>\s*([\s\S]*)/);
     return `<div>${stIcon(lab)}${m?`<b style="color:${c}">${m[1]}</b> <span>${m[2].replace(/<[^>]+>/g,'')}</span>`:`<span>${lab}</span>`}</div>`}).join('')+'</div>';return ''});
   h=h.replace(/<(passive|active|unique)>([\s\S]*?)<\/\1>/g,(_,t,b)=>'<div class="tt-p">'+b.replace(/:\s*$/,'')+'</div>')
      .replace(/<keyword(?:Major|Minor|Stealth)?[^>]*>([\s\S]*?)<\/keyword\w*>/gi,'<b class="tt-k">$1</b>')
+     .replace(/<(scaleHealth|scaleAP|scaleAD|scaleArmor|scaleMR|scaleMana|attackSpeed|lifeSteal|healing|physicalDamage|trueDamage)[^>]*>([\s\S]*?)<\/\1>/g,(_,t,b)=>{const k={scaleHealth:'hp',scaleAP:'ap',scaleAD:'ad',scaleArmor:'ar',scaleMR:'mr',scaleMana:'mp',attackSpeed:'as',lifeSteal:'ls'}[t],c=k?SPR[k][2]:t==='healing'?'#3fbf8f':t==='physicalDamage'?'#f0883e':'#fff';return `<span class="tt-s" style="color:${c}">${k?spi(k):''}${b}</span>`})
      .replace(/<goldGain>([\s\S]*?)<\/goldGain>/g,'<span class="tt-gold">$1</span>')
-     .replace(/<(status|scale\w+|magicDamage|physicalDamage|trueDamage|healing|shield|speed|lifeSteal|OnHit|onHit)[^>]*>([\s\S]*?)<\/\1>/gi,'<span class="tt-b">$1$2</span>'.replace('$1',''))
+     .replace(/<(status|scale\w+|magicDamage|shield|speed|OnHit|onHit)[^>]*>([\s\S]*?)<\/\1>/gi,'<span class="tt-b">$1$2</span>'.replace('$1',''))
      .replace(/<(rules|flavorText)>([\s\S]*?)<\/\1>/g,'<i class="tt-m">$2</i>')
      .replace(/<attention>([\s\S]*?)<\/attention>/g,'<b>$1</b>')
      .replace(/<li>/g,'<br>').replace(/<\/li>/g,'')
