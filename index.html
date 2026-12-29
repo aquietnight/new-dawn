@@ -443,11 +443,12 @@ header{display:block;padding:0}
 #lbbody{overflow-y:auto;flex:1}
 .lb-r{height:46px;font-size:12px;font-weight:600;cursor:pointer;border-radius:6px;color:var(--text-main)}
 .lb-r:hover{background:rgba(255,255,255,.05)}
-.lb-r.own{background:rgba(93,163,224,.14);color:#9fcbf2}.lb-r.own:hover{background:rgba(93,163,224,.2)}
 .lb-n{color:var(--text-muted)}.lb-k{display:flex;align-items:center;gap:7px;white-space:nowrap}
 .lb-s{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}.lb-s>span{overflow:hidden;text-overflow:ellipsis}.lb-s small{color:var(--text-muted);font-size:11px}
 .lb-s img{width:28px;height:28px;border-radius:50%;flex-shrink:0}
 #lbstat{font-size:11px;color:var(--text-dark);padding-top:8px;min-height:12px}
+.lb-ico{color:var(--text-muted);flex-shrink:0}
+#lbnext{color:#e0b15c;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -474,7 +475,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.17</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.18</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -570,7 +571,7 @@ function favPickHTML(){const cats=favCats(),e=acctOf(curId()),cur=e&&!e.own?(e.c
 function showFavPick(btn){const m=$('#favpick');m.innerHTML=favPickHTML();const r=btn.getBoundingClientRect();m.style.left=Math.min(r.left,innerWidth-250)+'px';m.style.top=(r.bottom+4)+'px';m.hidden=false}
 function favSet(c){const id=curId();setAcct(id,ctx.plat+'|'+ctx.cl,{rm:0,cat:c,ic:ctx.sum.profileIconId});$('#favpick').hidden=true;renderAccts();renderProfile()}
 /* leaderboard: Solo/Duo rank of my accounts + favourites */
-const LBTTL=10*60e3;let LBJOB=0,LBSTAT='';
+const LBTTL=10*60e3;let LBJOB=0,LBSTAT='',LBLAST=0,LBTIMER=null;
 function lbEntry(puuid,ranks){const e=entOf('solo',ranks);return e?{t:Date.now(),puuid,tier:e.tier,rank:e.rank,lp:e.leaguePoints,wins:e.wins,losses:e.losses,v:lpVal(e)}:{t:Date.now(),puuid,v:-1}}
 function paintLB(){const b=document.getElementById('lbbody');if(!b)return;
   const map=cache.get('lbmap')||{},q=(document.getElementById('lbq')||{}).value||'',qq=q.trim().toLowerCase();
@@ -578,10 +579,10 @@ function paintLB(){const b=document.getElementById('lbbody');if(!b)return;
   rows.sort((a,b)=>b.m.v-a.m.v||a.x.id.localeCompare(b.x.id));
   b.innerHTML=rows.map((r,i)=>{const m=r.m,x=r.x,nm=x.id.split('#');
     const rk=m.tier?`${rankEmblem(cap(m.tier),22)}<span style="color:${RCOL[cap(m.tier)]||'inherit'}">${cap(m.tier)}${TIERS.indexOf(m.tier)>=7?'':' '+m.rank} - ${m.lp} LP</span>`:`<span style="color:var(--text-dark)">${m.v===-2?'…':'Unranked'}</span>`;
-    return `<div class="lb-r ${x.own?'own':''}" data-act="acct" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}"><span class="lb-n">${i+1}</span><span class="lb-k">${rk}</span><span class="lb-s">${picon(x.ic)}<span>${esc(nm[0])} <small>#${esc(nm[1]||'')}</small></span></span><span class="lb-w">${m.wins!=null?m.wins:'–'}</span></div>`}).join('')||'<div class="fm-e">Nothing matches.</div>';
+    return `<div class="lb-r" data-act="acct" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}"><span class="lb-n">${i+1}</span><span class="lb-k">${rk}</span><span class="lb-s">${picon(x.ic)}<span>${esc(nm[0])} <small>#${esc(nm[1]||'')}</small></span></span><span class="lb-w">${m.wins!=null?m.wins:'–'}</span></div>`}).join('')||'<div class="fm-e">Nothing matches.</div>';
   const st=document.getElementById('lbstat');if(st)st.textContent=LBSTAT}
 async function lbRefresh(force){
-  const job=++LBJOB,list=getAccts();let map=cache.get('lbmap')||{};
+  const job=++LBJOB,list=getAccts();let map=cache.get('lbmap')||{};LBLAST=Date.now();
   const todo=list.filter(x=>{const k=x.id.toLowerCase();if(ctx&&curId().toLowerCase()===k)return false;return force||!map[k]||Date.now()-map[k].t>LBTTL});
   if(ctx){const k=curId().toLowerCase();if(list.some(x=>x.id.toLowerCase()===k)){map[k]=lbEntry(ctx.puuid,ctx.ranks);cache.set('lbmap',map)}}
   let n=0;paintLB();
@@ -597,9 +598,12 @@ async function lbRefresh(force){
   if(job===LBJOB){LBSTAT='';paintLB()}
 }
 function showLB(btn){const m=$('#lbpanel');
-  m.innerHTML=`<div class="lb-top"><div><b>Leaderboard</b><small>My accounts and favourites</small></div><span class="lb-badge">Ranked Solo/Duo</span><button class="lpbtn" data-act="lbrefresh" title="Refresh now">↻</button></div>
+  m.innerHTML=`<div class="lb-top"><svg class="lb-ico" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 21V11h5v10M9.5 21V4h5v17M16 21v-7h5v7M3 21h18"/><path d="M12 7.2l.5 1 1.1.2-.8.8.2 1.1-1-.5-1 .5.2-1.1-.8-.8 1.1-.2z" fill="currentColor" stroke="none"/></svg><div><b>Leaderboard</b><small>Next update: <span id="lbnext">--:--</span></small></div><span class="lb-badge">Ranked Solo/Duo</span><button class="lpbtn" data-act="lbrefresh" title="Refresh now">↻</button></div>
    <input id="lbq" placeholder="Search…" autocomplete="off" spellcheck="false"><div class="lb-h"><span>#</span><span>Rank</span><span>Summoner</span><span>Wins</span></div><div id="lbbody"></div><div id="lbstat"></div>`;
-  const r=btn.getBoundingClientRect();m.style.left=Math.max(8,Math.min(r.right-460,innerWidth-470))+'px';m.style.top=(r.bottom+4)+'px';m.hidden=false;lbRefresh()}
+  const r=btn.getBoundingClientRect();m.style.left=Math.max(8,Math.min(r.right-460,innerWidth-470))+'px';m.style.top=(r.bottom+4)+'px';m.hidden=false;lbRefresh();
+  clearInterval(LBTIMER);const tick=()=>{if(m.hidden){clearInterval(LBTIMER);return}const left=Math.max(0,LBLAST+LBTTL-Date.now()),e=document.getElementById('lbnext');
+    if(e)e.textContent=String(Math.floor(left/60000)).padStart(2,'0')+':'+String(Math.floor(left/1000)%60).padStart(2,'0');
+    if(left===0&&LBSTAT==='')lbRefresh(true)};tick();LBTIMER=setInterval(tick,1000)}
 async function fillAcctIcons(){ // fetch missing profile icons for saved accounts, low priority
   for(const x of getAccts()){if(x.ic)continue;const k=x.id.indexOf('#');if(k<1)continue;
     try{const [plat,cl]=x.reg.split('|');const ac=await api(`/${cl}/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(x.id.slice(0,k))}/${encodeURIComponent(x.id.slice(k+1))}`,2,true);
