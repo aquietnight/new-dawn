@@ -466,6 +466,9 @@ header{display:block;padding:0}
 #lbstat{font-size:11px;color:var(--text-dark);padding-top:8px;min-height:12px}
 .lb-ico{color:var(--text-muted);flex-shrink:0}
 #lbnext{color:#e0b15c;font-variant-numeric:tabular-nums}
+.lpc{position:relative}
+.lptip{position:absolute;pointer-events:none;z-index:5;display:flex;align-items:center;gap:8px;white-space:nowrap;background:#101015;border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:6px 12px 6px 8px;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.lptip[hidden]{display:none}.lptip div{display:flex;flex-direction:column;line-height:1.25}.lptip b{font-size:14px;font-weight:800}.lptip span{font-size:11px;color:var(--text-muted)}
 </style>
 </head>
 <body>
@@ -492,7 +495,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.22</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.23</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -927,6 +930,20 @@ function rkBlock(qk){
      <div style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 6px;border-right:1px solid rgba(255,255,255,.07)"><span style="font-size:10px;font-weight:700;letter-spacing:.4px;color:var(--text-muted)">PEAK</span>${pk?rankEmblem(pk.l.t,22):''}<b style="font-size:13px;color:${pk?RCOL[pk.l.t]||'inherit':'inherit'}">${pk?pk.txt:'—'}</b></div>
      <div style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 6px"><span style="font-size:10px;font-weight:700;letter-spacing:.4px;color:var(--text-muted)">MMR</span><span id="mmr-val${sf}" style="display:flex;align-items:center;gap:6px">${mmrHTML(qk)}</span></div></div>`;
 }
+const LPDATA={};
+function hideLP(){document.querySelectorAll('.lptip').forEach(t=>t.hidden=true);document.querySelectorAll('.lphov').forEach(c=>c.style.display='none')}
+document.addEventListener('mousemove',e=>{
+  const c=e.target.closest&&e.target.closest('.lpc');if(!c){hideLP();return}
+  const d=LPDATA[c.dataset.q];if(!d||!d.pd.length)return;const svg=c.querySelector('svg'),r=svg.getBoundingClientRect();
+  const sx=(e.clientX-r.left)/r.width*d.W;let lo=0,hi=d.pd.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(d.pd[m].x<sx)lo=m;else hi=m}
+  const p=Math.abs(d.pd[lo].x-sx)<=Math.abs(d.pd[hi].x-sx)?d.pd[lo]:d.pd[hi];
+  let ri=0;for(let i=RBASE.length-1;i>=0;i--)if(p.v>=RBASE[i]){ri=i;break}
+  const tn=cap(TIERS[ri]),col=RCOL[tn]||'#fff',sh=lpShort(p.v),dt=new Date(p.t),dd=String(dt.getDate()).padStart(2,'0')+'/'+String(dt.getMonth()+1).padStart(2,'0');
+  const dot=c.querySelector('.lphov');dot.setAttribute('cx',p.x);dot.setAttribute('cy',p.y);dot.setAttribute('fill',col);dot.style.display='';
+  const tip=c.querySelector('.lptip');tip.innerHTML=`${rankEmblem(tn,26)}<div><b style="color:${col}">${sh.txt}</b><span>${dd}${p.g?' · '+p.g+' game'+(p.g===1?'':'s'):''}</span></div>`;tip.hidden=false;
+  const px=p.x/d.W*r.width+(r.left-c.getBoundingClientRect().left),py=p.y/d.H*r.height+(r.top-c.getBoundingClientRect().top),tw=tip.offsetWidth;
+  tip.style.left=Math.max(4,Math.min(px-tw/2,c.clientWidth-tw-4))+'px';tip.style.top=Math.max(0,py-tip.offsetHeight-12)+'px';
+});
 function lpChart(ser,qk='solo'){const sx=QC[qk].sfx;
   const lim={'1j':1,'30j':30,'3m':90}[LPP];let pts=ser;if(lim)pts=ser.filter(x=>x.t>=Date.now()-lim*864e5);
   if(pts.length<2){ // no history: same chart area (tier lines + emblems), no curve
@@ -949,10 +966,10 @@ function lpChart(ser,qk='solo'){const sx=QC[qk].sfx;
   let stops='';for(let ti=9;ti>=0;ti--){const c=RCOL[cap(TIERS[ti])],o1=ti===9?0:cl(Y(RBASE[ti+1])/H),o2=cl(Y(RBASE[ti])/H);stops+=`<stop offset="${o1.toFixed(3)}" stop-color="${c}"/><stop offset="${o2.toFixed(3)}" stop-color="${c}"/>`}
   let lines='';for(let ti=0;ti<10;ti++){const v=RBASE[ti];if(v<mn||v>mx)continue;const y=Y(v).toFixed(1);
     lines+=`<line x1="${PL-4}" x2="${W-PR}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.2)" stroke-width="1" stroke-dasharray="4 4"/><image href="${rankImg(TIERS[ti])}" x="4" y="${(y-14).toFixed(1)}" width="28" height="28"/>`}
-  const tip=(x)=>{const l=lpLabel(x.v);return new Date(x.t).toLocaleDateString()+' · '+l.txt+(x.min?` · ${x.w?'Victory':'Defeat'} ${x.lp>0?'+':''}${x.lp} LP · ${x.c||''}`:x.auto?` · ${x.lp>0?'+':''}${x.lp} LP over ${x.n||0} game${x.n===1?'':'s'}`:'')};
-  const hits=pts.length<=250?pts.map((x,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(x.v).toFixed(1)}" r="4" fill="transparent"><title>${esc(tip(x))}</title></circle>`).join(''):'';
-  return `<div style="padding:6px 8px 4px"><svg viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="lps${sx}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${H}">${stops}</linearGradient><linearGradient id="lpg${sx}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lcol}" stop-opacity=".22"/><stop offset="1" stop-color="${lcol}" stop-opacity="0"/></linearGradient></defs>
-   ${lines}<path d="${area}" fill="url(#lpg${sx})"/><path d="${d}" fill="none" stroke="url(#lps${sx})" stroke-width="2.2" stroke-linejoin="round"/><circle cx="${X(pts.length-1)}" cy="${Y(last)}" r="3.5" fill="${lcol}"/>${hits}</svg></div>`;
+  const dkey=t=>new Date(t).toDateString(),dayN={};pts.forEach(x=>{const k=dkey(x.t),n=x.min?1:(x.n||0);dayN[k]=(dayN[k]||0)+n});
+  LPDATA[qk]={W,H,pd:pts.map((x,i)=>({x:X(i),y:Y(x.v),v:x.v,t:x.t,g:dayN[dkey(x.t)]||0}))};
+  return `<div class="lpc" data-q="${qk}" style="padding:6px 8px 4px"><svg viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="lps${sx}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${H}">${stops}</linearGradient><linearGradient id="lpg${sx}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lcol}" stop-opacity=".22"/><stop offset="1" stop-color="${lcol}" stop-opacity="0"/></linearGradient></defs>
+   ${lines}<path d="${area}" fill="url(#lpg${sx})"/><path d="${d}" fill="none" stroke="url(#lps${sx})" stroke-width="2.2" stroke-linejoin="round"/><circle cx="${X(pts.length-1)}" cy="${Y(last)}" r="3.5" fill="${lcol}"/><circle class="lphov" r="4.5" cx="-20" cy="-20" fill="#fff" stroke="#fff" stroke-width="1.5" style="display:none;pointer-events:none"/></svg><div class="lptip" hidden></div></div>`;
 }
 /* match Riot games to Minary games (same K/D/A + result, closest date) to show LP per card */
 let LPMAP=new Map();
