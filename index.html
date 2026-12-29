@@ -411,7 +411,7 @@ svg text{fill:var(--dim);font-size:10px}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.8</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.10</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <input type="file" id="minfile" accept=".json,application/json" style="display:none">
@@ -440,9 +440,10 @@ function slot(){
     }});
   chain=p.catch(()=>{});return p;
 }
+const stampCount=()=>{const now=Date.now();while(stamps.length&&now-stamps[0]>121000)stamps.shift();return stamps.length};
 let HIPEND=0; // low-priority calls (ladder/MMR background work) wait while normal calls are pending
 async function api(path,tries=3,low=false){
-  if(low){while(HIPEND>0)await sleep(400)}else HIPEND++;
+  if(low){while(HIPEND>0||stampCount()>=55)await sleep(500)}else HIPEND++;
   try{return await apiRaw(path,tries)}finally{if(!low)HIPEND--}
 }
 async function apiRaw(path,tries=3){
@@ -476,7 +477,9 @@ function rememberAcct(id,reg,ic){const a=getAccts().map(x=>({...x}));let e=a.fin
 function openAcct(id,reg){$('#q').value=id;$('#reg').value=reg;location.hash=encodeURIComponent(reg+'/'+id);load(id,reg)}
 
 /* ---------- static data ---------- */
+let DDOK=false;
 async function loadDD(){
+  if(DDOK)return;
   try{
     DD=(await (await fetch('https://ddragon.leagueoflegends.com/api/versions.json')).json())[0];
     const base=`${CDN}${DD}/data/en_US/`;
@@ -485,6 +488,7 @@ async function loadDD(){
     for(const s of Object.values(sp.data))DATA.spell[s.key]={img:s.image.full,name:s.name};
     DATA.item=it.data;
     for(const st of ru){DATA.style[st.id]={icon:st.icon,name:st.name};for(const sl of st.slots)for(const r of sl.runes)DATA.perk[r.id]={icon:r.icon,name:r.name}}
+    DDOK=true;
   }catch(e){note('Could not load champion/item data from Data Dragon',5000)}
 }
 const cimg=n=>`${CDN}${DD}/img/champion/${n}.png`;
@@ -521,24 +525,42 @@ function badge(tier,div,sz=52){const c=TCOL[tier]||'#4a5468';
   return `<svg width="${sz}" height="${sz}" viewBox="0 0 52 52"><path d="M26 3 46 13v18c0 9-8 16-20 18C14 47 6 40 6 31V13z" fill="${c}22" stroke="${c}" stroke-width="2.5"/><path d="M26 10 39 16v14c0 6-5 10-13 12-8-2-13-6-13-12V16z" fill="${c}" opacity=".85"/><text x="26" y="33" text-anchor="middle" font-size="16" font-weight="800" fill="#0b0e14" style="fill:#0b0e14">${tier?(TIERS.indexOf(tier)>=7?tier[0]:div):'?'}</text></svg>`}
 
 /* ---------- loading a player ---------- */
+try{Object.keys(localStorage).filter(k=>/^aya2_ladderf?_/.test(k)).forEach(k=>localStorage.removeItem(k))}catch{}
+let LOADTOK=0;
 async function load(riotId,regSel){
   const [plat,cl]=regSel.split('|');const k=riotId.indexOf('#');const name=riotId.slice(0,k),tag=riotId.slice(k+1);
   if(k<1||!tag)return fail('Format: GameName#TAG');
-  $('#status').className='';$('#status').hidden=false;$('#status').textContent='Loading…';setHidden(true);
+  const tok=++LOADTOK;MMRJOB.solo++;MMRJOB.flex++; // cancels background MMR/ladder work of the previous account
+  const snapKey='snap_'+riotId.trim().toLowerCase()+'|'+regSel,snap=cache.get(snapKey);
   ids=[];M=new Map();OPEN=new Set();TL=new Map();liveData=null;mastData=null;Object.assign(F,{q:'solo',role:'all',res:'all',champ:'all'});tab='overview';
+  if(!snap){$('#status').className='';$('#status').hidden=false;$('#status').textContent='Loading…';setHidden(true)}
   try{
     await loadDD();
-    const acc=await api(`/${cl}/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(name.trim())}/${encodeURIComponent(tag.trim())}`);
-    const [sum,ranks]=await Promise.all([
-      api(`/${plat}/lol/summoner/v4/summoners/by-puuid/${acc.puuid}`),
-      api(`/${plat}/lol/league/v4/entries/by-puuid/${acc.puuid}`).catch(()=>[])]);
-    ctx={plat,cl,puuid:acc.puuid,acc,sum,ranks,fetched:Date.now()};
-    ids=await api(`/${cl}/lol/match/v5/matches/by-puuid/${acc.puuid}/ids?start=0&count=100`);
+    let acc,sum,ranks,stale=false;
+    if(snap){acc=snap.acc;sum=snap.sum;ranks=snap.ranks;ids=snap.ids||[];ctx={plat,cl,puuid:acc.puuid,acc,sum,ranks,fetched:snap.fetched};stale=Date.now()-snap.fetched>45e3}
+    else{
+      acc=await api(`/${cl}/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(name.trim())}/${encodeURIComponent(tag.trim())}`);
+      [sum,ranks]=await Promise.all([
+        api(`/${plat}/lol/summoner/v4/summoners/by-puuid/${acc.puuid}`),
+        api(`/${plat}/lol/league/v4/entries/by-puuid/${acc.puuid}`).catch(()=>[])]);
+      if(tok!==LOADTOK)return;
+      ctx={plat,cl,puuid:acc.puuid,acc,sum,ranks,fetched:Date.now()};
+      ids=await api(`/${cl}/lol/match/v5/matches/by-puuid/${acc.puuid}/ids?start=0&count=100`);
+      if(tok!==LOADTOK)return;
+      cache.set(snapKey,{acc,sum,ranks,ids,fetched:ctx.fetched});
+    }
     $('#status').hidden=true;setHidden(false);
     rememberAcct(acc.gameName+'#'+acc.tagLine,regSel,sum.profileIconId);fixMinary();
     renderProfile();renderTabs();renderView();
-    await loadBatch(20);trackLP();renderProfile();renderView();
-  }catch(e){fail(e.code===404?'Player not found. Check name, tag and region.':e.code===403?'Riot API key rejected (expired or blocked).':e.message)}
+    await loadBatch(20);if(tok!==LOADTOK)return;trackLP();renderProfile();renderView();
+    if(snap&&stale){ // refresh in the background: rank + match list + new games only
+      try{
+        const [rk,nid]=await Promise.all([api(`/${plat}/lol/league/v4/entries/by-puuid/${acc.puuid}`).catch(()=>ctx.ranks),api(`/${cl}/lol/match/v5/matches/by-puuid/${acc.puuid}/ids?start=0&count=100`)]);
+        if(tok!==LOADTOK)return;ctx.ranks=rk;ctx.fetched=Date.now();ids=nid;cache.set(snapKey,{acc,sum,ranks:rk,ids:nid,fetched:ctx.fetched});
+        renderProfile();await loadBatch(0,true);if(tok!==LOADTOK)return;trackLP();renderProfile();renderView();
+      }catch(e){note('Could not refresh: '+e.message,3000)}
+    }
+  }catch(e){if(tok!==LOADTOK)return;fail(e.code===404?'Player not found. Check name, tag and region.':e.code===403?'Riot API key rejected (expired or blocked).':e.message)}
 }
 function setHidden(h){$('#out').hidden=h;$('#viewwrap').hidden=h}
 function fail(m){$('#status').hidden=false;$('#status').className='err';$('#status').textContent=m;setHidden(true)}
@@ -548,7 +570,7 @@ async function refresh(){
     const ranks=await api(`/${ctx.plat}/lol/league/v4/entries/by-puuid/${ctx.puuid}`).catch(()=>ctx.ranks);
     ctx.ranks=ranks;ctx.fetched=Date.now();
     const nid=await api(`/${ctx.cl}/lol/match/v5/matches/by-puuid/${ctx.puuid}/ids?start=0&count=100`);
-    ids=nid;renderProfile();await loadBatch(0,true);trackLP();renderProfile();renderView();note('Up to date',2000)}catch(e){note('Refresh failed: '+e.message,4000)}
+    ids=nid;cache.set('snap_'+ctx.acc.gameName.toLowerCase()+'#'+ctx.acc.tagLine.toLowerCase()+'|'+ctx.plat+'|'+ctx.cl,{acc:ctx.acc,sum:ctx.sum,ranks:ctx.ranks,ids:nid,fetched:ctx.fetched});renderProfile();await loadBatch(0,true);trackLP();renderProfile();renderView();note('Up to date',2000)}catch(e){note('Refresh failed: '+e.message,4000)}
 }
 
 /* ---------- LP history (recorded locally on each visit) ---------- */
@@ -707,8 +729,8 @@ function lpDelta(ser,days){
 }
 /* ---------- MMR estimate (avg current rank of the 9 other players) & ladder rank, per queue ---------- */
 const RK_TTL=864e5;
-const QC={solo:{type:'RANKED_SOLO_5x5',qid:420,auto:'auto_',lad:'ladder_',sfx:''},flex:{type:'RANKED_FLEX_SR',qid:440,auto:'autof_',lad:'ladderf_',sfx:'-flex'}};
-const MMRJOB={solo:0,flex:0},LADJOB={solo:null,flex:null},LADPROG={solo:0,flex:0},LADTTL={solo:864e5,flex:7*864e5};let MMRFAIL=false,LADFAIL=false;
+const QC={solo:{type:'RANKED_SOLO_5x5',qid:420,auto:'auto_',sfx:''},flex:{type:'RANKED_FLEX_SR',qid:440,auto:'autof_',sfx:'-flex'}};
+const MMRJOB={solo:0,flex:0};let MMRFAIL=false;
 const entOf=(qk,a)=>(a||[]).find(x=>x.queueType===QC[qk].type);
 function lpShort(v){const l=lpLabel(v),parts=l.txt.split(' · '),apex=TIERS.indexOf(l.t.toUpperCase())>=7;return{l,txt:apex?parts[1]:(parts[0].split(' ')[1]+' · '+parts[1])}}
 function mmrPlayers(qk){const gs=list().filter(m=>m.q===QC[qk].qid&&!isRemake(m)).slice(0,10);const set=new Set();gs.forEach(m=>m.parts.forEach(p=>{if(p.puuid&&p.puuid!==ctx.puuid)set.add(p.puuid)}));return set}
@@ -735,48 +757,12 @@ async function startMMR(qk){
   const ks=Object.keys(map);if(ks.length>3000){ks.sort((a,b)=>map[a].t-map[b].t).slice(0,ks.length-2000).forEach(k=>delete map[k])}
   cache.set('rkmap',map);if(job===MMRJOB[qk])paintMMR(qk);
 }
-const ord=n=>{const m=n%100,d=n%10;return n.toLocaleString('en-US')+((m>=11&&m<=13)?'th':d===1?'st':d===2?'nd':d===3?'rd':'th')};
-function ladderRank(qk){
-  const e=ctx&&entOf(qk,ctx.ranks),c=ctx&&cache.get(QC[qk].lad+ctx.puuid);if(!e||!c)return null;
-  return c.above+c.lps.filter(x=>x>e.leaguePoints).length+1;
-}
-function ladderHTML(qk){
-  const e=ctx&&entOf(qk,ctx.ranks);if(!e)return '';
-  if(LADJOB[qk])return `<span style="color:var(--text-dark);font-size:12px" title="Counting players on the ladder in the background (low priority)">computing… ${LADPROG[qk]} requests</span>`;
-  const r0=ladderRank(qk),c=ctx&&cache.get(QC[qk].lad+ctx.puuid);const r=(c&&!c.br&&qk==='solo')?null:r0; // old cache without breakdown: recount
-  if(r==null&&qk==='solo')return `<span style="color:var(--text-dark);font-size:12px">…</span>`;
-  if(r==null)return qk==='flex'?`<button class="lpbtn on" data-act="ladflex" title="Counts every player above you on the Flex ladder. Takes several minutes (low priority); cached for 7 days.">Compute</button>`:'';
-  const d=new Date(c.t).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
-  return `<b style="color:#a9aef2;font-size:13px" title="Exact EUW Ranked ${qk==='flex'?'Flex':'Solo'} position, counted from Riot's ladder (updated ${new Date(c.t).toLocaleString()}). Ties share the best position.${c.br?' Counted: '+Object.entries(c.br).map(([k,v])=>k+' '+v).join(', ')+' ('+c.above+' in higher tiers/divisions, '+c.lps.filter(x=>x>ctx.ranks.find(y=>y.queueType===QC[qk].type).leaguePoints).length+' in your division with more LP).':''}">${ord(r)}</b>${qk==='flex'?` <span style="font-size:10px;color:var(--text-dark)">${d}</span> <a href="#" data-act="ladflex" style="font-size:11px;color:var(--text-muted)" title="Recount now">↻</a>`:''}`}
-function paintLadder(qk){const sf=QC[qk].sfx,e=document.getElementById('ladder-val'+sf),row=document.getElementById('ladder-row'+sf);if(!e||!row)return;const h=ladderHTML(qk);e.innerHTML=h;row.style.display=h?'flex':'none'}
-async function startLadder(qk,force){
-  const e0=entOf(qk,ctx.ranks);if(!e0||LADFAIL)return;const key=QC[qk].lad+ctx.puuid,c=cache.get(key),type=QC[qk].type;
-  if(!force&&c&&c.br&&Date.now()-c.t<LADTTL[qk]&&c.tier===e0.tier&&c.rank===e0.rank){paintLadder(qk);return}
-  if(LADJOB[qk]===ctx.puuid)return;LADJOB[qk]=ctx.puuid;LADPROG[qk]=0;paintLadder(qk);
-  const plat=ctx.plat,ti=TIERS.indexOf(e0.tier),DV=['I','II','III','IV'];let above=0,lps=[],reqs=0;const br={};
-  const aq=async n=>{if(++reqs>400)throw new Error('too many requests');LADPROG[qk]=reqs;if(reqs%5===0)paintLadder(qk);return api(n,2,true)};
-  try{
-    for(let i=9;i>=Math.max(ti,7);i--){ // Challenger, Grandmaster, Master leagues
-      const nm=['','','','','','','','master','grandmaster','challenger'][i];
-      const r=await aq(`/${plat}/lol/league/v4/${nm}leagues/by-queue/${type}`);
-      br[nm]=r.entries.length;if(i===ti)lps=r.entries.map(e=>e.leaguePoints);else above+=r.entries.length}
-    if(ti<7){
-      for(let t=6;t>=ti;t--)for(const dv of DV){
-        const own=t===ti&&dv===e0.rank;if(t===ti&&DV.indexOf(dv)>DV.indexOf(e0.rank))break;
-        for(let pg=1;;pg++){const r=await aq(`/${plat}/lol/league-exp/v4/entries/${type}/${TIERS[t]}/${dv}?page=${pg}`);if(!r.length)break;
-          br[TIERS[t]+' '+dv]=(br[TIERS[t]+' '+dv]||0)+r.length;if(own)lps.push(...r.map(e=>e.leaguePoints));else above+=r.length}
-      }}
-    br.requests=reqs;cache.set(key,{t:Date.now(),tier:e0.tier,rank:e0.rank,above,lps,br});console.log('ladder breakdown',qk,br,'above',above);
-  }catch(e){console.warn('ladder',e);if(e.code===400||e.code===401||e.code===403||e.code===404)LADFAIL=true}
-  LADJOB[qk]=null;paintLadder(qk);
-}
-function startRankExtras(){fillAcctIcons();startLadder('solo');(async()=>{for(const q of ['solo','flex'])await startMMR(q)})()}
+function startRankExtras(){fillAcctIcons();(async()=>{for(const q of ['solo','flex'])await startMMR(q)})()}
 function rkBlock(qk){
   const e=entOf(qk,ctx.ranks),sf=QC[qk].sfx,ser=lpSeries(qk),d=lpDelta(ser,30),apex=e&&TIERS.indexOf(e.tier)>=7;
   const peakV=Math.max(...ser.map(x=>x.v),e?lpVal(e):-1),pk=peakV>=0?lpShort(peakV):null;
   return `<div style="display:flex;align-items:center;gap:14px;padding:10px 18px 12px">${rankEmblem(e&&e.tier,56)}
      <div style="flex:1;text-align:right">${e?`<div style="font-size:16px;font-weight:800;color:${RCOL[cap(e.tier)]||'var(--accent)'}">${cap(e.tier).toUpperCase()}${apex?'':' '+e.rank} - ${e.leaguePoints} LP</div><div style="font-size:11px;color:var(--text-muted);margin-top:3px">${e.wins}W - ${e.losses}L (${pct(e.wins,e.wins+e.losses)}%)</div>`:`<div style="font-size:16px;font-weight:700;color:var(--text-muted)">Unranked</div>`}</div></div>
-    <div id="ladder-row${sf}" style="display:${ladderHTML(qk)?'flex':'none'};justify-content:space-between;align-items:center;margin:0 18px 10px;background:rgba(255,255,255,.05);border-radius:8px;padding:9px 14px"><span style="font-size:10px;font-weight:700;letter-spacing:.4px;color:var(--text-muted)">LADDER RANK</span><span id="ladder-val${sf}">${ladderHTML(qk)}</span></div>
     <div style="text-align:center;padding:2px 0 4px"><span style="display:inline-flex;align-items:baseline;gap:6px;background:rgba(255,255,255,.05);border-radius:8px;padding:4px 12px;font-size:11px;color:var(--text-muted)">Last 30d ${d==null?'<b style="color:var(--text-dark)" title="Needs more recorded visits">— LP</b>':`<span style="color:${d>=0?'var(--win-color)':'var(--loss-color)'}">${d>=0?'▲':'▼'}</span><b style="color:#fff;font-size:14px">${d>=0?'+':'-'}${Math.abs(d)}</b><span>LP</span>`}</span></div>
     ${lpChart(ser,qk)}
     <div style="display:flex;border-top:1px solid rgba(255,255,255,.07)">
@@ -1115,7 +1101,6 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;if(t.tagName==='A')e.preventDefault();const a=t.dataset.act;
  if(a==='role'){F.role=t.dataset.role;renderView()}
- else if(a==='ladflex'){startLadder('flex',true)}
  else if(a==='acct'){openAcct(t.dataset.id,t.dataset.reg)}
  else if(a==='lpp'){LPP=t.dataset.p;renderView()}
  else if(a==='minimp'){$('#minfile').click()}
