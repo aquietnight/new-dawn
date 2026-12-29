@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Aya Tracker</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Aya Tracker">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#131318;--panel:#19191f;--panel2:rgba(255,255,255,.05);--panel3:rgba(255,255,255,.09);--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);
@@ -690,6 +691,7 @@ header{display:block;padding:0}
 .hist-sel.fp select{height:28px;padding:0 10px;font-size:12px}
 .dg-h{gap:22px}.dg-o{display:inline-flex;align-items:center;gap:6px}.dg-o b{font-size:16px;font-weight:800;color:var(--text-main)}.dg-o svg{flex:none;filter:drop-shadow(0 0 3px rgba(0,0,0,.4))}
 .dg-cp{display:inline-flex;align-items:center;gap:6px}
+.seg.cps{padding:2px}.seg.cps button{height:24px;padding:0 8px;font-size:12px;border-radius:7px}
 </style>
 </head>
 <body>
@@ -716,7 +718,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.41</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.42</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -1455,7 +1457,7 @@ function lobHTML(m){
   m.parts.forEach(p=>{const e=p.puuid&&map[p.puuid];if(e&&e.v!=null)vs.push(e.v)});
   if(vs.length<5)return '';
   const avg=Math.round(vs.reduce((a,b)=>a+b,0)/vs.length),sh=lpShort(avg),apex=TIERS.indexOf(sh.l.t.toUpperCase())>=7;
-  const dv=apex?'':' '+({I:1,II:2,III:3,IV:4})[sh.l.txt.split(' · ')[0].split(' ')[1]];
+  const dv=apex?' '+(avg-RBASE[TIERS.findIndex(t=>t.toUpperCase()===sh.l.t.toUpperCase())])+' LP':' '+({I:1,II:2,III:3,IV:4})[sh.l.txt.split(' · ')[0].split(' ')[1]];
   return `${rankEmblem(sh.l.t,13)}<span style="color:${RCOL[sh.l.t]||'inherit'}" title="Average Solo/Duo rank of the ${vs.length} players in this lobby whose rank is known">${sh.l.t}${dv}</span>`;
 }
 function paintLobbies(){document.querySelectorAll('.m2-lob[data-lob]').forEach(n=>{const m=M.get(n.dataset.lob);if(m)n.innerHTML=lobHTML(m)})}
