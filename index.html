@@ -428,6 +428,26 @@ header{display:block;padding:0}
 .fm-h small{color:var(--text-dark)}.fm-h b{opacity:.4;font-size:12px;cursor:pointer}.fm-h b:first-of-type{margin-left:auto}.fm-h b:hover{opacity:1}
 .fm-mv{margin-left:auto;font-size:10px;padding:2px 18px 2px 6px;border-radius:5px;max-width:96px}
 .fm-i .fm-mv+b{margin-left:4px}#folmenu{min-width:300px;max-height:70vh;overflow-y:auto}
+
+.pt.fol.lbi{margin-left:auto;border-left:1px solid rgba(255,255,255,.1)}
+.pt.fol:not(.lbi){margin-left:0}
+#lbpanel{position:fixed;z-index:300;width:460px;max-width:calc(100vw - 16px);max-height:75vh;display:flex;flex-direction:column;background:#17171d;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,.55)}
+#lbpanel[hidden]{display:none}
+.lb-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.lb-top div{flex:1;display:flex;flex-direction:column}.lb-top b{font-size:15px;color:#fff}.lb-top small{font-size:11px;color:var(--text-muted)}
+.lb-badge{font-size:10px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--text-main);background:rgba(255,255,255,.08);border-radius:5px;padding:4px 8px}
+#lbq{width:100%;border-radius:8px;margin-bottom:8px}
+.lb-h,.lb-r{display:grid;grid-template-columns:34px 1fr 1.25fr 52px;align-items:center;gap:8px;padding:0 8px}
+.lb-h{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text-muted);padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.08)}
+.lb-h span:last-child,.lb-w{text-align:right}
+#lbbody{overflow-y:auto;flex:1}
+.lb-r{height:46px;font-size:12px;font-weight:600;cursor:pointer;border-radius:6px;color:var(--text-main)}
+.lb-r:hover{background:rgba(255,255,255,.05)}
+.lb-r.own{background:rgba(93,163,224,.14);color:#9fcbf2}.lb-r.own:hover{background:rgba(93,163,224,.2)}
+.lb-n{color:var(--text-muted)}.lb-k{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.lb-s{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}.lb-s>span{overflow:hidden;text-overflow:ellipsis}.lb-s small{color:var(--text-muted);font-size:11px}
+.lb-s img{width:28px;height:28px;border-radius:50%;flex-shrink:0}
+#lbstat{font-size:11px;color:var(--text-dark);padding-top:8px;min-height:12px}
 </style>
 </head>
 <body>
@@ -454,10 +474,10 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.16</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.17</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
-<div id="folmenu" hidden></div><div id="favpick" hidden></div>
+<div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
 <input type="file" id="minfile" accept=".json,application/json" style="display:none">
 <script>
 const WORKER='https://dawn-limit-5e1c.dvssekhai.workers.dev'; // the Riot key lives inside the Worker, never here
@@ -524,6 +544,7 @@ function renderAccts(){const a=getAccts(),own=a.filter(x=>x.own),fol=a.filter(x=
   const tab=(x,on)=>`<div class="pt ${on?'on':''}" data-act="acct" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}" title="${esc(x.id)} · ${regName(x.reg)}">${picon(x.ic)}<span>${esc(x.id)}</span></div>`;
   let h=own.map(x=>tab(x,x.id.toLowerCase()===cur)).join('');
   if(ctx&&!own.some(x=>x.id.toLowerCase()===cur)){const e=fol.find(x=>x.id.toLowerCase()===cur);h+=`<div class="pt on" title="${esc(curId())}">${picon(ctx.sum.profileIconId)}<span>${esc(curId())}</span></div>`}
+  h+=`<div class="pt fol lbi" data-act="lbopen" title="Leaderboard: my accounts and favourites"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 21V11h5v10M9.5 21V4h5v17M16 21v-7h5v7M3 21h18"/><path d="M12 7.2l.5 1 1.1.2-.8.8.2 1.1-1-.5-1 .5.2-1.1-.8-.8 1.1-.2z" fill="currentColor" stroke="none"/></svg></div>`;
   h+=`<div class="pt fol" data-act="folmenu" title="Favourites (${fol.length})"><svg width="16" height="16" viewBox="0 0 24 24" fill="${fol.length?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></div>`;
   $('#ptabs').innerHTML=h}
 /* favourites: players with user-made categories */
@@ -548,6 +569,37 @@ function favPickHTML(){const cats=favCats(),e=acctOf(curId()),cur=e&&!e.own?(e.c
   return `<div class="fm-top"><span>${cur===null?'Add to favourites':'Move / remove'}</span></div>`+it('','Uncategorised')+cats.map(c=>it(c.id,c.name)).join('')+`<div class="fm-i" data-act="favnew"><span>＋ New category…</span></div>`+(cur!==null?`<div class="fm-i" data-act="favrm" data-id="${esc(curId())}" data-reg="${ctx.plat+'|'+ctx.cl}"><span style="color:var(--loss-color)">Remove from favourites</span></div>`:'')}
 function showFavPick(btn){const m=$('#favpick');m.innerHTML=favPickHTML();const r=btn.getBoundingClientRect();m.style.left=Math.min(r.left,innerWidth-250)+'px';m.style.top=(r.bottom+4)+'px';m.hidden=false}
 function favSet(c){const id=curId();setAcct(id,ctx.plat+'|'+ctx.cl,{rm:0,cat:c,ic:ctx.sum.profileIconId});$('#favpick').hidden=true;renderAccts();renderProfile()}
+/* leaderboard: Solo/Duo rank of my accounts + favourites */
+const LBTTL=10*60e3;let LBJOB=0,LBSTAT='';
+function lbEntry(puuid,ranks){const e=entOf('solo',ranks);return e?{t:Date.now(),puuid,tier:e.tier,rank:e.rank,lp:e.leaguePoints,wins:e.wins,losses:e.losses,v:lpVal(e)}:{t:Date.now(),puuid,v:-1}}
+function paintLB(){const b=document.getElementById('lbbody');if(!b)return;
+  const map=cache.get('lbmap')||{},q=(document.getElementById('lbq')||{}).value||'',qq=q.trim().toLowerCase();
+  let rows=getAccts().map(x=>({x,m:map[x.id.toLowerCase()]||{v:-2}})).filter(r=>!qq||r.x.id.toLowerCase().includes(qq));
+  rows.sort((a,b)=>b.m.v-a.m.v||a.x.id.localeCompare(b.x.id));
+  b.innerHTML=rows.map((r,i)=>{const m=r.m,x=r.x,nm=x.id.split('#');
+    const rk=m.tier?`${rankEmblem(cap(m.tier),22)}<span style="color:${RCOL[cap(m.tier)]||'inherit'}">${cap(m.tier)}${TIERS.indexOf(m.tier)>=7?'':' '+m.rank} - ${m.lp} LP</span>`:`<span style="color:var(--text-dark)">${m.v===-2?'…':'Unranked'}</span>`;
+    return `<div class="lb-r ${x.own?'own':''}" data-act="acct" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}"><span class="lb-n">${i+1}</span><span class="lb-k">${rk}</span><span class="lb-s">${picon(x.ic)}<span>${esc(nm[0])} <small>#${esc(nm[1]||'')}</small></span></span><span class="lb-w">${m.wins!=null?m.wins:'–'}</span></div>`}).join('')||'<div class="fm-e">Nothing matches.</div>';
+  const st=document.getElementById('lbstat');if(st)st.textContent=LBSTAT}
+async function lbRefresh(force){
+  const job=++LBJOB,list=getAccts();let map=cache.get('lbmap')||{};
+  const todo=list.filter(x=>{const k=x.id.toLowerCase();if(ctx&&curId().toLowerCase()===k)return false;return force||!map[k]||Date.now()-map[k].t>LBTTL});
+  if(ctx){const k=curId().toLowerCase();if(list.some(x=>x.id.toLowerCase()===k)){map[k]=lbEntry(ctx.puuid,ctx.ranks);cache.set('lbmap',map)}}
+  let n=0;paintLB();
+  for(const x of todo){
+    if(job!==LBJOB)return;LBSTAT=`Updating ${++n}/${todo.length}…`;paintLB();
+    const k=x.id.toLowerCase(),i=x.id.indexOf('#'),[plat,cl]=x.reg.split('|');
+    try{let pu=map[k]&&map[k].puuid;
+      if(!pu){const ac=await api(`/${cl}/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(x.id.slice(0,i))}/${encodeURIComponent(x.id.slice(i+1))}`,2);pu=ac.puuid}
+      const rk=await api(`/${plat}/lol/league/v4/entries/by-puuid/${pu}`,2);
+      map=cache.get('lbmap')||{};map[k]=lbEntry(pu,rk);cache.set('lbmap',map)}
+    catch(e){if(e.code===404){map[k]={t:Date.now(),v:-1}}}
+  }
+  if(job===LBJOB){LBSTAT='';paintLB()}
+}
+function showLB(btn){const m=$('#lbpanel');
+  m.innerHTML=`<div class="lb-top"><div><b>Leaderboard</b><small>My accounts and favourites</small></div><span class="lb-badge">Ranked Solo/Duo</span><button class="lpbtn" data-act="lbrefresh" title="Refresh now">↻</button></div>
+   <input id="lbq" placeholder="Search…" autocomplete="off" spellcheck="false"><div class="lb-h"><span>#</span><span>Rank</span><span>Summoner</span><span>Wins</span></div><div id="lbbody"></div><div id="lbstat"></div>`;
+  const r=btn.getBoundingClientRect();m.style.left=Math.max(8,Math.min(r.right-460,innerWidth-470))+'px';m.style.top=(r.bottom+4)+'px';m.hidden=false;lbRefresh()}
 async function fillAcctIcons(){ // fetch missing profile icons for saved accounts, low priority
   for(const x of getAccts()){if(x.ic)continue;const k=x.id.indexOf('#');if(k<1)continue;
     try{const [plat,cl]=x.reg.split('|');const ac=await api(`/${cl}/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(x.id.slice(0,k))}/${encodeURIComponent(x.id.slice(k+1))}`,2,true);
@@ -1181,12 +1233,14 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;if(t.tagName==='A')e.preventDefault();const a=t.dataset.act;
  if(a==='role'){F.role=t.dataset.role;renderView()}
- else if(a==='acct'){if(e.target.closest('select'))return;$('#folmenu').hidden=true;$('#favpick').hidden=true;openAcct(t.dataset.id,t.dataset.reg)}
- else if(a==='folmenu'){e.stopPropagation();const m=$('#folmenu');$('#favpick').hidden=true;if(!m.hidden){m.hidden=true}else{showFolMenu(t);m.hidden=false}}
+ else if(a==='acct'){if(e.target.closest('select'))return;$('#folmenu').hidden=true;$('#lbpanel').hidden=true;$('#favpick').hidden=true;openAcct(t.dataset.id,t.dataset.reg)}
+ else if(a==='folmenu'){e.stopPropagation();const m=$('#folmenu');$('#favpick').hidden=true;$('#lbpanel').hidden=true;if(!m.hidden){m.hidden=true}else{showFolMenu(t);m.hidden=false}}
  else if(a==='favrm'){e.stopPropagation();setAcct(t.dataset.id,t.dataset.reg,{rm:1,cat:''});$('#favpick').hidden=true;renderAccts();if(!$('#folmenu').hidden)showFolMenu($('.pt.fol'));if(ctx)renderProfile()}
  else if(a==='catnew'){e.stopPropagation();addCatPrompt();showFolMenu($('.pt.fol'))}
  else if(a==='catren'){e.stopPropagation();const c=rawCats().find(x=>x.id===t.dataset.c),n=(prompt('Rename category',c?c.name:'')||'').trim();if(n)setCat(t.dataset.c,{name:n});showFolMenu($('.pt.fol'))}
  else if(a==='catdel'){e.stopPropagation();const c=rawCats().find(x=>x.id===t.dataset.c);if(confirm('Delete category "'+(c?c.name:'')+'"? Its players move to Uncategorised.')){getAccts().filter(x=>!x.own&&x.cat===t.dataset.c).forEach(x=>setAcct(x.id,x.reg,{cat:''}));setCat(t.dataset.c,{rm:1})}showFolMenu($('.pt.fol'))}
+ else if(a==='lbopen'){e.stopPropagation();const m=$('#lbpanel');$('#folmenu').hidden=true;$('#favpick').hidden=true;if(!m.hidden)m.hidden=true;else showLB(t)}
+ else if(a==='lbrefresh'){e.stopPropagation();lbRefresh(true)}
  else if(a==='favpick'){e.stopPropagation();const m=$('#favpick');$('#folmenu').hidden=true;if(!m.hidden)m.hidden=true;else showFavPick(t)}
  else if(a==='favset'){e.stopPropagation();favSet(t.dataset.c)}
  else if(a==='favnew'){e.stopPropagation();const id=addCatPrompt();if(id)favSet(id)}
@@ -1200,7 +1254,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
 document.addEventListener('change',e=>{if(e.target.id==='minfile'&&e.target.files[0]){importMinary(e.target.files[0]);e.target.value=''}});
 document.addEventListener('change',e=>{if(e.target.id==='sumn'){SUMF={mode:'last',n:Math.max(1,+e.target.value||40)};renderView()}});
 document.addEventListener('change',e=>{const k=e.target.dataset.f;if(k){F[k]=e.target.value;renderView()}});
-document.addEventListener('click',e=>{const pth=e.composedPath(),has=sel=>pth.some(n=>n.matches&&n.matches(sel));if(!has('#folmenu,.pt.fol'))$('#folmenu').hidden=true;if(!has('#favpick,[data-act=favpick]'))$('#favpick').hidden=true});
+document.addEventListener('click',e=>{const pth=e.composedPath(),has=sel=>pth.some(n=>n.matches&&n.matches(sel));if(!has('#folmenu,.pt.fol'))$('#folmenu').hidden=true;if(!has('#favpick,[data-act=favpick]'))$('#favpick').hidden=true;if(!has('#lbpanel,.pt.lbi'))$('#lbpanel').hidden=true});
+document.addEventListener('input',e=>{if(e.target.id==='lbq')paintLB()});
 document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('fm-mv')){setAcct(e.target.dataset.id,e.target.dataset.reg,{cat:e.target.value});showFolMenu($('.pt.fol'))}});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#q').focus();$('#q').select()}});
 $('#f').onsubmit=e=>{e.preventDefault();location.hash=encodeURIComponent($('#reg').value+'/'+$('#q').value);load($('#q').value.trim(),$('#reg').value)};
