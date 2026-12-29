@@ -789,7 +789,12 @@ header{display:block;padding:0}
 .bd-body{display:flex;flex-wrap:wrap;gap:22px 34px;align-items:flex-start}.bd-sec{display:flex;flex-direction:column;gap:8px}.bd-t{font-size:11px;font-weight:800;letter-spacing:.07em;color:#8e90a6;text-transform:uppercase}
 .bd-rt{display:flex;flex-direction:column;gap:8px}.bd-sts{display:flex;gap:4px}.bd-st{width:28px;height:28px;padding:3px;border-radius:50%;background:none;border:1.5px solid transparent;opacity:.45;cursor:pointer}.bd-st img{width:100%;height:100%}.bd-st.on{opacity:1;border-color:#c89b3c}
 .bd-rr{display:flex;gap:10px;justify-content:center;padding:5px 0}.bd-r{width:34px;height:34px;padding:0;border-radius:50%;background:#0c0c10;border:1.5px solid transparent;cursor:pointer;filter:grayscale(1) brightness(.6)}.bd-r img{width:100%;height:100%;border-radius:50%}.bd-r:hover{filter:grayscale(.4) brightness(.9)}.bd-r.on{filter:none;border-color:#c89b3c}
-.bd-r.sh{padding:3px}.bd-r.m{width:24px;height:24px}.bd-r.k{width:36px;height:36px}.bd-r:not(.k):not(.m){width:28px;height:28px}span.bd-r{display:inline-block;cursor:default}span.bd-r:hover{filter:grayscale(1) brightness(.6)}span.bd-r.on:hover{filter:none}.bd-gap{height:6px}.bd-rr{gap:8px!important;padding:3px 0!important}.bd-sts .bd-st{width:24px;height:24px}.bd-p .bd-hint{font-size:12px;color:var(--text-muted)}span.bd-s{cursor:default}span.bd-s:hover{border-color:rgba(255,255,255,.14)}.bd-r.sh img{border-radius:50%}
+.bd-r.sh{padding:3px}.bd-r.m{width:24px;height:24px}.bd-r.k{width:36px;height:36px}.bd-r:not(.k):not(.m){width:28px;height:28px}span.bd-r{display:inline-block;cursor:default}span.bd-r:hover{filter:grayscale(1) brightness(.6)}span.bd-r.on:hover{filter:none}.bd-gap{height:16px}
+.bd-p{position:relative;padding:18px 20px}.bd-h{position:absolute;top:12px;right:14px;margin:0;z-index:2}
+.bd-body{gap:20px 30px}
+.bd-pc .bd-rr{gap:16px!important;padding:0!important;height:50px;align-items:center}.bd-pc .bd-r:not(.k){width:32px;height:32px}.bd-pc .bd-r.k{width:40px;height:40px}.bd-pc .bd-st{margin-bottom:6px}
+.bd-sc .bd-rr{gap:12px!important;padding:3px 0!important}.bd-sc .bd-r.m{width:24px;height:24px}.bd-sc .bd-r.sh{padding:4px}.bd-sc .bd-st{margin-bottom:6px}
+.bd-sc{margin-left:14px}.bd-rr{gap:8px!important;padding:3px 0!important}.bd-sts .bd-st{width:24px;height:24px}.bd-p .bd-hint{font-size:12px;color:var(--text-muted)}span.bd-s{cursor:default}span.bd-s:hover{border-color:rgba(255,255,255,.14)}.bd-r.sh img{border-radius:50%}
 .bd-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bd-s{width:42px;height:42px;padding:0;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:#15151c;cursor:pointer;position:relative;color:#8e90a6;font-size:18px;font-family:inherit}.bd-s img{width:100%;height:100%;border-radius:7px;display:block}.bd-s.e{border-style:dashed}.bd-s:hover{border-color:#a5a8f5}
 .bd-s .bd-l{position:absolute;left:0;right:0;bottom:-1px;text-align:center;font-size:10px;font-weight:800;color:#fff;background:rgba(0,0,0,.65);border-radius:0 0 7px 7px}.bd-ar{color:#6b6d82;font-size:18px}
 .bd-stp{display:flex;flex-direction:column;gap:6px}.bd-sm{width:34px;height:34px;font-size:15px}
@@ -874,7 +879,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.90</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.91</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -2025,16 +2030,16 @@ function bldHTML(c){
   const cell=(w,i,id,on,cls)=>E?`<button class="bd-r ${cls} ${on?'on':''}" data-act="brune" data-w="${w}" data-i="${i}" data-v="${id}">${w==='sh'?shImg(id):pkImg(id)}</button>`:`<span class="bd-r ${cls} ${on?'on':''}">${w==='sh'?shImg(id):pkImg(id)}</span>`;
   const rrow=(w,i,ids,sel,cls)=>`<div class="bd-rr">${ids.map(id=>cell(w,i,id,sel(id),cls)).join('')}</div>`;
   const pk=(R.pk||[]).map(Number),sk=(R.sk||[]).map(Number),sh=(R.sh||[]).map(Number);
-  const prim=(E||R.p)?`<div class="bd-sec">${E?stBar('p',R.p,0):''}${R.p&&T[R.p]?T[R.p].map((ids,i)=>rrow('pk',i,ids,id=>pk[i]===id,i===0?'k':'')).join(''):''}</div>`:'';
+  const prim=(E||R.p)?`<div class="bd-sec bd-pc">${E?stBar('p',R.p,0):''}${R.p&&T[R.p]?T[R.p].map((ids,i)=>rrow('pk',i,ids,id=>pk[i]===id,i===0?'k':'')).join(''):''}</div>`:'';
   const secRows=R.s&&T[R.s]?T[R.s].slice(1).map((ids,i)=>rrow('sk',i+1,ids,id=>sk.includes(id),'m')).join(''):'';
   const shRows=BSH.map((ids,i)=>rrow('sh',i,ids,id=>sh[i]===id,'m sh')).join('');
-  const sec=(E||R.s||R.sh)?`<div class="bd-sec">${E?stBar('s',R.s,R.p||0):''}${secRows}<div class="bd-gap"></div>${shRows}</div>`:'';
+  const sec=(E||R.s||R.sh)?`<div class="bd-sec bd-sc">${E?stBar('s',R.s,R.p||0):''}${secRows}<div class="bd-gap"></div>${shRows}</div>`:'';
   const bt=b.boots,st=b.start||[],path=b.path||[];
   const boots=(E||bt)?`<div class="bd-sec"><div class="bd-row">${E?btn(bt,'bopen','data-kind="boots"'):itm(bt)}</div></div>`:'';
   const start=(E||st.length)?`<div class="bd-sec"><div class="bd-row">${E?st.map((id,i)=>btn(id,'bopen',`data-kind="start" data-i="${i}"`)).join('')+(st.length<3?btn('','bopen',`data-kind="start" data-i="${st.length}"`):''):st.map(itm).join('')}</div></div>`:'';
   const pathH=(E||path.length)?`<div class="bd-sec"><div class="bd-row">${path.map((step,i)=>`${i?'<span class="bd-ar">›</span>':''}<div class="bd-stp">${step.map((id,j)=>E?btn(id,'bopen',`data-kind="path" data-i="${i}" data-j="${j}"`):itm(id)).join('')}${E&&step.length<3?btn('','bopen',`data-kind="path" data-i="${i}" data-j="${step.length}"`,'bd-sm'):''}</div>`).join('')}${E&&path.length<6?`${path.length?'<span class="bd-ar">›</span>':''}${btn('','bopen',`data-kind="path" data-i="${path.length}" data-j="0"`)}`:''}</div></div>`:'';
   const empty=!prim&&!sec&&!boots&&!start&&!pathH;
-  return `<div class="card bd-p"><div class="bd-h"><b><img src="${loadArt(c)}" alt="">BUILD · ${esc(cdisp2(c)).toUpperCase()}</b>${E?'<button data-act="breset">Reset</button>':''}<button ${E?'':'style="margin-left:auto"'} data-act="bedit">${E?'Done':'Edit'}</button></div>
+  return `<div class="card bd-p"><div class="bd-h">${E?'<button data-act="breset">Reset</button>':''}<button data-act="bedit">${E?'Done':'Edit'}</button></div>
   ${empty?'<div class="bd-hint">Nothing saved yet. Press Edit to pick runes and items.</div>':`<div class="bd-body">${prim}${sec}${(boots||start)?`<div style="display:flex;flex-direction:column;gap:14px">${boots}${start}</div>`:''}${pathH}</div>`}</div>`;
 }
 let BPK=null,BLDC=null;
