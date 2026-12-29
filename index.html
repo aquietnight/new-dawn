@@ -386,7 +386,7 @@ svg text{fill:var(--dim);font-size:10px}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.6</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <input type="file" id="minfile" accept=".json,application/json" style="display:none">
@@ -712,7 +712,8 @@ function ladderRank(qk){
 function ladderHTML(qk){
   const e=ctx&&entOf(qk,ctx.ranks);if(!e)return '';
   if(LADJOB[qk])return `<span style="color:var(--text-dark);font-size:12px" title="Counting players on the ladder in the background (low priority)">computing… ${LADPROG[qk]} requests</span>`;
-  const r=ladderRank(qk),c=ctx&&cache.get(QC[qk].lad+ctx.puuid);
+  const r0=ladderRank(qk),c=ctx&&cache.get(QC[qk].lad+ctx.puuid);const r=(c&&!c.br&&qk==='solo')?null:r0; // old cache without breakdown: recount
+  if(r==null&&qk==='solo')return `<span style="color:var(--text-dark);font-size:12px">…</span>`;
   if(r==null)return qk==='flex'?`<button class="lpbtn on" data-act="ladflex" title="Counts every player above you on the Flex ladder. Takes several minutes (low priority); cached for 7 days.">Compute</button>`:'';
   const d=new Date(c.t).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
   return `<b style="color:#a9aef2;font-size:13px" title="Exact EUW Ranked ${qk==='flex'?'Flex':'Solo'} position, counted from Riot's ladder (updated ${new Date(c.t).toLocaleString()}). Ties share the best position.${c.br?' Counted: '+Object.entries(c.br).map(([k,v])=>k+' '+v).join(', ')+' ('+c.above+' in higher tiers/divisions, '+c.lps.filter(x=>x>ctx.ranks.find(y=>y.queueType===QC[qk].type).leaguePoints).length+' in your division with more LP).':''}">${ord(r)}</b>${qk==='flex'?` <span style="font-size:10px;color:var(--text-dark)">${d}</span> <a href="#" data-act="ladflex" style="font-size:11px;color:var(--text-muted)" title="Recount now">↻</a>`:''}`}
@@ -738,7 +739,7 @@ async function startLadder(qk,force){
   }catch(e){console.warn('ladder',e);if(e.code===400||e.code===401||e.code===403||e.code===404)LADFAIL=true}
   LADJOB[qk]=null;paintLadder(qk);
 }
-function startRankExtras(){(async()=>{for(const q of ['solo','flex']){await startMMR(q);if(q==='solo')await startLadder(q)}})()}
+function startRankExtras(){startLadder('solo');(async()=>{for(const q of ['solo','flex'])await startMMR(q)})()}
 function rkBlock(qk){
   const e=entOf(qk,ctx.ranks),sf=QC[qk].sfx,ser=lpSeries(qk),d=lpDelta(ser,30),apex=e&&TIERS.indexOf(e.tier)>=7;
   const peakV=Math.max(...ser.map(x=>x.v),e?lpVal(e):-1),pk=peakV>=0?lpShort(peakV):null;
