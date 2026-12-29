@@ -362,12 +362,38 @@ svg text{fill:var(--dim);font-size:10px}
 .dh-note{color:var(--text-dark);font-size:11px}
 .lp-tip{font-size:10px;color:var(--text-dark);padding:0 12px 6px}
 @media(max-width:700px){.dh-stats-right{gap:8px}.dh-stat:nth-child(2){display:none}.profile-header{flex-wrap:wrap;gap:10px}}
+
+/* ---- profile card (tabs strip, header, nav) ---- */
+.pcard{max-width:1140px;margin:28px auto 0;background:#17171d;border:1px solid rgba(255,255,255,.1);border-radius:10px;overflow:hidden}
+.ptabs{display:flex;border-bottom:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.12);overflow-x:auto}
+.pt{display:flex;align-items:center;gap:8px;padding:0 26px;height:44px;font-size:14px;font-weight:600;color:var(--text-dark);cursor:pointer;border-right:1px solid rgba(255,255,255,.1);white-space:nowrap;transition:color .15s}
+.pt:hover{color:var(--text-main)}
+.pt.on{background:#17171d;color:#fff;margin-bottom:-1px;height:45px}
+.pt img{width:22px;height:22px;border-radius:6px}
+.pt small{font-size:12px;font-weight:600;color:var(--text-muted)}
+.phead{display:flex;align-items:center;gap:30px;padding:16px 26px 16px 26px}
+.pic{position:relative;width:84px;height:84px;flex-shrink:0}
+.pic img{width:84px;height:84px;border-radius:12px;object-fit:cover;display:block}
+.lvl{position:absolute;right:0;bottom:0;background:rgba(10,10,14,.92);color:#fff;font-size:12px;font-weight:700;padding:2px 6px;border-radius:5px 0 8px 0}
+.pname{display:flex;align-items:center;gap:10px}
+.pname b{font-size:26px;font-weight:700;color:#fff;line-height:1.1}
+.pname span{font-size:15px;color:var(--text-muted);font-weight:500;margin-top:5px}
+.preg{display:inline-flex;align-items:center;gap:6px;font-style:normal;font-size:12px;font-weight:600;color:var(--text-main);background:rgba(255,255,255,.07);border-radius:5px;padding:4px 9px;margin-left:4px}
+.pbtns{display:flex;align-items:center;gap:10px;margin-top:12px}
+.pbtn{display:inline-flex;align-items:center;gap:8px;background:#1d1d24;border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:6px 12px;font-size:12px;font-weight:600;color:var(--text-main)}
+.pbtn:hover{background:#25252d}
+.pbtn .dot{width:9px;height:9px;border-radius:50%;background:#f2c14e;display:inline-block}
+.pinfo{font-size:11px;color:var(--text-dark)}
+.pnav{display:flex;gap:6px;padding:0 14px;border-top:1px solid rgba(255,255,255,.1);overflow-x:auto}
+.pn{padding:16px 12px;font-size:14px;font-weight:600;color:var(--text-muted);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;margin:0 2px 0 0}
+.pn:hover{color:var(--text-main)}
+.pn.on{color:#fff;border-bottom-color:#8b7cf6;margin-bottom:-1px}
+@media(max-width:700px){.phead{gap:16px;padding:14px}.pic,.pic img{width:68px;height:68px}.pname b{font-size:20px}.pt{padding:0 16px}}
 </style>
 </head>
 <body>
 <header>
   <div class="logo">AYA<b>.</b>TRACKER</div>
-  <select id="acct" title="Switch account"></select>
   <form id="f">
     <select id="reg"><option value="euw1|europe">EUW</option><option value="eun1|europe">EUNE</option><option value="na1|americas">NA</option><option value="kr|asia">KR</option></select>
     <input id="q" value="Aya#nZk" placeholder="GameName#TAG" autocomplete="off">
@@ -376,17 +402,16 @@ svg text{fill:var(--dim);font-size:10px}
   <button id="auth" type="button" style="margin-left:auto;white-space:nowrap" hidden>Sign in with Google</button>
 </header>
 <div id="out" hidden>
-  <div class="profile-header-wrap" id="banner">
-    <div class="profile-header-overlay">
-      <header class="profile-header" id="profile"></header>
-      <div class="sub-nav" id="tabs"></div>
-    </div>
+  <div class="pcard" id="banner">
+    <div class="ptabs" id="ptabs"></div>
+    <div class="phead" id="profile"></div>
+    <div class="pnav" id="tabs"></div>
   </div>
 </div>
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.6</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.7</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <input type="file" id="minfile" accept=".json,application/json" style="display:none">
@@ -435,12 +460,15 @@ const cache={get:k=>{try{return JSON.parse(localStorage.getItem('aya2_'+k))}catc
 
 /* ---------- accounts ---------- */
 const DEF_ACCTS=[{id:'Aya#nZk',reg:'euw1|europe'},{id:'Sawano#NKO',reg:'euw1|europe'}];
-const getAccts=()=>{const a=cache.get('accounts');return Array.isArray(a)&&a.length?a:DEF_ACCTS};
-function renderAccts(){const a=getAccts(),cur=$('#q').value.trim().toLowerCase();
-  $('#acct').innerHTML=a.map(x=>`<option value="${esc(x.id)}|${esc(x.reg)}"${x.id.toLowerCase()===cur?' selected':''}>${esc(x.id)}</option>`).join('')}
-function rememberAcct(id,reg){const a=getAccts();if(!a.some(x=>x.id.toLowerCase()===id.toLowerCase())){a.push({id,reg});cache.set('accounts',a)}renderAccts()}
-document.addEventListener('change',e=>{if(e.target.id==='acct'){const v=e.target.value,i=v.indexOf('|');const id=v.slice(0,i),reg=v.slice(i+1);
-  $('#q').value=id;$('#reg').value=reg;location.hash=encodeURIComponent(reg+'/'+id);load(id,reg)}});
+const getAccts=()=>{const a=cache.get('accounts');if(!(Array.isArray(a)&&a.length))return DEF_ACCTS;
+  const m=new Map();a.forEach(x=>{const k=x.id.toLowerCase(),o=m.get(k);if(!o||(x.ic&&!o.ic))m.set(k,x)});return [...m.values()]};
+const regName=r=>String(r).split('|')[0].toUpperCase().replace(/\d/g,'');
+function renderAccts(){const a=getAccts(),cur=(ctx?ctx.acc.gameName+'#'+ctx.acc.tagLine:$('#q').value.trim()).toLowerCase();
+  $('#ptabs').innerHTML=a.map(x=>{const on=x.id.toLowerCase()===cur,nm=x.id.split('#')[0];
+    return `<div class="pt ${on?'on':''}" data-act="acct" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}" title="${esc(x.id)}">${on&&x.ic?`<img src="${CDN}${DD}/img/profileicon/${x.ic}.png" alt="">`:''}<span>${esc(nm)}</span>${on?`<small>${regName(x.reg)}</small>`:''}</div>`}).join('')}
+function rememberAcct(id,reg,ic){const a=getAccts().map(x=>({...x}));let e=a.find(x=>x.id.toLowerCase()===id.toLowerCase());
+  if(!e){e={id,reg};a.push(e)}if(ic&&e.ic!==ic)e.ic=ic;cache.set('accounts',a);renderAccts()}
+function openAcct(id,reg){$('#q').value=id;$('#reg').value=reg;location.hash=encodeURIComponent(reg+'/'+id);load(id,reg)}
 
 /* ---------- static data ---------- */
 async function loadDD(){
@@ -502,7 +530,7 @@ async function load(riotId,regSel){
     ctx={plat,cl,puuid:acc.puuid,acc,sum,ranks,fetched:Date.now()};
     ids=await api(`/${cl}/lol/match/v5/matches/by-puuid/${acc.puuid}/ids?start=0&count=100`);
     $('#status').hidden=true;setHidden(false);
-    rememberAcct(acc.gameName+'#'+acc.tagLine,regSel);fixMinary();
+    rememberAcct(acc.gameName+'#'+acc.tagLine,regSel,sum.profileIconId);fixMinary();
     renderProfile();renderTabs();renderView();
     await loadBatch(20);trackLP();renderProfile();renderView();
   }catch(e){fail(e.code===404?'Player not found. Check name, tag and region.':e.code===403?'Riot API key rejected (expired or blocked).':e.message)}
@@ -601,16 +629,14 @@ const cap=t=>t[0]+t.slice(1).toLowerCase();
 const rankEmblem=(tier,sz)=>tier?`<img src="${rankImg(tier)}" style="width:${sz}px;height:${sz}px;object-fit:contain" onerror="this.outerHTML=badge('${tier}','',${sz})" alt="">`:badge('','',sz);
 function topChamp(){const o={};list().forEach(m=>{const p=me(m);if(p)o[p.c]=(o[p.c]||0)+1});const e=Object.entries(o).sort((a,b)=>b[1]-a[1])[0];return e?e[0]:'Ahri'}
 function renderProfile(){
-  const a=ctx.acc,s=ctx.sum;
-  const bg=`https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${topChamp()}_0.jpg`;
-  const w=$('#banner');if(w.dataset.bg!==bg){w.dataset.bg=bg;w.style.backgroundImage=`url(${bg})`}
-  $('#profile').innerHTML=`<div class="profile-left"><img class="profile-icon" src="${CDN}${DD}/img/profileicon/${s.profileIconId}.png" alt="">
-   <div class="profile-info"><h1><span style="color:#fff;font-size:24px;font-weight:700">${esc(a.gameName)}</span> <span>#${esc(a.tagLine)}</span></h1>
-   <div style="color:var(--text-muted);font-size:13px;margin-top:4px">${ctx.plat.toUpperCase()} · Level ${s.summonerLevel} · Solo/Duo</div></div></div>
-   <div style="display:flex;align-items:center;gap:10px"><span class="sm mut" title="Games loaded from Riot (limit: 100 requests / 2 min)">${M.size}/${ids.length} games · ${ago(ctx.fetched)}</span><button class="account-btn" data-act="refresh">${IC.refresh} Refresh</button></div>`;
+  const a=ctx.acc,s=ctx.sum,rg=regName(ctx.plat);
+  $('#profile').innerHTML=`<div class="pic"><img src="${CDN}${DD}/img/profileicon/${s.profileIconId}.png" alt=""><span class="lvl">${s.summonerLevel}</span></div>
+   <div class="pmain"><div class="pname"><b>${esc(a.gameName)}</b><span>#${esc(a.tagLine)}</span><em class="preg"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l9 9M20 4l-9 9M14 14l6 6M10 14l-6 6M3 7l4-4M21 7l-4-4"/></svg>${rg}</em></div>
+    <div class="pbtns"><button class="pbtn" data-act="refresh"><i class="dot"></i>Update now</button><span class="pinfo" title="Games loaded from Riot (limit: 100 requests / 2 min)">${M.size}/${ids.length} games · ${ago(ctx.fetched)}</span></div></div>`;
+  renderAccts();
 }
 const TABS=[['overview','Overview'],['champions','Champions'],['roles','Teammates'],['mastery','Mastery'],['live','Live game']];
-function renderTabs(){$('#tabs').innerHTML=TABS.map(([k,n])=>`<div class="sub-nav-item ${k===tab?'active':''}" data-act="tab" data-tab="${k}">${IC[k==='roles'?'roles':k]}${n}</div>`).join('')}
+function renderTabs(){$('#tabs').innerHTML=TABS.map(([k,n])=>`<div class="pn ${k===tab?'on':''}" data-act="tab" data-tab="${k}">${n}</div>`).join('')}
 function filterBar(){
   const champs=[...new Set(list().map(m=>me(m)?.c).filter(Boolean))].sort();
   const sel=(k,o)=>`<select class="fselect" data-f="${k}" style="width:auto">${o.map(([v,l])=>`<option value="${v}" ${F[k]===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
@@ -1085,6 +1111,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;if(t.tagName==='A')e.preventDefault();const a=t.dataset.act;
  if(a==='role'){F.role=t.dataset.role;renderView()}
  else if(a==='ladflex'){startLadder('flex',true)}
+ else if(a==='acct'){openAcct(t.dataset.id,t.dataset.reg)}
  else if(a==='lpp'){LPP=t.dataset.p;renderView()}
  else if(a==='minimp'){$('#minfile').click()}
  else if(a==='minclear'){localStorage.removeItem('aya2_min_'+ctx.puuid);window.cloudDel&&window.cloudDel('min_'+ctx.puuid);renderView()}
