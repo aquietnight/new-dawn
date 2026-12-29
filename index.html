@@ -770,6 +770,19 @@ header{display:block;padding:0}
 .fp-q button.on,.fp-s button.on{background:#3a3a4a;border-color:rgba(255,255,255,.25);color:#fff}
 .fp-s{display:grid;grid-template-columns:repeat(3,1fr)}.fp-s button{border-radius:0}.fp-s button:first-child{border-radius:8px 0 0 8px}.fp-s button:last-child{border-radius:0 8px 8px 0}
 .fp-m{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;color:var(--text-muted)}
+.ms-top{display:grid;grid-template-columns:repeat(3,1fr);background:#1c1c25;border:1px solid var(--hb);border-radius:12px;padding:16px 10px}
+.ms-s{display:flex;flex-direction:column;align-items:center;gap:3px}.ms-s b{font-size:16px}.ms-s span{font-size:12px;color:var(--text-muted)}
+.ms-note{font-size:11px;color:var(--text-muted);margin:8px 4px 10px}
+.ms-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:18px 6px;background:#1c1c25;border:1px solid var(--hb);border-radius:12px;padding:20px 14px}
+.ms-c{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.ms-i{width:66px;height:66px;border-radius:12px;object-fit:cover;z-index:1}
+.ms-cr{position:relative;width:58px;height:58px;margin-top:-10px}.ms-cr img{width:100%;height:100%;object-fit:contain}
+.ms-cr em{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:800;background:#0f0f14;border-radius:9px;padding:0 6px;min-width:20px}
+.ms-n{margin-top:12px;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms-p{display:flex;gap:3px;height:12px;align-items:center;margin:3px 0}.ms-p i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18)}.ms-p i.on{background:#8c7cf0;border-color:#b3a8ff}
+.ms-pt{font-size:12px;color:#b9bccf}
+.ms-c.dim .ms-n,.ms-c.dim .ms-cr,.ms-c.dim .ms-p{opacity:.35}
+@media(max-width:900px){.ms-grid{grid-template-columns:repeat(4,1fr)}}
 .fdd{position:relative;flex:1;min-width:0}.fdd-b{display:flex;align-items:center;gap:7px;cursor:pointer;text-align:left}.fdd-b span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fdd-b i{font-style:normal;color:var(--text-muted)}.fdd-b img,.fdd-i img{width:24px;height:24px;border-radius:6px;object-fit:cover}
 .fdd-l{position:absolute;left:0;bottom:calc(100% + 4px);width:100%;min-width:190px;max-height:270px;overflow-y:auto;background:#17171f;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:4px;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.6)}
 .fdd-i{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-radius:7px;color:var(--text-main);padding:5px 8px;font-size:13px;font-weight:600;cursor:pointer;text-align:left}.fdd-i:hover,.fdd-i.on{background:rgba(255,255,255,.07)}
@@ -829,7 +842,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.71</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.72</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -1948,20 +1961,27 @@ async function loadMastery(){
     const by={};
     ok.forEach(r=>r.ms.forEach(c=>{const e=by[c.championId]??={championId:c.championId,championPoints:0,championLevel:0,lastPlayTime:0,championPointsUntilNextLevel:0,per:[]};
       e.championPoints+=c.championPoints;e.lastPlayTime=Math.max(e.lastPlayTime,c.lastPlayTime||0);e.per.push([r.id,c.championPoints,c.championLevel]);
-      if(c.championLevel>e.championLevel||(c.championLevel===e.championLevel&&c.championPoints>(e.bp||0))){e.championLevel=c.championLevel;e.bp=c.championPoints;e.championPointsUntilNextLevel=c.championPointsUntilNextLevel}}));
-    const top=Object.values(by).sort((x,y)=>y.championPoints-x.championPoints).slice(0,12);
+      if(c.championLevel>e.championLevel||(c.championLevel===e.championLevel&&c.championPoints>(e.bp||0))){e.championLevel=c.championLevel;e.bp=c.championPoints;e.championPointsUntilNextLevel=c.championPointsUntilNextLevel;e.tok=c.tokensEarned||0;e.mk=c.markRequiredForNextLevel||0}}));
+    const top=Object.values(by).sort((x,y)=>y.championPoints-x.championPoints);
     const sc=ok.map(r=>r.sc).filter(v=>v!=null);
     mastData={top,score:sc.length?sc.reduce((a,b)=>a+b,0):null,n:ok.length,tot:list0.length}}
   catch(e){mastData={err:e.message}}
   if(tab==='mastery')renderView();
 }
+const MCR=l=>`https://raw.communitydragon.org/latest/game/assets/ux/mastery/legendarychampionmastery/masterycrest_level${l<4?0:Math.min(l,10)}.png`;
+const MSVG={score:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#e0a526" stroke-width="2" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6z"/><circle cx="12" cy="11" r="3.2"/></svg>',pts:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9a8cf0" stroke-width="2" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6z"/><path d="M9 15V8h3.5a2 2 0 0 1 0 4H9"/></svg>',chp:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#c8c8d4" stroke-width="2" stroke-linejoin="round"><path d="M5 20V10a7 7 0 0 1 14 0v10l-3-2-2 2-2-2-2 2-2-2z"/></svg>'};
 function vMastery(){
   if(!mastData)return'<div class="empty">Loading mastery…</div>';
   if(mastData.err)return`<div class="empty" style="color:var(--loss)">Mastery unavailable (${esc(mastData.err)})</div>`;
-  const mx=Math.max(1,...mastData.top.map(x=>x.championPoints));
-  const N=n=>n.toLocaleString('en-US');
-  return `<div class="card"><h2>Champion mastery ${mastData.score!=null?' · total score '+N(mastData.score):''} · ${mastData.n} account${mastData.n===1?'':'s'}${mastData.n<mastData.tot?` (${mastData.tot-mastData.n} could not be loaded)`:''}</h2><div class="mast">${mastData.top.map(c=>`<div class="mc" title="${esc(c.per.sort((a,b)=>b[1]-a[1]).map(p=>p[0]+': '+N(p[1])+' pts (M'+p[2]+')').join('\n'))}"><img src="${cimg(cnameById(c.championId))}" alt=""><div style="flex:1"><b>${esc(cdisp(c.championId))}</b><span class="lv">M${c.championLevel}</span> <span class="sm mut">${N(c.championPoints)} pts</span>
-   <div class="pbar"><i style="width:${c.championPoints/mx*100}%"></i></div><div class="sm mut" style="margin-top:4px">Last played ${ago(c.lastPlayTime)}${c.championPointsUntilNextLevel>0?` · ${N(c.championPointsUntilNextLevel)} to next level`:''}</div></div></div>`).join('')}</div></div>`;
+  const N=n=>n.toLocaleString('en-US'),T=mastData.top,totalPts=T.reduce((a,c)=>a+c.championPoints,0),nCh=Object.keys(DATA.champ).length||T.length;
+  const st=(ic,v,l)=>`<div class="ms-s">${ic}<b>${v}</b><span>${l}</span></div>`;
+  const card=c=>{const lv=c.championLevel,dim=lv<10,pips=c.mk>0?Array.from({length:c.mk},(_,i)=>`<i class="${i<c.tok?'on':''}"></i>`).join(''):'';
+    return `<div class="ms-c ${dim?'dim':''}" title="${esc(c.per.slice().sort((a,b)=>b[1]-a[1]).map(p=>p[0]+': '+N(p[1])+' pts (M'+p[2]+')').join('\n'))}${c.championPointsUntilNextLevel>0?'\n'+N(c.championPointsUntilNextLevel)+' points to next level':''}\nLast played '+ago(c.lastPlayTime)}">
+     <img class="ms-i" src="${cimg(cnameById(c.championId))}" alt=""><div class="ms-cr"><img src="${MCR(lv)}" alt="">${lv>=10?`<em>${lv}</em>`:''}</div>
+     <b class="ms-n">${esc(cdisp(c.championId))}</b><div class="ms-p">${pips}</div><span class="ms-pt">${N(c.championPoints)}</span></div>`};
+  return `<div class="ms-top">${st(MSVG.score,N(mastData.score||0),'Total mastery score')}${st(MSVG.pts,N(totalPts),'Total champion points')}${st(MSVG.chp,T.length+' / '+nCh,'Champions mastered')}</div>
+   <div class="ms-note">${mastData.n} account${mastData.n===1?'':'s'} combined${mastData.n<mastData.tot?` (${mastData.tot-mastData.n} could not be loaded)`:''}. Hover a champion to see the points per account.</div>
+   <div class="ms-grid">${T.map(card).join('')}</div>`;
 }
 
 /* ---------- live game ---------- */
