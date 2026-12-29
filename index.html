@@ -372,6 +372,7 @@ svg text{fill:var(--dim);font-size:10px}
     <input id="q" value="Aya#nZk" placeholder="GameName#TAG" autocomplete="off">
     <button class="pri">Search</button>
   </form>
+  <button id="auth" type="button" style="margin-left:auto;white-space:nowrap" hidden>Sign in with Google</button>
 </header>
 <div id="out" hidden>
   <div class="profile-header-wrap" id="banner">
@@ -424,7 +425,7 @@ async function api(path,tries=3){
   }
   throw new Error('Rate limited, retry in a minute');
 }
-const cache={get:k=>{try{return JSON.parse(localStorage.getItem('aya2_'+k))}catch{return null}},set:(k,v)=>{try{localStorage.setItem('aya2_'+k,JSON.stringify(v))}catch{}}};
+const cache={get:k=>{try{return JSON.parse(localStorage.getItem('aya2_'+k))}catch{return null}},set:(k,v,noSync)=>{try{localStorage.setItem('aya2_'+k,JSON.stringify(v))}catch{}if(!noSync&&window.cloudPush)window.cloudPush(k,v)}};
 
 /* ---------- static data ---------- */
 async function loadDD(){
@@ -983,7 +984,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
  if(a==='role'){F.role=t.dataset.role;renderView()}
  else if(a==='lpp'){LPP=t.dataset.p;renderView()}
  else if(a==='minimp'){$('#minfile').click()}
- else if(a==='minclear'){localStorage.removeItem('aya2_min_'+ctx.puuid);renderView()}
+ else if(a==='minclear'){localStorage.removeItem('aya2_min_'+ctx.puuid);window.cloudDel&&window.cloudDel('min_'+ctx.puuid);renderView()}
  else if(a==='hmode'){HMODE=t.dataset.m;renderView()}
  else if(a==='sumf'){SUMF={mode:t.dataset.m,n:SUMF.n};renderView()}
 });
@@ -993,6 +994,46 @@ document.addEventListener('change',e=>{const k=e.target.dataset.f;if(k){F[k]=e.t
 $('#f').onsubmit=e=>{e.preventDefault();location.hash=encodeURIComponent($('#reg').value+'/'+$('#q').value);load($('#q').value.trim(),$('#reg').value)};
 (()=>{const h=decodeURIComponent(location.hash.slice(1));const i=h.indexOf('/');if(i>0){$('#reg').value=h.slice(0,i);$('#q').value=h.slice(i+1)}
  load($('#q').value.trim(),$('#reg').value)})();
+</script>
+<script type="module">
+// Cloud sync: Google sign-in + Firestore. Web config is public by design; access is locked by Firestore security rules.
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import {getFirestore,collection,doc,getDocs,setDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyBiLTZjhti-S_04MWQAfEo-1uV_mcDuElk",authDomain:"new-dawn-f152e.firebaseapp.com",projectId:"new-dawn-f152e",storageBucket:"new-dawn-f152e.firebasestorage.app",messagingSenderId:"656933616043",appId:"1:656933616043:web:d5063bbb2f0b158e6bbaee"});
+const auth=getAuth(app),db=getFirestore(app),btn=document.querySelector('#auth');
+let user=null,ready=false;const timers={};
+const synced=k=>/^(lp_|auto_|min_)/.test(k);
+const ref=k=>doc(db,'users',user.uid,'data',k);
+const rd=k=>{try{return JSON.parse(localStorage.getItem('aya2_'+k))}catch{return null}};
+function merge(a,b){
+  if(a==null)return b;if(b==null)return a;
+  if(Array.isArray(a)&&Array.isArray(b)){const m=new Map();[...a,...b].forEach(x=>m.set(x&&x.t!=null?x.t:JSON.stringify(x),x));return [...m.values()].sort((x,y)=>(x.t||0)-(y.t||0))}
+  return (b.at||0)>(a.at||0)?b:a;
+}
+async function put(k,v){try{await setDoc(ref(k),{v:JSON.stringify(v),u:Date.now()})}catch(e){console.warn('cloud save failed',e);note('Cloud save failed: '+(e.code||e.message),5000)}}
+window.cloudPush=(k,v)=>{if(!user||!ready||!synced(k))return;clearTimeout(timers[k]);timers[k]=setTimeout(()=>put(k,v),1500)};
+window.cloudDel=k=>{if(user&&ready&&synced(k))deleteDoc(ref(k)).catch(()=>{})};
+async function pull(){
+  const snap=await getDocs(collection(db,'users',user.uid,'data'));const remote={};
+  snap.forEach(d=>{try{remote[d.id]=JSON.parse(d.data().v)}catch{}});
+  const keys=new Set(Object.keys(remote));
+  for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(n.startsWith('aya2_')&&synced(n.slice(5)))keys.add(n.slice(5))}
+  for(const k of keys){
+    const l=rd(k),r=remote[k],m=merge(l,r);
+    if(JSON.stringify(m)!==JSON.stringify(l))cache.set(k,m,true);
+    if(JSON.stringify(m)!==JSON.stringify(r))await put(k,m);
+  }
+}
+onAuthStateChanged(auth,async u=>{
+  user=u;ready=false;btn.hidden=false;
+  if(!u){btn.textContent='Sign in with Google';return}
+  btn.textContent='Syncing…';
+  try{await pull();ready=true;btn.textContent='Synced · '+(u.email||'')+' (sign out)';
+    if(typeof ctx!=='undefined'&&ctx&&typeof renderView==='function')renderView()}
+  catch(e){console.warn(e);btn.textContent='Sync blocked (wrong account?) · sign out';note('Cloud sync refused: '+(e.code||e.message),6000)}
+});
+btn.onclick=()=>user?signOut(auth):signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>note('Sign-in failed: '+(e.code||e.message),6000));
 </script>
 </body>
 </html>
