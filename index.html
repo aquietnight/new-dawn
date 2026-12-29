@@ -692,6 +692,7 @@ header{display:block;padding:0}
 .dg-h{gap:22px}.dg-o{display:inline-flex;align-items:center;gap:6px}.dg-o b{font-size:16px;font-weight:800;color:var(--text-main)}.dg-o svg{flex:none;filter:drop-shadow(0 0 3px rgba(0,0,0,.4))}
 .dg-cp{display:inline-flex;align-items:center;gap:6px}
 .seg.cps{padding:2px}.seg.cps button{height:24px;padding:0 8px;font-size:12px;border-radius:7px}
+.cpf-f{display:flex}.cpf-f .cpf-b{flex:1}.cpf-b[disabled]{opacity:.6;cursor:wait}
 </style>
 </head>
 <body>
@@ -718,7 +719,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.43</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.44</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -978,7 +979,7 @@ async function load(riotId,regSel){
   if(k<1||!tag)return fail('Format: GameName#TAG');
   const tok=++LOADTOK;MMRJOB.solo++;MMRJOB.flex++; // cancels background MMR/ladder work of the previous account
   const snapKey='snap_'+riotId.trim().toLowerCase()+'|'+regSel,snap=cache.get(snapKey);
-  ids=[];M=new Map();OPEN=new Set();TL=new Map();liveData=null;mastData=null;Object.assign(F,{q:'solo',role:'all',res:'all',champ:'all'});tab='overview';
+  ids=[];M=new Map();CPM=new Map();CPX={};CPBUSY='';OPEN=new Set();TL=new Map();liveData=null;mastData=null;Object.assign(F,{q:'solo',role:'all',res:'all',champ:'all'});tab='overview';
   if(!snap){$('#status').className='';$('#status').hidden=false;$('#status').textContent='Loading…';setHidden(true)}
   try{
     await loadDD();
@@ -1049,9 +1050,9 @@ function compact(full){
   const tm=(i.teams||[]).map(t=>{const o=t.objectives||{};const g=x=>o[x]?.kills||0;return{id:t.teamId,w:t.win,gr:(o.horde||o.atakhan)?g('horde')+g('atakhan'):null,k:g('champion'),tw:g('tower'),dr:g('dragon'),ba:g('baron'),hr:g('riftHerald'),inh:g('inhibitor')}});
   return{id:full.metadata.matchId,q:i.queueId,end:i.gameEndTimestamp||i.gameStartTimestamp,dur:i.gameEndTimestamp?i.gameDuration:Math.round(i.gameDuration/1000),parts,teams:tm};
 }
-async function getMatch(id){
+async function getMatch(id,low){
   let m=cache.get('m_'+id);if(m&&m.parts)return m;
-  m=compact(await api(`/${ctx.cl}/lol/match/v5/matches/${id}`));cache.set('m_'+id,m);return m;
+  m=compact(await api(`/${ctx.cl}/lol/match/v5/matches/${id}`,3,low));cache.set('m_'+id,m);return m;
 }
 async function loadBatch(n,onlyNew){
   if(loading)return;loading=true;
@@ -1341,7 +1342,7 @@ function stripHTML(ms){
     <div class="st2-p" title="${esc(tip)}"><div class="st2-kl">Avg. place</div><div class="st2-pv">${pn?(pl/pn).toFixed(1):'—'}<small>/10</small></div><div class="st2-bd"><span class="mvp">MVP ×${mvp}</span><span class="ace">ACE ×${ace}</span></div></div>
    </div></div>`;
 }
-let GRP='day',FILTO=false,CPQ='solo',CPALL=false;
+let GRP='day',FILTO=false,CPQ='solo',CPALL=false,CPM=new Map(),CPX={},CPBUSY='';
 function dayGroups(ms){
   const o=[],yr=new Date().getFullYear(),fd=d=>d.toLocaleDateString('en',{month:'short',day:'numeric',...(d.getFullYear()!==yr?{year:'numeric'}:{})});
   if(GRP==='none')return ms.length?[{k:'all',label:'',ms:[...ms]}]:[];
@@ -1375,7 +1376,8 @@ function vOverview(){
     return `<div style="display:flex;align-items:center;gap:10px;padding:7px 12px;border-bottom:1px solid var(--border)"><span style="font-size:11px;font-weight:600;color:var(--text-muted);width:52px;flex-shrink:0">${ROLES[r]}</span>
      <div style="flex:1;height:5px;background:var(--border-light);border-radius:3px;overflow:hidden"><div style="width:${wr}%;height:100%;background:${c};border-radius:3px"></div></div>
      <span style="font-size:12px;font-weight:700;color:${c};width:34px;text-align:right;font-family:'Rajdhani',sans-serif">${wr}%</span><span style="font-size:10px;color:var(--text-dark);width:44px;text-align:right">${w}W/${t-w}L</span></div>`}).join('')||'<div class="empty sm">Role data needs ranked games</div>';
-  const cpAll=byChamp(list().filter(m=>qgroup(m.q)===CPQ)).sort((a,b)=>b.n-a.n||b.w-a.w);
+  const cpSrc=[...list(),...[...CPM.values()].filter(m=>m&&!M.has(m.id))].filter(m=>qgroup(m.q)===CPQ);
+  const cpAll=byChamp(cpSrc).sort((a,b)=>b.n-a.n||b.w-a.w);
   const tops=cpAll.slice(0,CPALL?999:6).map(c=>{const wr=c.w/c.n*100,kr=klr(c.k,c.d,c.a);
     return `<div class="cpf"><img src="${cimg(c.c)}" alt=""><div class="cpf-m"><b>${esc(c.c)}</b><small>${fmtR(kr)} KDA · ${c.dur?(c.v/c.dur).toFixed(1):'0.0'} VS/m</small></div><div class="cpf-r"><b style="color:${wrCol(wr)}">${wr.toFixed(1)}%<span>WR</span></b><small>${c.w}W - ${c.n-c.w}L</small></div></div>`}).join('')||'<div class="empty">No games</div>';
   const champs=[...new Set(list().map(m=>me(m)?.c).filter(Boolean))].sort();
@@ -1397,7 +1399,7 @@ function vOverview(){
     <div class="card-header"><div>Winrate par rôle</div></div><div style="padding-bottom:4px">${roleList}</div>
    </div>
    <div class="seg cps">${[['solo','Solo'],['flex','Flex'],['normal','Normal']].map(([v,l])=>`<button data-act="cpq" data-q="${v}" class="${CPQ===v?'on':''}">${l}</button>`).join('')}</div>
-   <div class="card flush"><div class="card-header"><div>CHAMPION PERFORMANCE</div></div><div class="cpf-l">${tops}</div>${cpAll.length>6?`<button class="cpf-b" data-act="cpall" title="Covers only the ${list().length} loaded games (of ${ids.length}). Load more games to see every champion.">${CPALL?'SHOW LESS ▴':'SHOW ALL ▸'}</button>`:''}</div>
+   <div class="card flush"><div class="card-header"><div>CHAMPION PERFORMANCE</div></div><div class="cpf-l">${tops}</div><div class="cpf-f">${CPBUSY?`<button class="cpf-b" disabled>${esc(CPBUSY)}</button>`:`<button class="cpf-b" data-act="cpmore" title="Shows every champion played in ${CPQ==='solo'?'Solo/Duo':CPQ==='flex'?'Flex':'Normal'} games. Loads more of this queue's match history (up to 40 games per click, cached). ${cpSrc.length} games counted so far.">${(!CPALL||!(CPX[CPQ]&&CPX[CPQ].done))?'SHOW MORE ▸':'SHOW LESS ▴'}</button>`}${CPALL&&!CPBUSY&&(CPX[CPQ]&&!CPX[CPQ].done)?`<button class="cpf-b" data-act="cpless">SHOW LESS ▴</button>`:''}</div></div>
    ${pingsHTML(ms)}
   </div><div class="col-right">
    ${stripHTML(ms)}
@@ -1447,6 +1449,22 @@ function cardHTML(m){
 const rowHTML=cardHTML;
 const SHARD={5008:['Adaptive Force','+9 Adaptive Force (5.4 Attack Damage or 9 Ability Power, depending on your bonus stats)','statmodsadaptiveforceicon'],5005:['Attack Speed','+10% Attack Speed','statmodsattackspeedicon'],5007:['Ability Haste','+8 Ability Haste','statmodscdrscalingicon'],5010:['Move Speed','+2% Movement Speed','statmodsmovementspeedicon'],5001:['Scaling Health','+10-180 Health (based on level)','statmodshealthscalingicon'],5011:['Health','+65 Health','statmodshealthplusicon'],5013:['Tenacity and Slow Resist','+10% Tenacity and Slow Resist','statmodstenacityicon']};
 const shImg=id=>SHARD[id]?`<img class="rn-sh" src="https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/perk-images/statmods/${SHARD[id][2]}.png" alt="">`:'';
+const CPQIDS={solo:[420],flex:[440],normal:[430,400,490]};
+async function cpMore(){
+  if(CPBUSY||!ctx)return;const q=CPQ,x=CPX[q]||(CPX[q]={ids:null,pos:0,done:false});
+  if(!CPALL){CPALL=true;if(x.done){renderView();return}}else if(x.done){CPALL=false;renderView();return}
+  CPBUSY='Loading…';renderView();
+  try{
+    if(!x.ids){const have=new Set([...M.keys(),...CPM.keys()]),seen=new Set();let out=[];
+      for(const qid of CPQIDS[q]){try{const r=await api(`/${ctx.cl}/lol/match/v5/matches/by-puuid/${ctx.puuid}/ids?queue=${qid}&start=0&count=100`,2,true);r.forEach(i=>{if(!seen.has(i)){seen.add(i);out.push(i)}})}catch(e){}}
+      x.ids=out.filter(i=>!have.has(i));x.pos=0}
+    const batch=x.ids.slice(x.pos,x.pos+40);x.pos+=batch.length;let n=0,idx=0;
+    const worker=async()=>{while(idx<batch.length){const id=batch[idx++];try{const m=await getMatch(id,true);if(m&&m.id&&!M.has(id))CPM.set(id,m)}catch(e){}n++;CPBUSY=`Loading ${n}/${batch.length}…`;const b=document.querySelector('.cpf-b[disabled]');if(b)b.textContent=CPBUSY}};
+    await Promise.all([worker(),worker(),worker()]);
+    if(x.pos>=x.ids.length)x.done=true;
+  }catch(e){note('Could not load more games: '+e.message,5000)}
+  CPBUSY='';renderView();
+}
 const DT=new Map();
 const RKPUS=new Set();
 function rkTxt(v){const sh=lpShort(v),apex=TIERS.indexOf(sh.l.t.toUpperCase())>=7;return {t:sh.l.t,txt:apex?sh.l.t+' '+sh.txt:sh.l.txt.split(' · ')[0]}}
@@ -1670,7 +1688,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
  else if(a==='dtab'){e.stopPropagation();DT.set(t.dataset.id,t.dataset.t);const y=scrollY;renderView();scrollTo(0,y)}
  else if(a==='copyid'){e.stopPropagation();const id=t.dataset.id;(navigator.clipboard?navigator.clipboard.writeText(id):Promise.reject()).then(()=>note('Match ID copied: '+id,2500)).catch(()=>note(id,6000))}
  else if(a==='cpq'){CPQ=t.dataset.q;CPALL=false;renderView()}
- else if(a==='cpall'){CPALL=!CPALL;renderView()}
+ else if(a==='cpless'){CPALL=false;renderView()}
+ else if(a==='cpmore'){cpMore()}
  else if(a==='qclear'){F.q='all';renderView()}
  else if(a==='filt'){FILTO=!FILTO;renderView()}
  else if(a==='acct'){if(e.target.closest('select'))return;$('#folmenu').hidden=true;$('#lbpanel').hidden=true;$('#favpick').hidden=true;openAcct(t.dataset.id,t.dataset.reg)}
