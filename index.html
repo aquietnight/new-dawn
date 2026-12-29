@@ -473,7 +473,7 @@ header{display:block;padding:0}
 /* strict invisible grids for leaderboard + favourites */
 #lbpanel{width:520px}#folmenu{width:540px}
 .lb-h,.lb-r{display:grid;grid-template-columns:28px 176px minmax(0,1fr) 46px;gap:8px;align-items:center;padding:0 8px}
-.lb-r{height:44px}
+.lb-r{height:44px}.lb-r.own{background:rgba(255,255,255,.035);box-shadow:inset 2px 0 0 rgba(255,255,255,.22)}.lb-r.own:hover{background:rgba(255,255,255,.07)}
 .lb-k{min-width:0;overflow:hidden}.lb-k>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb-k img,.lb-k svg{flex:none}
 .lb-s{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap;overflow:hidden}
 .lb-s img,.noic{width:28px;height:28px;border-radius:50%;flex:none}.noic{background:rgba(255,255,255,.08);display:inline-block}
@@ -508,7 +508,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.24</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.25</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -617,7 +617,7 @@ function paintLB(){const b=document.getElementById('lbbody');if(!b)return;
   rows.sort((a,b)=>b.m.v-a.m.v||a.x.id.localeCompare(b.x.id));
   b.innerHTML=rows.map((r,i)=>{const m=r.m,x=r.x,nm=x.id.split('#');
     const rk=m.tier?`${rankEmblem(cap(m.tier),22)}<span style="color:${RCOL[cap(m.tier)]||'inherit'}">${cap(m.tier)}${TIERS.indexOf(m.tier)>=7?'':' '+m.rank} - ${m.lp} LP</span>`:`<span style="color:var(--text-dark)">${m.v===-2?'…':'Unranked'}</span>`;
-    return `<div class="lb-r" data-act="acct" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}"><span class="lb-n">${i+1}</span><span class="lb-k">${rk}</span><span class="lb-s">${picon(x.ic)||'<span class="noic"></span>'}<span class="nm"><b>${esc(nm[0])}</b><small>#${esc(nm[1]||'')}</small></span></span><span class="lb-w">${m.wins!=null?m.wins:'–'}</span></div>`}).join('')||'<div class="fm-e">Nothing matches.</div>';
+    return `<div class="lb-r${x.own?' own':''}" data-act="acct" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}"><span class="lb-n">${i+1}</span><span class="lb-k">${rk}</span><span class="lb-s">${picon(x.ic)||'<span class="noic"></span>'}<span class="nm"><b>${esc(nm[0])}</b><small>#${esc(nm[1]||'')}</small></span></span><span class="lb-w">${m.wins!=null?m.wins:'–'}</span></div>`}).join('')||'<div class="fm-e">Nothing matches.</div>';
   const st=document.getElementById('lbstat');if(st)st.textContent=LBSTAT}
 async function lbRefresh(force){
   const job=++LBJOB,list=getAccts();let map=cache.get('lbmap')||{};LBLAST=Date.now();
