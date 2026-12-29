@@ -415,6 +415,19 @@ header{display:block;padding:0}
 .am-mail{font-size:12px;font-weight:600;color:var(--text-main);word-break:break-all}
 .am-st{font-size:11px;color:var(--text-muted);margin:4px 0 10px}
 #am-out{width:100%;font-size:12px;padding:6px}
+
+.pt.fol{margin-left:auto;border-right:0;border-left:1px solid rgba(255,255,255,.1);color:var(--text-muted)}
+#folmenu{position:fixed;z-index:300;max-width:340px;background:#1c1c25;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.fm-i{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600}
+.fm-i:hover{background:rgba(255,255,255,.07)}.fm-i img{width:20px;height:20px;border-radius:5px}
+.fm-i small{color:var(--text-dark);font-size:10px}.fm-i b{opacity:.45;font-size:11px;padding:2px 5px}.fm-i b:hover{opacity:1;color:var(--loss-color)}
+.fm-e{padding:8px 10px;font-size:12px;color:var(--text-muted)}
+#favpick{position:fixed;z-index:300;min-width:220px;background:#1c1c25;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.fm-top{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 8px;font-size:12px;font-weight:700;color:#a9aef2}
+.fm-h{display:flex;align-items:center;gap:8px;padding:9px 8px 4px;margin-top:4px;border-top:1px solid rgba(255,255,255,.07);font-size:11px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--text-muted)}
+.fm-h small{color:var(--text-dark)}.fm-h b{opacity:.4;font-size:12px;cursor:pointer}.fm-h b:first-of-type{margin-left:auto}.fm-h b:hover{opacity:1}
+.fm-mv{margin-left:auto;font-size:10px;padding:2px 18px 2px 6px;border-radius:5px;max-width:96px}
+.fm-i .fm-mv+b{margin-left:4px}#folmenu{min-width:300px;max-height:70vh;overflow-y:auto}
 </style>
 </head>
 <body>
@@ -441,9 +454,10 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.14</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.16</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
+<div id="folmenu" hidden></div><div id="favpick" hidden></div>
 <input type="file" id="minfile" accept=".json,application/json" style="display:none">
 <script>
 const WORKER='https://dawn-limit-5e1c.dvssekhai.workers.dev'; // the Riot key lives inside the Worker, never here
@@ -490,20 +504,56 @@ async function apiRaw(path,tries=3){
 const cache={get:k=>{try{return JSON.parse(localStorage.getItem('aya2_'+k))}catch{return null}},set:(k,v,noSync)=>{try{localStorage.setItem('aya2_'+k,JSON.stringify(v))}catch{}if(!noSync&&window.cloudPush)window.cloudPush(k,v)}};
 
 /* ---------- accounts ---------- */
-const DEF_ACCTS=[{id:'Aya#nZk',reg:'euw1|europe'},{id:'Sawano#NKO',reg:'euw1|europe'}];
-const getAccts=()=>{const a=cache.get('accounts');if(!(Array.isArray(a)&&a.length))return DEF_ACCTS;
-  const m=new Map();a.forEach(x=>{const k=x.id.toLowerCase(),o=m.get(k);if(!o||(x.ic&&!o.ic))m.set(k,x)});return [...m.values()]};
+const DEF_ACCTS=[{id:'Aya#nZk',reg:'euw1|europe',own:1,u:0},{id:'Sawano#NKO',reg:'euw1|europe',own:1,u:0}];
+const DEFIDS=DEF_ACCTS.map(x=>x.id.toLowerCase());
+function rawAccts(){ // deduped by id (latest change wins), tombstones (rm) kept so removals sync
+  const a=cache.get('accounts'),m=new Map();
+  [...DEF_ACCTS,...(Array.isArray(a)?a:[])].forEach(x=>{if(!x||!x.id)return;const k=x.id.toLowerCase(),o=m.get(k);
+    if(!o||(x.u||0)>(o.u||0))m.set(k,{...x,ic:x.ic||(o&&o.ic)});else if(x.ic&&!o.ic)o.ic=x.ic});
+  return [...m.values()].map(x=>({...x,own:(x.own||DEFIDS.includes(x.id.toLowerCase()))?1:0}));
+}
+const getAccts=()=>rawAccts().filter(x=>!x.rm);
+const acctOf=id=>getAccts().find(x=>x.id.toLowerCase()===String(id).toLowerCase());
+const curId=()=>ctx?ctx.acc.gameName+'#'+ctx.acc.tagLine:'';
+const isOwnAcct=()=>{const e=ctx&&acctOf(curId());return !!(e&&e.own)};
+const isFol=()=>{const e=ctx&&acctOf(curId());return !!(e&&!e.own)};
+function setAcct(id,reg,patch){const raw=rawAccts();let e=raw.find(x=>x.id.toLowerCase()===id.toLowerCase());if(!e){e={id,reg};raw.push(e)}Object.assign(e,patch,{u:Date.now()});cache.set('accounts',raw)}
 const regName=r=>String(r).split('|')[0].toUpperCase().replace(/\d/g,'');
-function renderAccts(){const a=getAccts(),cur=(ctx?ctx.acc.gameName+'#'+ctx.acc.tagLine:$('#q').value.trim()).toLowerCase();
-  $('#ptabs').innerHTML=a.map(x=>{const on=x.id.toLowerCase()===cur;
-    return `<div class="pt ${on?'on':''}" data-act="acct" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}" title="${esc(x.id)} · ${regName(x.reg)}">${x.ic?`<img src="${CDN}${DD}/img/profileicon/${x.ic}.png" alt="">`:''}<span>${esc(x.id)}</span></div>`}).join('')}
+const picon=ic=>ic?`<img src="${CDN}${DD}/img/profileicon/${ic}.png" alt="">`:'';
+function renderAccts(){const a=getAccts(),own=a.filter(x=>x.own),fol=a.filter(x=>!x.own),cur=(ctx?curId():$('#q').value.trim()).toLowerCase();
+  const tab=(x,on)=>`<div class="pt ${on?'on':''}" data-act="acct" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}" title="${esc(x.id)} · ${regName(x.reg)}">${picon(x.ic)}<span>${esc(x.id)}</span></div>`;
+  let h=own.map(x=>tab(x,x.id.toLowerCase()===cur)).join('');
+  if(ctx&&!own.some(x=>x.id.toLowerCase()===cur)){const e=fol.find(x=>x.id.toLowerCase()===cur);h+=`<div class="pt on" title="${esc(curId())}">${picon(ctx.sum.profileIconId)}<span>${esc(curId())}</span></div>`}
+  h+=`<div class="pt fol" data-act="folmenu" title="Favourites (${fol.length})"><svg width="16" height="16" viewBox="0 0 24 24" fill="${fol.length?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></div>`;
+  $('#ptabs').innerHTML=h}
+/* favourites: players with user-made categories */
+function rawCats(){const m=new Map();(cache.get('favcats')||[]).forEach(x=>{if(!x||!x.id)return;const o=m.get(x.id);if(!o||(x.u||0)>(o.u||0))m.set(x.id,x)});return [...m.values()]}
+const favCats=()=>rawCats().filter(c=>!c.rm).sort((a,b)=>(a.o||0)-(b.o||0));
+function setCat(id,patch){const raw=rawCats();let c=raw.find(x=>x.id===id);if(!c){c={id,name:'',o:Date.now()};raw.push(c)}Object.assign(c,patch,{u:Date.now()});cache.set('favcats',raw)}
+const newCatId=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+function addCatPrompt(){const n=(prompt('New category name (e.g. Friends, Pros, Rivals)')||'').trim();if(!n)return null;const id=newCatId();setCat(id,{name:n});return id}
+function favPanelHTML(){
+  const cats=favCats(),fol=getAccts().filter(x=>!x.own),inCat=x=>cats.some(c=>c.id===x.cat);
+  const opts=cur=>`<option value="">Uncategorised</option>`+cats.map(c=>`<option value="${c.id}" ${c.id===cur?'selected':''}>${esc(c.name)}</option>`).join('');
+  const item=x=>`<div class="fm-i" data-act="acct" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}">${picon(x.ic)}<span>${esc(x.id)}</span><small>${regName(x.reg)}</small><select class="fm-mv" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}" title="Move to category">${opts(inCat(x)?x.cat:'')}</select><b data-act="favrm" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}" title="Remove from favourites">✕</b></div>`;
+  let h=`<div class="fm-top"><span>Favourites</span><button class="lpbtn on" data-act="catnew">＋ Category</button></div>`;
+  const groups=cats.map(c=>({c,items:fol.filter(x=>x.cat===c.id)}));
+  const unc=fol.filter(x=>!inCat(x));
+  groups.forEach(g=>{h+=`<div class="fm-h"><span>${esc(g.c.name)}</span><small>${g.items.length}</small><b data-act="catren" data-c="${g.c.id}" title="Rename">✎</b><b data-act="catdel" data-c="${g.c.id}" title="Delete category">🗑</b></div>`+(g.items.map(item).join('')||'<div class="fm-e">Empty</div>')});
+  if(unc.length||!cats.length)h+=`<div class="fm-h"><span>Uncategorised</span><small>${unc.length}</small></div>`+(unc.map(item).join('')||'<div class="fm-e">No favourites yet. Search a player, then press ☆ Favourite.</div>');
+  return h}
+function showFolMenu(btn){const m=$('#folmenu');m.innerHTML=favPanelHTML();const r=btn.getBoundingClientRect();m.style.left=Math.max(8,Math.min(r.right-300,innerWidth-310))+'px';m.style.top=(r.bottom+4)+'px'}
+function favPickHTML(){const cats=favCats(),e=acctOf(curId()),cur=e&&!e.own?(e.cat||''):null;
+  const it=(c,n)=>`<div class="fm-i" data-act="favset" data-c="${c}">${cur===c?'✓ ':''}<span>${esc(n)}</span></div>`;
+  return `<div class="fm-top"><span>${cur===null?'Add to favourites':'Move / remove'}</span></div>`+it('','Uncategorised')+cats.map(c=>it(c.id,c.name)).join('')+`<div class="fm-i" data-act="favnew"><span>＋ New category…</span></div>`+(cur!==null?`<div class="fm-i" data-act="favrm" data-id="${esc(curId())}" data-reg="${ctx.plat+'|'+ctx.cl}"><span style="color:var(--loss-color)">Remove from favourites</span></div>`:'')}
+function showFavPick(btn){const m=$('#favpick');m.innerHTML=favPickHTML();const r=btn.getBoundingClientRect();m.style.left=Math.min(r.left,innerWidth-250)+'px';m.style.top=(r.bottom+4)+'px';m.hidden=false}
+function favSet(c){const id=curId();setAcct(id,ctx.plat+'|'+ctx.cl,{rm:0,cat:c,ic:ctx.sum.profileIconId});$('#favpick').hidden=true;renderAccts();renderProfile()}
 async function fillAcctIcons(){ // fetch missing profile icons for saved accounts, low priority
   for(const x of getAccts()){if(x.ic)continue;const k=x.id.indexOf('#');if(k<1)continue;
     try{const [plat,cl]=x.reg.split('|');const ac=await api(`/${cl}/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(x.id.slice(0,k))}/${encodeURIComponent(x.id.slice(k+1))}`,2,true);
       const sm=await api(`/${plat}/lol/summoner/v4/summoners/by-puuid/${ac.puuid}`,2,true);rememberAcct(x.id,x.reg,sm.profileIconId)}catch(e){}}
 }
-function rememberAcct(id,reg,ic){const a=getAccts().map(x=>({...x}));let e=a.find(x=>x.id.toLowerCase()===id.toLowerCase());
-  if(!e){e={id,reg};a.push(e)}if(ic&&e.ic!==ic)e.ic=ic;cache.set('accounts',a);renderAccts()}
+function rememberAcct(id,reg,ic){const e=ic&&getAccts().find(x=>x.id.toLowerCase()===id.toLowerCase());if(e&&e.ic!==ic)setAcct(id,e.reg,{ic});renderAccts()}
 function openAcct(id,reg){$('#q').value=id;$('#reg').value=reg;location.hash=encodeURIComponent(reg+'/'+id);load(id,reg)}
 
 /* ---------- static data ---------- */
@@ -689,7 +739,7 @@ function renderProfile(){
   const a=ctx.acc,s=ctx.sum,rg=regName(ctx.plat);
   $('#profile').innerHTML=`<div class="pic"><img src="${CDN}${DD}/img/profileicon/${s.profileIconId}.png" alt=""><span class="lvl">${s.summonerLevel}</span></div>
    <div class="pmain"><div class="pname"><b>${esc(a.gameName)}</b><span>#${esc(a.tagLine)}</span><em class="preg"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l9 9M20 4l-9 9M14 14l6 6M10 14l-6 6M3 7l4-4M21 7l-4-4"/></svg>${rg}</em></div>
-    <div class="pbtns"><button class="pbtn" data-act="refresh"><i class="dot"></i>Update now</button><span class="pinfo" title="Games loaded from Riot (limit: 100 requests / 2 min)">${M.size}/${ids.length} games · ${ago(ctx.fetched)}</span></div></div>`;
+    <div class="pbtns"><button class="pbtn" data-act="refresh"><i class="dot"></i>Update now</button>${isOwnAcct()?'':`<button class="pbtn" data-act="favpick">${isFol()?'★ Favourite':'☆ Favourite'}</button>`}<span class="pinfo" title="Games loaded from Riot (limit: 100 requests / 2 min)">${M.size}/${ids.length} games · ${ago(ctx.fetched)}</span></div></div>`;
   renderAccts();
 }
 const TABS=[['overview','Overview'],['champions','Champions'],['roles','Teammates'],['mastery','Mastery'],['live','Live game']];
@@ -760,7 +810,7 @@ function lpDelta(ser,days){
 /* ---------- MMR estimate (avg current rank of the 9 other players) & ladder rank, per queue ---------- */
 const RK_TTL=864e5;
 const QC={solo:{type:'RANKED_SOLO_5x5',qid:420,auto:'auto_',sfx:''},flex:{type:'RANKED_FLEX_SR',qid:440,auto:'autof_',sfx:'-flex'}};
-const MMRJOB={solo:0,flex:0};let MMRFAIL=false;
+const MMRJOB={solo:0,flex:0};let MMRFAIL=false;const MMRRUN={solo:false,flex:false};
 const entOf=(qk,a)=>(a||[]).find(x=>x.queueType===QC[qk].type);
 function lpShort(v){const l=lpLabel(v),parts=l.txt.split(' · '),apex=TIERS.indexOf(l.t.toUpperCase())>=7;return{l,txt:apex?parts[1]:(parts[0].split(' ')[1]+' · '+parts[1])}}
 function mmrPlayers(qk){const gs=list().filter(m=>m.q===QC[qk].qid&&!isRemake(m)).slice(0,10);const set=new Set();gs.forEach(m=>m.parts.forEach(p=>{if(p.puuid&&p.puuid!==ctx.puuid)set.add(p.puuid)}));return set}
@@ -770,13 +820,13 @@ function mmrAvg(qk){
   return {n:vs.length,tot:set.size,avg:vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:null};
 }
 function mmrHTML(qk){
-  const r=mmrAvg(qk);if(!r||r.avg==null)return `<span style="color:var(--text-dark)" title="Average current rank of the players you faced in recent ${qk==='flex'?'Flex':'Solo'} games">${MMRFAIL?'n/a':r&&r.tot?'…':'—'}</span>`;
+  const r=mmrAvg(qk);if(!r||r.avg==null)return `<span style="color:var(--text-dark)" title="Average current rank of the players you faced in recent ${qk==='flex'?'Flex':'Solo'} games">${MMRFAIL?'n/a':r&&r.tot?'…':'—'}</span>`.replace('…',(!isOwnAcct()&&!MMRRUN[qk]&&!MMRFAIL&&r&&r.tot)?`<button class="lpbtn on" data-act="mmrcalc" data-q="${qk}" title="Fetches the ranks of the 9 other players in each recent game (about 90 requests, low priority)">Compute</button>`:'…');
   const sh=lpShort(Math.round(r.avg)),l=sh.l;
   return `${rankEmblem(l.t,22)}<b style="font-size:13px;color:${RCOL[l.t]||'inherit'}" title="Estimate: average current Ranked ${qk==='flex'?'Flex':'Solo/Duo'} rank of the other players in your last ${qk==='flex'?'Flex':'ranked solo'} games (${r.n} of ${r.tot} players have that rank; unranked players are skipped). Not Riot's real MMR.">${sh.txt}</b>`;
 }
 function paintMMR(qk){const e=document.getElementById('mmr-val'+QC[qk].sfx);if(e)e.innerHTML=mmrHTML(qk)}
 async function startMMR(qk){
-  const job=++MMRJOB[qk],pu=ctx.puuid,plat=ctx.plat,set=mmrPlayers(qk);MMRFAIL=false;
+  const job=++MMRJOB[qk],pu=ctx.puuid,plat=ctx.plat,set=mmrPlayers(qk);MMRFAIL=false;MMRRUN[qk]=true;
   let map=cache.get('rkmap')||{};paintMMR(qk);let dirty=0;
   for(const p of set){
     if(job!==MMRJOB[qk])break;if(map[p]&&Date.now()-map[p].t<RK_TTL&&(qk==='solo'||map[p].f!==undefined))continue;
@@ -785,9 +835,9 @@ async function startMMR(qk){
     paintMMR(qk);if(dirty%10===0)cache.set('rkmap',map);
   }
   const ks=Object.keys(map);if(ks.length>3000){ks.sort((a,b)=>map[a].t-map[b].t).slice(0,ks.length-2000).forEach(k=>delete map[k])}
-  cache.set('rkmap',map);if(job===MMRJOB[qk])paintMMR(qk);
+  cache.set('rkmap',map);if(job===MMRJOB[qk]){MMRRUN[qk]=false;paintMMR(qk)}
 }
-function startRankExtras(){fillAcctIcons();(async()=>{for(const q of ['solo','flex'])await startMMR(q)})()}
+function startRankExtras(){fillAcctIcons();if(!isOwnAcct()){paintMMR('solo');paintMMR('flex');return}(async()=>{for(const q of ['solo','flex'])await startMMR(q)})()}
 function rkBlock(qk){
   const e=entOf(qk,ctx.ranks),sf=QC[qk].sfx,ser=lpSeries(qk),d=lpDelta(ser,30),apex=e&&TIERS.indexOf(e.tier)>=7;
   const peakV=Math.max(...ser.map(x=>x.v),e?lpVal(e):-1),pk=peakV>=0?lpShort(peakV):null;
@@ -1131,7 +1181,16 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;if(t.tagName==='A')e.preventDefault();const a=t.dataset.act;
  if(a==='role'){F.role=t.dataset.role;renderView()}
- else if(a==='acct'){openAcct(t.dataset.id,t.dataset.reg)}
+ else if(a==='acct'){if(e.target.closest('select'))return;$('#folmenu').hidden=true;$('#favpick').hidden=true;openAcct(t.dataset.id,t.dataset.reg)}
+ else if(a==='folmenu'){e.stopPropagation();const m=$('#folmenu');$('#favpick').hidden=true;if(!m.hidden){m.hidden=true}else{showFolMenu(t);m.hidden=false}}
+ else if(a==='favrm'){e.stopPropagation();setAcct(t.dataset.id,t.dataset.reg,{rm:1,cat:''});$('#favpick').hidden=true;renderAccts();if(!$('#folmenu').hidden)showFolMenu($('.pt.fol'));if(ctx)renderProfile()}
+ else if(a==='catnew'){e.stopPropagation();addCatPrompt();showFolMenu($('.pt.fol'))}
+ else if(a==='catren'){e.stopPropagation();const c=rawCats().find(x=>x.id===t.dataset.c),n=(prompt('Rename category',c?c.name:'')||'').trim();if(n)setCat(t.dataset.c,{name:n});showFolMenu($('.pt.fol'))}
+ else if(a==='catdel'){e.stopPropagation();const c=rawCats().find(x=>x.id===t.dataset.c);if(confirm('Delete category "'+(c?c.name:'')+'"? Its players move to Uncategorised.')){getAccts().filter(x=>!x.own&&x.cat===t.dataset.c).forEach(x=>setAcct(x.id,x.reg,{cat:''}));setCat(t.dataset.c,{rm:1})}showFolMenu($('.pt.fol'))}
+ else if(a==='favpick'){e.stopPropagation();const m=$('#favpick');$('#folmenu').hidden=true;if(!m.hidden)m.hidden=true;else showFavPick(t)}
+ else if(a==='favset'){e.stopPropagation();favSet(t.dataset.c)}
+ else if(a==='favnew'){e.stopPropagation();const id=addCatPrompt();if(id)favSet(id)}
+ else if(a==='mmrcalc'){startMMR(t.dataset.q)}
  else if(a==='lpp'){LPP=t.dataset.p;renderView()}
  else if(a==='minimp'){$('#minfile').click()}
  else if(a==='minclear'){localStorage.removeItem('aya2_min_'+ctx.puuid);window.cloudDel&&window.cloudDel('min_'+ctx.puuid);renderView()}
@@ -1141,6 +1200,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
 document.addEventListener('change',e=>{if(e.target.id==='minfile'&&e.target.files[0]){importMinary(e.target.files[0]);e.target.value=''}});
 document.addEventListener('change',e=>{if(e.target.id==='sumn'){SUMF={mode:'last',n:Math.max(1,+e.target.value||40)};renderView()}});
 document.addEventListener('change',e=>{const k=e.target.dataset.f;if(k){F[k]=e.target.value;renderView()}});
+document.addEventListener('click',e=>{const pth=e.composedPath(),has=sel=>pth.some(n=>n.matches&&n.matches(sel));if(!has('#folmenu,.pt.fol'))$('#folmenu').hidden=true;if(!has('#favpick,[data-act=favpick]'))$('#favpick').hidden=true});
+document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('fm-mv')){setAcct(e.target.dataset.id,e.target.dataset.reg,{cat:e.target.value});showFolMenu($('.pt.fol'))}});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#q').focus();$('#q').select()}});
 $('#f').onsubmit=e=>{e.preventDefault();location.hash=encodeURIComponent($('#reg').value+'/'+$('#q').value);load($('#q').value.trim(),$('#reg').value)};
 renderAccts();
@@ -1155,7 +1216,7 @@ import {getFirestore,collection,doc,getDocs,setDoc,deleteDoc} from "https://www.
 const app=initializeApp({apiKey:"AIzaSyBiLTZjhti-S_04MWQAfEo-1uV_mcDuElk",authDomain:"new-dawn-f152e.firebaseapp.com",projectId:"new-dawn-f152e",storageBucket:"new-dawn-f152e.firebasestorage.app",messagingSenderId:"656933616043",appId:"1:656933616043:web:d5063bbb2f0b158e6bbaee"});
 const auth=getAuth(app),db=getFirestore(app),btn=document.querySelector('#auth');
 let user=null,ready=false;const timers={};
-const synced=k=>/^(lp_|auto_|autof_|min_|accounts$)/.test(k);
+const synced=k=>/^(lp_|auto_|autof_|min_|accounts$|favcats$)/.test(k);
 const ref=k=>doc(db,'users',user.uid,'data',k);
 const rd=k=>{try{return JSON.parse(localStorage.getItem('aya2_'+k))}catch{return null}};
 function merge(a,b){
