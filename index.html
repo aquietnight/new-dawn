@@ -752,6 +752,7 @@ header{display:block;padding:0}
 .m2-sc,.dg-sc{cursor:pointer}
 #wrtip{position:fixed;z-index:700;pointer-events:none;background:#101015;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:10px 14px;min-width:140px;box-shadow:0 8px 24px rgba(0,0,0,.5)}#wrtip[hidden]{display:none}
 #wrtip b{display:block;font-size:14px;margin-bottom:5px}#wrtip .wt-wl{font-size:13px;font-weight:600}#wrtip .wt-p{font-size:20px;font-weight:800;margin:2px 0}#wrtip small{color:var(--text-muted);font-size:12px}
+.tt-b2{font-size:12.5px;line-height:1.5;color:#cfcfd8}.tt-k{color:#fff;font-weight:700}.tt-p{margin-top:8px;margin-bottom:1px}
 </style>
 </head>
 <body>
@@ -778,7 +779,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.48</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.49</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -937,9 +938,10 @@ function ddHtml(h){
     const lab=l.replace(/<[^>]+>/g,''),c=STI[/attack damage/i.test(lab)?'ad':/lethality/i.test(lab)?'le':/crit/i.test(lab)?'cr':/ability power/i.test(lab)?'ap':/magic resist/i.test(lab)?'mr':/armor/i.test(lab)?'ar':/mana/i.test(lab)?'mp':/health|heal/i.test(lab)?'hp':/attack speed/i.test(lab)?'as':'def'][0];
     const m=l.match(/<attention>([\s\S]*?)<\/attention>\s*([\s\S]*)/);
     return `<div>${stIcon(lab)}${m?`<b style="color:${c}">${m[1]}</b> <span>${m[2].replace(/<[^>]+>/g,'')}</span>`:`<span>${lab}</span>`}</div>`}).join('')+'</div>';return ''});
-  h=h.replace(/<(passive|active|unique)>([\s\S]*?)<\/\1>/g,'<div class="tt-p">$2</div>')
+  h=h.replace(/<(passive|active|unique)>([\s\S]*?)<\/\1>/g,(_,t,b)=>'<div class="tt-p">'+b.replace(/:\s*$/,'')+'</div>')
+     .replace(/<keyword(?:Major|Minor|Stealth)?[^>]*>([\s\S]*?)<\/keyword\w*>/gi,'<b class="tt-k">$1</b>')
      .replace(/<goldGain>([\s\S]*?)<\/goldGain>/g,'<span class="tt-gold">$1</span>')
-     .replace(/<(keyword\w*|status|scale\w+|magicDamage|physicalDamage|trueDamage|healing|shield|speed|lifeSteal|OnHit|onHit)[^>]*>([\s\S]*?)<\/\1>/gi,'<span class="tt-b">$1$2</span>'.replace('$1',''))
+     .replace(/<(status|scale\w+|magicDamage|physicalDamage|trueDamage|healing|shield|speed|lifeSteal|OnHit|onHit)[^>]*>([\s\S]*?)<\/\1>/gi,'<span class="tt-b">$1$2</span>'.replace('$1',''))
      .replace(/<(rules|flavorText)>([\s\S]*?)<\/\1>/g,'<i class="tt-m">$2</i>')
      .replace(/<attention>([\s\S]*?)<\/attention>/g,'<b>$1</b>')
      .replace(/<li>/g,'<br>').replace(/<\/li>/g,'')
