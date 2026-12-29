@@ -719,16 +719,16 @@ header{display:block;padding:0}
 .dp-vs{font-size:16px;font-weight:800;font-style:italic;color:var(--text-muted);margin:0 10px}
 .dp-g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.dp-g2{display:grid;grid-template-columns:1.2fr 1fr;gap:10px}
 .dp-c{background:#1c1c25;border:1px solid var(--hb);border-radius:10px;padding:10px 12px}
-.dp-c h4{margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;color:#c9ccff}
+.dp-hi{width:15px;height:15px;vertical-align:-3px;margin-right:6px}.dp-c h4{margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;color:#c9ccff}
 .dp-4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.dp-4.w3{grid-template-columns:repeat(3,1fr)}
 .dp-4 b{display:block;font-size:17px;font-weight:800;font-family:'Rajdhani',sans-serif}.dp-4 b.pos{color:#6fd69a}.dp-4 b.neg{color:#ff6b6b}.dp-4 small,.dp-pg small,.dp-cs small{font-size:9px;color:var(--text-muted)}
 .dp-n{color:var(--text-muted);font-size:11px}.dp-ld{color:var(--text-muted);font-size:12px;text-align:center}
-.dp-bo{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 4px}.dp-bg{text-align:center}.dp-bg>div{display:flex;gap:2px}.dp-bg img{width:26px;height:26px;border-radius:5px}.dp-bg small{font-size:9px;color:var(--text-muted)}.dp-ar{color:var(--text-dark);font-style:normal;align-self:center;margin:0 2px 12px}
+.dp-bo{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 6px}.dp-bg{text-align:center}.dp-bg>div{display:flex;gap:2px}.dp-bg img{width:32px;height:32px;border-radius:6px}.dp-bg small{font-size:9px;color:var(--text-muted)}.dp-ar{color:var(--text-dark);font-style:normal;align-self:center;margin:0 4px 12px;font-size:16px}
 .dp-sk{display:flex;flex-direction:column;gap:3px;align-items:center}.dp-sr{display:flex;gap:3px;align-items:center}
 .dp-si{position:relative;width:26px;height:26px;margin-right:6px}.dp-si img{width:26px;height:26px;border-radius:6px}.dp-si em{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font-style:normal;font-size:8px;font-weight:800;background:#17171d;border-radius:5px;padding:0 3px}
 .dp-sc{width:20px;height:20px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff}.dp-sc.e{background:rgba(255,255,255,.06)}
-.dp-cs{display:flex;gap:10px;justify-content:space-around;text-align:center;flex-wrap:wrap}.dp-cs>div{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px}.dp-cs img,.dp-ph{width:30px;height:30px;border-radius:6px}.dp-cs em{position:absolute;top:22px;font-style:normal;font-size:8px;font-weight:800;background:#17171d;border-radius:5px;padding:0 3px}.dp-cs b{font-size:14px;margin-top:6px}
-.dp-pg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.dp-pg>div{display:flex;flex-direction:column;align-items:center}.dp-pg span{font-size:20px;font-weight:800}.dp-pg b{font-size:14px}
+.dp-sep{width:1px;align-self:stretch;margin:6px 0;background:rgba(255,255,255,.12)}.dp-cs{display:flex;gap:10px;justify-content:space-around;text-align:center;flex-wrap:wrap}.dp-cs>div{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px}.dp-cs img,.dp-ph{width:30px;height:30px;border-radius:6px}.dp-cs em{position:absolute;top:22px;font-style:normal;font-size:8px;font-weight:800;background:#17171d;border-radius:5px;padding:0 3px}.dp-cs b{font-size:14px;margin-top:6px}
+.dp-pg{display:flex;justify-content:space-around;gap:8px;text-align:center;padding-top:8px}.dp-pg>div{display:flex;flex-direction:column;align-items:center;gap:10px}.dp-pg img{width:34px;height:34px;object-fit:contain}.dp-pg b{font-size:17px;font-weight:800;font-family:'Rajdhani',sans-serif}
 /* runes tab */
 .rn-g{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:12px}
 .rn-div{height:1px;background:var(--hb);margin:0 12px}
@@ -816,7 +816,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.58</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.59</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -1679,7 +1679,7 @@ function deriveTL(m,tl){
       if(e.type==='ITEM_PURCHASED'){if(e.itemId===2055)cw++;pur.push([e.timestamp,e.itemId])}
       else if(e.type==='ITEM_UNDO'){for(let k=pur.length-1;k>=0;k--)if(pur[k][1]===e.beforeId){pur.splice(k,1);break}}
       else if(e.type==='SKILL_LEVEL_UP'&&e.levelUpType==='NORMAL')sk.push(e.skillSlot)}
-    const b=[];pur.filter(x=>!NOWARD.includes(x[1])).forEach(([ts,id])=>{const lb=ts<60000?'Starter':Math.floor(ts/60000)+' min',g=b[b.length-1];if(g&&g[0]===lb)g[1].push(id);else b.push([lb,[id]])});
+    const b=[];pur.filter(x=>!NOWARD.includes(x[1])).forEach(([ts,id])=>{const lb=ts<120000&&!b.length?'Starter':Math.floor(ts/60000)+' min',g=b[b.length-1];if(g&&g[0]===lb)g[1].push(id);else b.push([lb,[id]])});
     out[pid]={c:(pf.minionsKilled||0)+(pf.jungleMinionsKilled||0),g:pf.totalGold||0,x:pf.xp||0,l2,b,sk,cw};}
   return out;
 }
@@ -1749,9 +1749,9 @@ function detailHTML(m){
     const sg=v=>v==null?'–':(v>0?'+':'')+v;
     const lane=dd&&od?(()=>{const a=dd,o=od;const l2=a.l2&&o.l2?(a.l2[0]<o.l2[0]||(a.l2[0]===o.l2[0]&&a.l2[1]>=o.l2[1])?'Yes':'No'):'–';return[sg(a.c-o.c),sg(a.g-o.g),sg(a.x-o.x),l2]})():['–','–','–','–'];
     const lcol=v=>v==='–'?'':String(v).startsWith('-')||v==='No'?'neg':'pos';
-    h+=`<div class="dp-g3"><div class="dp-c"><h4>Laning phase (at 15)</h4><div class="dp-4">${[['cs diff',lane[0]],['gold diff',lane[1]],['xp diff',lane[2]],['first lvl 2',lane[3]]].map(([l,v])=>`<div><b class="${lcol(v)}">${v}</b><small>${l}</small></div>`).join('')}</div>${opp?'':'<small class="dp-n">No lane opponent for this role.</small>'}</div>
-     <div class="dp-c"><h4>Wards</h4><div class="dp-4 w3"><div><b>${p.wp}</b><small>placed</small></div><div><b>${p.wk}</b><small>killed</small></div><div><b>${dd?dd.cw:'–'}</b><small>control</small></div></div></div>
-     <div class="dp-c"><h4>Global stats</h4><div class="dp-4"><div><b>${(p.cs/mn).toFixed(1)}</b><small>CS/m</small></div><div><b>${(p.v/mn).toFixed(1)}</b><small>VS/m</small></div><div><b>${Math.round(p.dm/mn)}</b><small>DMG/m</small></div><div><b>${Math.round(p.g/mn)}</b><small>Gold/m</small></div></div></div></div>`;
+    h+=`<div class="dp-g3"><div class="dp-c"><h4><svg class="dp-hi" viewBox="0 0 24 24" fill="none" stroke="#3fbf8f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 18 6M14 4l6 0 0 6M4 4l16 16M6 14l4 4"/></svg>Laning phase (at 15)</h4><div class="dp-4">${[['cs diff',lane[0]],['gold diff',lane[1]],['xp diff',lane[2]],['first lvl 2',lane[3]]].map(([l,v])=>`<div><b class="${lcol(v)}">${v}</b><small>${l}</small></div>`).join('')}</div>${opp?'':'<small class="dp-n">No lane opponent for this role.</small>'}</div>
+     <div class="dp-c"><h4><svg class="dp-hi" viewBox="0 0 24 24" fill="none" stroke="#e0b15c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V10M12 10 5 3M12 10l7-7M12 14 8 11M12 14l4-3"/></svg>Wards</h4><div class="dp-4 w3"><div><b>${p.wp}</b><small>placed</small></div><div><b>${p.wk}</b><small>killed</small></div><div><b>${dd?dd.cw:'–'}</b><small>control</small></div></div></div>
+     <div class="dp-c"><h4><svg class="dp-hi" viewBox="0 0 24 24" fill="#5cc6e0"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><circle cx="12" cy="12" r="3.2" fill="#1c1c25"/></svg>Global stats</h4><div class="dp-4"><div><b>${(p.cs/mn).toFixed(1)}</b><small>CS/m</small></div><div><b>${(p.v/mn).toFixed(1)}</b><small>VS/m</small></div><div><b>${Math.round(p.dm/mn)}</b><small>DMG/m</small></div><div><b>${Math.round(p.g/mn)}</b><small>Gold/m</small></div></div></div></div>`;
     const st=DST.get(m.id);
     if(!dd){h+=`<div class="dp-c dp-ld">${st==='err'?'Timeline unavailable right now.':'Loading build, skill order and laning data…'}</div>`}
     else{
@@ -1761,8 +1761,8 @@ function detailHTML(m){
       h+=`<div class="dp-c"><h4>Skill order</h4><div class="dp-sk">${sl.map((L,i)=>`<div class="dp-sr"><span class="dp-si">${ico(i)}<em>${L}</em></span>${Array.from({length:18},(_,k)=>dd.sk[k]===i+1?`<span class="dp-sc" style="background:${sc[i]}">${k+1}</span>`:'<span class="dp-sc e"></span>').join('')}</div>`).join('')}</div></div>`;
     }
     const cast=p.sc||[];const cl=['Q','W','E','R','D','F'],pg=p.pg||{};
-    h+=`<div class="dp-g2"><div class="dp-c"><h4>Spell casted</h4><div class="dp-cs">${cl.map((L,i)=>`<div>${i<4?(CHJ[p.c]&&CHJ[p.c].spells[i]?`<img src="${CDN}${DD}/img/spell/${CHJ[p.c].spells[i].image.full}" alt="">`:'<span class="dp-ph"></span>'):(i===4?spImg(p.sp[0]):spImg(p.sp[1]))}<em>${L}</em><b>${cast[i]!=null?cast[i]:'–'}</b><small>times</small></div>`).join('')}</div></div>
-     <div class="dp-c"><h4>Pings</h4><div class="dp-pg">${PINGS.filter(x=>pg[x[0]]).slice(0,6).map(x=>`<div><span style="color:${x[2]}">${x[3]}</span><b>${pg[x[0]]}</b><small>${x[1]}</small></div>`).join('')||'<small class="dp-n">No ping data for this game.</small>'}</div></div></div>`;
+    h+=`<div class="dp-g2"><div class="dp-c"><h4>Spell casted</h4><div class="dp-cs">${cl.map((L,i)=>`${i===4?'<span class="dp-sep"></span>':''}<div>${i<4?(CHJ[p.c]&&CHJ[p.c].spells[i]?`<img src="${CDN}${DD}/img/spell/${CHJ[p.c].spells[i].image.full}" alt="">`:'<span class="dp-ph"></span>'):(i===4?spImg(p.sp[0]):spImg(p.sp[1]))}<em>${L}</em><b>${cast[i]!=null?cast[i]:'–'}</b><small>times</small></div>`).join('')}</div></div>
+     <div class="dp-c"><h4>Pings</h4><div class="dp-pg">${p.pg?['onMyWayPings','pushPings','needVisionPings','enemyVisionPings','enemyMissingPings','assistMePings'].map(k=>{const x=PINGS.find(q=>q[0]===k);return `<div title="${x[1]}"><img src="ping/${x[3]}.png" alt="${x[1]}"><b>${pg[k]||0}</b></div>`}).join(''):'<small class="dp-n">No ping data for this game.</small>'}</div></div></div>`;
     h+=teams.length===2&&TL.has(m.id)?`<div class="tlbox" id="tl-${m.id}">${tlHTML(m,TL.get(m.id))}</div>`:'';
     h+='</div>';
   }else{
