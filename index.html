@@ -411,7 +411,7 @@ svg text{fill:var(--dim);font-size:10px}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.7</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.8</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <input type="file" id="minfile" accept=".json,application/json" style="display:none">
@@ -464,8 +464,13 @@ const getAccts=()=>{const a=cache.get('accounts');if(!(Array.isArray(a)&&a.lengt
   const m=new Map();a.forEach(x=>{const k=x.id.toLowerCase(),o=m.get(k);if(!o||(x.ic&&!o.ic))m.set(k,x)});return [...m.values()]};
 const regName=r=>String(r).split('|')[0].toUpperCase().replace(/\d/g,'');
 function renderAccts(){const a=getAccts(),cur=(ctx?ctx.acc.gameName+'#'+ctx.acc.tagLine:$('#q').value.trim()).toLowerCase();
-  $('#ptabs').innerHTML=a.map(x=>{const on=x.id.toLowerCase()===cur,nm=x.id.split('#')[0];
-    return `<div class="pt ${on?'on':''}" data-act="acct" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}" title="${esc(x.id)}">${on&&x.ic?`<img src="${CDN}${DD}/img/profileicon/${x.ic}.png" alt="">`:''}<span>${esc(nm)}</span>${on?`<small>${regName(x.reg)}</small>`:''}</div>`}).join('')}
+  $('#ptabs').innerHTML=a.map(x=>{const on=x.id.toLowerCase()===cur;
+    return `<div class="pt ${on?'on':''}" data-act="acct" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}" title="${esc(x.id)} · ${regName(x.reg)}">${x.ic?`<img src="${CDN}${DD}/img/profileicon/${x.ic}.png" alt="">`:''}<span>${esc(x.id)}</span></div>`}).join('')}
+async function fillAcctIcons(){ // fetch missing profile icons for saved accounts, low priority
+  for(const x of getAccts()){if(x.ic)continue;const k=x.id.indexOf('#');if(k<1)continue;
+    try{const [plat,cl]=x.reg.split('|');const ac=await api(`/${cl}/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(x.id.slice(0,k))}/${encodeURIComponent(x.id.slice(k+1))}`,2,true);
+      const sm=await api(`/${plat}/lol/summoner/v4/summoners/by-puuid/${ac.puuid}`,2,true);rememberAcct(x.id,x.reg,sm.profileIconId)}catch(e){}}
+}
 function rememberAcct(id,reg,ic){const a=getAccts().map(x=>({...x}));let e=a.find(x=>x.id.toLowerCase()===id.toLowerCase());
   if(!e){e={id,reg};a.push(e)}if(ic&&e.ic!==ic)e.ic=ic;cache.set('accounts',a);renderAccts()}
 function openAcct(id,reg){$('#q').value=id;$('#reg').value=reg;location.hash=encodeURIComponent(reg+'/'+id);load(id,reg)}
@@ -765,7 +770,7 @@ async function startLadder(qk,force){
   }catch(e){console.warn('ladder',e);if(e.code===400||e.code===401||e.code===403||e.code===404)LADFAIL=true}
   LADJOB[qk]=null;paintLadder(qk);
 }
-function startRankExtras(){startLadder('solo');(async()=>{for(const q of ['solo','flex'])await startMMR(q)})()}
+function startRankExtras(){fillAcctIcons();startLadder('solo');(async()=>{for(const q of ['solo','flex'])await startMMR(q)})()}
 function rkBlock(qk){
   const e=entOf(qk,ctx.ranks),sf=QC[qk].sfx,ser=lpSeries(qk),d=lpDelta(ser,30),apex=e&&TIERS.indexOf(e.tier)>=7;
   const peakV=Math.max(...ser.map(x=>x.v),e?lpVal(e):-1),pk=peakV>=0?lpShort(peakV):null;
