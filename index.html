@@ -737,6 +737,21 @@ header{display:block;padding:0}
 .rn-ks{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:32px;height:32px;border-radius:50%;background:#0c0c10;border:2px solid #0c0c10;padding:2px}
 .rn-row{display:flex;gap:5px;justify-content:center}.rn-m{width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.4)}
 .rn-sh2{width:20px;height:20px;border-radius:50%;border:1.5px solid #c9a24a;display:flex;align-items:center;justify-content:center;background:#0c0c10}.rn-sh2 img{width:14px;height:14px;border-radius:0;background:none}
+
+#scdlg{position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px}#scdlg[hidden]{display:none}
+.sc-box{position:relative;width:min(620px,100%);max-height:94vh;overflow:auto;background:#14141a;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:22px 24px}
+.sc-box h3{margin:0;text-align:center;font-size:22px;font-weight:700}.sc-x{position:absolute;right:14px;top:12px;background:none;border:0;color:var(--text-muted);font-size:16px;cursor:pointer}
+.sc-top{display:flex;align-items:center;justify-content:center;gap:22px;margin:12px 0 16px}.sc-top img{width:64px;height:64px;border-radius:10px}.sc-top b{font-size:46px;font-weight:700;color:#d6d0ff;letter-spacing:1px}
+.sc-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.sc-tabs button{background:#1c1c25;border:0;border-radius:8px;color:var(--text-muted);padding:11px 4px;font-size:14px;cursor:pointer;font-family:inherit}.sc-tabs button.on{background:#4a4a5e;color:#fff}
+.sc-pn{margin-top:12px;background:#111116;border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:14px 16px 12px;text-align:center}
+.sc-pn h4{margin:0;font-size:22px;font-weight:600;color:#d0d0d8}.sc-g{font-size:34px;font-weight:800;line-height:1.1;margin:2px 0 8px}
+.sc-op{width:56px;height:56px;border-radius:50%}.sc-vs{font-size:11px;color:var(--text-muted);margin-bottom:8px}
+.sc-h{display:flex;justify-content:space-between;font-size:12px;font-weight:700;font-style:italic;color:var(--text-muted);margin:8px 0 6px}
+.sc-r{display:grid;grid-template-columns:90px 1fr 90px;align-items:center;padding:6px 0;font-size:15px}.sc-r b{text-align:left;padding-left:20px;font-weight:600}.sc-r span:nth-child(2){font-size:12px;font-weight:700;text-transform:uppercase;color:#c9c9d2}.sc-r span:last-child{text-align:right;padding-right:6px;font-size:16px}
+.sc-p{color:#4fd37a}.sc-n{color:#ff5a5a}.sc-z{color:#9a9aa6}.sc-nt,.sc-ft{font-size:11px;color:var(--text-muted);margin-top:8px}.sc-ft{text-align:center}
+.m2-sc,.dg-sc{cursor:pointer}
+#wrtip{position:fixed;z-index:700;pointer-events:none;background:#101015;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:10px 14px;min-width:140px;box-shadow:0 8px 24px rgba(0,0,0,.5)}#wrtip[hidden]{display:none}
+#wrtip b{display:block;font-size:14px;margin-bottom:5px}#wrtip .wt-wl{font-size:13px;font-weight:600}#wrtip .wt-p{font-size:20px;font-weight:800;margin:2px 0}#wrtip small{color:var(--text-muted);font-size:12px}
 </style>
 </head>
 <body>
@@ -763,7 +778,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.47</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.48</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -1104,7 +1119,7 @@ function compact(full){
   const parts=i.participants.map(p=>({pid:p.participantId,puuid:p.puuid,n:p.riotIdGameName||p.summonerName||'?',tg:p.riotIdTagline||'',c:p.championName,cid:p.championId,t:p.teamId,
     k:p.kills,d:p.deaths,a:p.assists,cs:(p.totalMinionsKilled||0)+(p.neutralMinionsKilled||0),g:p.goldEarned,dm:p.totalDamageDealtToChampions,dt:p.totalDamageTaken,v:p.visionScore,
     it:[p.item0,p.item1,p.item2,p.item3,p.item4,p.item5,p.item6],sp:[p.summoner1Id,p.summoner2Id],ks:p.perks?.styles?.[0]?.selections?.[0]?.perk,ps:p.perks?.styles?.[1]?.style,
-    r:p.teamPosition||'NONE',w:p.win,lv:p.champLevel,mk:p.largestMultiKill,wp:p.wardsPlaced,wk:p.wardsKilled,ob:p.damageDealtToObjectives||0,cc:p.timeCCingOthers||0,pg:pingsOf(p),sc:[p.spell1Casts,p.spell2Casts,p.spell3Casts,p.spell4Casts,p.summoner1Casts,p.summoner2Casts],rn:(p.perks&&p.perks.styles||[]).map(x=>[x.style,(x.selections||[]).map(y=>y.perk)]),sh:p.perks&&p.perks.statPerks?[p.perks.statPerks.offense,p.perks.statPerks.flex,p.perks.statPerks.defense]:null}));
+    r:p.teamPosition||'NONE',w:p.win,lv:p.champLevel,mk:p.largestMultiKill,wp:p.wardsPlaced,wk:p.wardsKilled,ob:p.damageDealtToObjectives||0,cc:p.timeCCingOthers||0,pg:pingsOf(p),x:(()=>{const c=p.challenges||{};return{cw:c.controlWardsPlaced??p.visionWardsBoughtInGame??0,pk:c.pickKillWithAlly||0,sv:c.saveAllyFromDeath||0,hr:c.riftHeraldTakedowns||0,dr:c.dragonTakedowns||0,ba:c.baronTakedowns||0,gr:c.voidMonsterKill||0,st:c.epicMonsterSteals??p.objectivesStolen??0,mc:c.maxCsAdvantageOnLaneOpponent||0,fb:p.firstBloodKill?1:0,xp:p.champExperience||0}})(),sc:[p.spell1Casts,p.spell2Casts,p.spell3Casts,p.spell4Casts,p.summoner1Casts,p.summoner2Casts],rn:(p.perks&&p.perks.styles||[]).map(x=>[x.style,(x.selections||[]).map(y=>y.perk)]),sh:p.perks&&p.perks.statPerks?[p.perks.statPerks.offense,p.perks.statPerks.flex,p.perks.statPerks.defense]:null}));
   const tm=(i.teams||[]).map(t=>{const o=t.objectives||{};const g=x=>o[x]?.kills||0;return{id:t.teamId,w:t.win,gr:(o.horde||o.atakhan)?g('horde')+g('atakhan'):null,k:g('champion'),tw:g('tower'),dr:g('dragon'),ba:g('baron'),hr:g('riftHerald'),inh:g('inhibitor')}});
   return{id:full.metadata.matchId,q:i.queueId,end:i.gameEndTimestamp||i.gameStartTimestamp,dur:i.gameEndTimestamp?i.gameDuration:Math.round(i.gameDuration/1000),parts,teams:tm};
 }
@@ -1140,12 +1155,28 @@ function agg(ms){
   return r;
 }
 /* own "impact" ranking among the 10 players (not Riot's score) */
+/* ---------- transparent points score (weights calibrated on the reference sample) ---------- */
+const SBASE=21,SMAX={g:40,v:5,o:14,t:7,s:12};
+function scoreOf(m,p){
+  if(p._sc&&p._sc.m===m)return p._sc;
+  const P=m.parts,mn=Math.max(1,m.dur/60),tp=P.filter(x=>x.t===p.t),tk=tp.reduce((q,x)=>q+x.k,0),tdt=tp.reduce((q,x)=>q+x.dt,0)||1,tdm=tp.reduce((q,x)=>q+x.dm,0)||1;
+  const opp=p.r!=='NONE'?P.find(x=>x.t!==p.t&&x.r===p.r):null,x=p.x||null,ox=opp&&opp.x||null,cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  const R=(l,val,pts)=>({l,val,pts:pts==null?null:pts});
+  const kp=tk?(p.k+p.a)/tk*100:0,sup=p.r==='UTILITY';
+  const G=[R('Kills',p.k,.8*p.k),R('Deaths',p.d,-8.8/7*p.d),R('Assists',p.a,.9*p.a),R('CS/min',(p.cs/mn).toFixed(1),cl(((p.cs/mn)-5)*1.2,0,6)),R('Gold/min',(p.g/mn).toFixed(1),p.g/mn*.0094),R('DMG/min',(p.dm/mn).toFixed(1),p.dm/mn*.0046),R('Vision/min',(p.v/mn).toFixed(1),p.v/mn*1.91),R('First blood',x?x.fb:'–',x?x.fb*2:null)];
+  const V=opp?[R('XP diff',x&&ox?p.x.xp-ox.xp:'–',x&&ox?(x.xp-ox.xp)*.0012:null),R('Gold diff',p.g-opp.g,(p.g-opp.g)*.0016),R('Vision diff',((p.v-opp.v)/mn).toFixed(1),(p.v-opp.v)/mn*2.5),R('Max CS diff',x?x.mc:'–',x?Math.max(0,x.mc-10)*.1:null)]:[];
+  const O=[R('Rift Herald',x?x.hr:'–',x?x.hr*3:null),R('Dragons',x?x.dr:'–',x?x.dr*2:null),R('Barons',x?x.ba:'–',x?x.ba*2:null),R('Grubs',x?x.gr:'–',x?x.gr:null),R('Damage to objectives',p.ob,cl((p.ob-5000)*.0004,0,4)),R('Epic monster steals',x?x.st:'–',x?x.st*3:null)];
+  const T=[R('Kill participation',Math.round(kp),kp*.082),R('Damage taken %',(p.dt/tdt*100).toFixed(1),p.dt/tdt*100*.058),R('Damage dealt %',(p.dm/tdm*100).toFixed(1),p.dm/tdm*100*.052)];
+  const S=sup?[R('Control wards placed',x?x.cw:'–',x?x.cw*.6:null),R('Wards killed',p.wk,p.wk*.4),R('Wards placed',p.wp,p.wp*.146),R('Pick kill with ally',x?x.pk:'–',x?x.pk*.16:null),R('Save ally from death',x?x.sv:'–',x?x.sv:null)]:[];
+  const grp=(k,t,rows)=>{const sum=rows.reduce((q,r)=>q+(r.pts||0),0);const ra=sum/SMAX[k];return{k,t,rows,sum,g:ra>=1?'S':ra>=.8?'A':ra>=.55?'B':ra>=.35?'C':'D'}};
+  const groups=[grp('g','Global',G),...(opp?[grp('v','vs Opponent',V)]:[]),grp('o','Objectives',O),grp('t','Team',T),...(sup?[grp('s','Support',S)]:[])];
+  const total=cl(SBASE+groups.reduce((q,g)=>q+g.sum,0),0,100);
+  const o={m,groups,total,opp};Object.defineProperty(p,'_sc',{value:o,enumerable:false,configurable:true,writable:true});return o;
+}
 function impact(m){
   if(m._imp)return m._imp;
-  const P=m.parts,mx=f=>Math.max(1,...P.map(f));const tk={};P.forEach(p=>tk[p.t]=(tk[p.t]||0)+p.k);
-  const md=mx(p=>p.dm),mg=mx(p=>p.g),mv=mx(p=>p.v);
-  const sc=p=>.3*p.dm/md+.25*((p.k+p.a)/Math.max(1,tk[p.t]))+.15*p.g/mg+.1*p.v/mv+.2*(1/(1+p.d))*(1+Math.min(p.k+p.a,15)/15);
-  const s=[...P].sort((a,b)=>sc(b)-sc(a));const o={},sv={},top=sc(s[0])||1;s.forEach((p,i)=>{o[p.pid]=i+1;sv[p.pid]=Math.max(0,Math.round(sc(p)/top*100))});
+  const P=m.parts,sc=p=>scoreOf(m,p).total;
+  const s=[...P].sort((a,b)=>sc(b)-sc(a));const o={},sv={};s.forEach((p,i)=>{o[p.pid]=i+1;sv[p.pid]=Math.round(sc(p))});
   Object.defineProperty(m,'_imp',{value:o,enumerable:false});Object.defineProperty(m,'_impS',{value:sv,enumerable:false});return o;
 }
 
@@ -1379,14 +1410,37 @@ function hourChart(ms){
   b.forEach((x,i)=>{const cx=L+i*bw+bw/2;
     if(day||ses||i%3===0)g+=`<text x="${cx}" y="${H-3}" text-anchor="middle">${lab?lab[i]:i+'h'}</text>`;
     if(!x.t)return;const wr=x.w/x.t*100,h=Math.max(2,(H-B-T)*wr/100),c=wr>=60?'#6FC98D':wr>=50?'#E0B15C':'#E2827A',f=ses?.8:.6;
-    const tt=ses?`${lab[i]} game${i?'s':''}/session · ${Math.round(wr)}% · ${x.s} session${x.s>1?'s':''} · ${x.t} games`:`${lab?lab[i]:i+'h'} · ${Math.round(wr)}% · ${x.t} games`;
-    g+=`<rect x="${cx-bw*f/2}" y="${H-B-h}" width="${bw*f}" height="${h}" rx="${ses?3:1.5}" fill="${c}" opacity=".85"><title>${tt}</title></rect>`});
+    const full=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],ti=ses?`${lab[i]} game${i?'s':''}/session`:day?full[i]:i+'h',mu=ses?`${x.s} session${x.s>1?'s':''} · ${x.t} games`:`${x.t} game${x.t>1?'s':''}`;
+    g+=`<rect x="${cx-bw*f/2}" y="${H-B-h}" width="${bw*f}" height="${h}" rx="${ses?3:1.5}" fill="${c}" opacity=".85"></rect><rect x="${cx-bw/2}" y="${T}" width="${bw}" height="${H-B-T}" fill="transparent" data-wr="${ti}|${x.w}|${x.t-x.w}|${Math.round(wr)}|${mu}"></rect>`});
   return `<div style="padding:0 10px 10px"><svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg></div>`;
 }
 function streaks(ms){let bw=0,bl=0,cw=0,cl=0;[...ms].reverse().filter(m=>!isRemake(m)).forEach(m=>{if(me(m).w){cw++;cl=0}else{cl++;cw=0}bw=Math.max(bw,cw);bl=Math.max(bl,cl)});return[bw,bl]}
 /* own performance score (Riot gives no placement/MVP): rank of the player among the 10 */
 function teamBest(m,p){const I=impact(m);return !m.parts.some(x=>x.t===p.t&&I[x.pid]<I[p.pid])}
 function placeOf(m){const p=me(m);if(!p||!m.parts||m.parts.length<2)return null;return{place:impact(m)[p.pid],w:p.w,best:teamBest(m,p)}}
+
+let SCT='g',SCQ=null;
+const GCOL={S:'#b79bff',A:'#8fd8ff',B:'#8fd68f',C:'#e0b15c',D:'#8a8a94'};
+function showScore(id,pid){const m=M.get(id)||CPM.get(id);if(!m)return;SCQ={m,pid};SCT='g';let d=$('#scdlg');if(!d){d=document.createElement('div');d.id='scdlg';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d)d.hidden=true})}d.hidden=false;drawScore()}
+function drawScore(){
+  const d=$('#scdlg');if(!d||!SCQ)return;const {m,pid}=SCQ,p=m.parts.find(x=>x.pid===pid);if(!p)return;const sc=scoreOf(m,p);
+  const g=sc.groups.find(x=>x.k===SCT)||sc.groups[0];if(g.k!==SCT)SCT=g.k;
+  const f=v=>v==null?'<span class="sc-z">n/a</span>':`<span class="${Math.abs(v)<.05?'sc-z':v>0?'sc-p':'sc-n'}">${Math.abs(v)<.05?'0':(Math.round(v*10)/10)}</span>`;
+  const oppH=g.k==='v'&&sc.opp?`<img class="sc-op" src="${cimg(sc.opp.c)}" alt=""><div class="sc-vs">VS</div>`:'';
+  const miss=g.rows.some(r=>r.pts==null)?'<div class="sc-nt">Some values were not stored for this older game, so they count as 0.</div>':'';
+  d.innerHTML=`<div class="sc-box"><button class="sc-x" data-act="scx">✕</button><h3>Score</h3><div class="sc-top"><img src="${cimg(p.c)}" alt=""><b>${sc.total.toFixed(2)}</b></div>
+   <div class="sc-tabs">${sc.groups.map(x=>`<button class="${x.k===g.k?'on':''}" data-act="sctab" data-k="${x.k}">${x.t}</button>`).join('')}</div>
+   <div class="sc-pn"><h4>${g.t}</h4><div class="sc-g" style="color:${GCOL[g.g]}">${g.g}</div>${oppH}
+   <div class="sc-h"><span>YOUR STATS</span><span>POINTS</span></div>${g.rows.map(r=>`<div class="sc-r"><b>${r.val}</b><span>${r.l}</span>${f(r.pts)}</div>`).join('')}${miss}</div>
+   <div class="sc-ft">Base ${SBASE} + points of all groups = ${sc.total.toFixed(2)} (max 100)</div></div>`;
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=$('#scdlg');if(d)d.hidden=true}});
+(function(){let tip=null;const el=()=>tip||(tip=Object.assign(document.createElement('div'),{id:'wrtip'}),document.body.appendChild(tip),tip);
+  document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('[data-wr]');if(!t){if(tip)tip.hidden=true;return}
+    const [ti,w,l,wr,mu]=t.dataset.wr.split('|');const c=wr>=60?'#6FC98D':wr>=50?'#E0B15C':'#E2827A';
+    const h=el();h.innerHTML=`<b>${ti}</b><div class="wt-wl"><span style="color:#6FC98D">${w}W</span> <span style="color:#E2827A">${l}L</span></div><div class="wt-p" style="color:${c}">${wr}%</div><small>${mu}</small>`;h.hidden=false;h.dataset.t=1});
+  document.addEventListener('mousemove',e=>{if(!tip||tip.hidden)return;const w=tip.offsetWidth,hh=tip.offsetHeight;let x=e.clientX+14,y=e.clientY-hh-10;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y<8)y=e.clientY+16;tip.style.left=x+'px';tip.style.top=y+'px'});
+  document.addEventListener('scroll',()=>{if(tip)tip.hidden=true},true)})();
 function stripHTML(ms){
   let g=ms.filter(m=>!isRemake(m));if(SUMF.mode==='last')g=g.slice(0,SUMF.n);
   const n=g.length;let k=0,d=0,a=0,w=0,pl=0,pn=0,mvp=0,ace=0;const ch={};
@@ -1440,7 +1494,7 @@ function vOverview(){
   // role winrates
   const rs={};g.forEach(m=>{const p=me(m);if(ROLES[p.r]&&p.r!=='NONE'){(rs[p.r]??={w:0,t:0}).t++;rs[p.r].w+=p.w?1:0}});
   const roleList=ROLE_ORDER.filter(r=>rs[r]).map(r=>{const {w,t}=rs[r],wr=Math.round(w/t*100),c=wr>=60?'var(--win-color)':wr>=50?'#E0B15C':'var(--loss-color)';
-    return `<div style="display:flex;align-items:center;gap:10px;padding:7px 12px;border-bottom:1px solid var(--border)"><span style="font-size:11px;font-weight:600;color:var(--text-muted);width:52px;flex-shrink:0">${ROLES[r]}</span>
+    return `<div data-wr="${ROLES[r]}|${w}|${t-w}|${wr}|${t} game${t>1?'s':''}" style="display:flex;align-items:center;gap:10px;padding:7px 12px;border-bottom:1px solid var(--border)"><span style="font-size:11px;font-weight:600;color:var(--text-muted);width:52px;flex-shrink:0">${ROLES[r]}</span>
      <div style="flex:1;height:5px;background:var(--border-light);border-radius:3px;overflow:hidden"><div style="width:${wr}%;height:100%;background:${c};border-radius:3px"></div></div>
      <span style="font-size:12px;font-weight:700;color:${c};width:34px;text-align:right;font-family:'Rajdhani',sans-serif">${wr}%</span><span style="font-size:10px;color:var(--text-dark);width:44px;text-align:right">${w}W/${t-w}L</span></div>`}).join('')||'<div class="empty sm">Role data needs ranked games</div>';
   const cpSrc=[...list(),...[...CPM.values()].filter(m=>m&&!M.has(m.id))].filter(m=>qgroup(m.q)===CPQ);
@@ -1508,7 +1562,7 @@ function cardHTML(m){
    <div class="m2-r">${pkImg(p.ks)}${sty}${sp(p.sp[0])}${sp(p.sp[1])}</div>
    <div class="m2-i">${itemsOrd(p.it).map(i=>i?`<img src="${iimg(i)}" title="${itemTitle(i)}" alt="">`:'<i></i>').join('')}</div>
    <div class="m2-v">${opp?`<span>VS</span><img src="${cimg(opp.c)}" alt="" title="${esc(opp.c)}">${orb(opp)}`:''}</div>
-   <div class="m2-sc" title="Our own per-game score (not from Riot)"><div class="m2-st"><b style="color:${col}">${scv}</b><small>${ord(imp)}</small></div><svg viewBox="0 0 44 44" width="40" height="40"><circle cx="22" cy="22" r="17" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/><circle cx="22" cy="22" r="17" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C*scv/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 22 22)"/></svg></div>
+   <div class="m2-sc" data-act="score" data-id="${m.id}" data-p="${p.pid}" title="Click for the score breakdown"><div class="m2-st"><b style="color:${col}">${scv}</b><small>${ord(imp)}</small></div><svg viewBox="0 0 44 44" width="40" height="40"><circle cx="22" cy="22" r="17" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/><circle cx="22" cy="22" r="17" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C*scv/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 22 22)"/></svg></div>
    <div class="m2-x"><span class="mc-chev ${open?'open':''}" style="pointer-events:none">${IC.chev}</span></div>
   </div>${open?detailHTML(m):''}</div>`;
 }
@@ -1613,7 +1667,7 @@ function detailHTML(m){
          <span class="dg-s"><b>${kp}%</b><small>KP</small></span>
          <span class="dg-s"><b>${p.r==='UTILITY'?(p.v/mn).toFixed(1):(p.cs/mn).toFixed(1)}</b><small>${p.r==='UTILITY'?'vision':'CS/min'}</small></span>
          <span class="dg-d"><span class="dg-bar"><i class="${p.dm===maxD?'top':''}" style="width:${Math.round(p.dm/maxD*100)}%"></i></span><small>${fmtK(p.dm)} (${Math.round(p.dm/mn)} /m)</small></span>
-         <span class="dg-sc" style="color:${scCol(sc)}">${sc}</span></div>`}).join('');
+         <span class="dg-sc" data-act="score" data-id="${m.id}" data-p="${p.pid}" style="color:${scCol(sc)}" title="Click for the score breakdown">${sc}</span></div>`}).join('');
     }
   }else if(tab==='details'){
     const mine=P.find(x=>x.puuid===ctx.puuid),sel=DSEL.get(m.id)||mine.pid,p=P.find(x=>x.pid===sel)||mine,mn=m.dur/60;
@@ -1769,6 +1823,8 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
   if(a==='tab'){tab=t.dataset.tab;renderView();scrollTo(0,0)}
   else if(a==='toggle'){const id=t.dataset.id;if(OPEN.has(id))OPEN.delete(id);else{OPEN.add(id);const mm=M.get(id);if(mm)setTimeout(()=>ensureRanks(mm),50)}const y=scrollY;renderView();scrollTo(0,y)}
+  else if(a==='sctab'){e.stopPropagation();SCT=t.dataset.k;drawScore()}
+  else if(a==='scx'){e.stopPropagation();$('#scdlg').hidden=true}
   else if(a==='tl'){loadTL(t.dataset.id)}
   else if(a==='load'){loadBatch(+t.dataset.n)}
   else if(a==='refresh'){refresh()}
@@ -1781,6 +1837,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
  if(a==='role'){F.role=t.dataset.role;renderView()}
  else if(a==='grp'){GRP=t.dataset.g;renderView()}
  else if(a==='dtab'){e.stopPropagation();DT.set(t.dataset.id,t.dataset.t);const y=scrollY;renderView();scrollTo(0,y);const mm=M.get(t.dataset.id);if(mm)ensureTab(mm,t.dataset.t)}
+ else if(a==='score'){e.stopPropagation();showScore(t.dataset.id,+t.dataset.p)}
  else if(a==='dsel'){e.stopPropagation();DSEL.set(t.dataset.id,+t.dataset.p);const y=scrollY;renderView();scrollTo(0,y)}
  else if(a==='copyid'){e.stopPropagation();const id=t.dataset.id;(navigator.clipboard?navigator.clipboard.writeText(id):Promise.reject()).then(()=>note('Match ID copied: '+id,2500)).catch(()=>note(id,6000))}
  else if(a==='cpq'){CPQ=t.dataset.q;CPALL=false;renderView()}
