@@ -762,6 +762,15 @@ header{display:block;padding:0}
 .rp-i{width:22px;height:22px;object-fit:contain;opacity:.9}.rp-n{flex:1;display:flex;flex-direction:column;line-height:1.2}.rp-n b{font-size:14px;font-weight:700}.rp-n small,.rp-w small{font-size:11px;color:var(--text-muted)}
 .rp-w{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}.rp-w b{font-size:16px;font-weight:800}.rp-w em{font-style:normal;font-size:10px;font-weight:700;opacity:.8}
 .st2-row{justify-content:space-evenly!important;flex-wrap:nowrap!important;gap:8px!important;margin:0 -14px}.st2-cs{min-width:0!important}.st2-k,.st2-p{min-width:0!important}.st2-kv{font-size:34px!important}.st2-pv{font-size:28px!important;color:#fff}.st2-gw{width:112px!important;height:62px!important}.st2-g svg{width:112px!important}.st2-gp b{font-size:21px!important}
+.hc-r{position:relative}
+.fpop{position:absolute;right:0;top:calc(100% + 6px);z-index:300;width:360px;background:#14141a;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:14px;box-shadow:0 14px 40px rgba(0,0,0,.55);text-align:left}
+.fp-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.fp-h b{font-size:12px;letter-spacing:.5px;color:#a9aef2}.fp-h button{background:none;border:0;color:var(--text-muted);font-size:12px;cursor:pointer}
+.fp-l{font-size:11px;font-weight:600;color:var(--text-muted);margin:10px 0 5px}
+.fp-q{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.fp-q button,.fp-s button{background:#1f1f28;border:1px solid rgba(255,255,255,.06);border-radius:8px;color:var(--text-main);padding:8px 4px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+.fp-q button.on,.fp-s button.on{background:#3a3a4a;border-color:rgba(255,255,255,.25);color:#fff}
+.fp-s{display:grid;grid-template-columns:repeat(3,1fr)}.fp-s button{border-radius:0}.fp-s button:first-child{border-radius:8px 0 0 8px}.fp-s button:last-child{border-radius:0 8px 8px 0}
+.fp-m{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;color:var(--text-muted)}
+.fsel2{background:#1f1f28;border:1px solid rgba(255,255,255,.06);border-radius:8px;color:var(--text-main);padding:8px 8px;font-size:12px;font-family:inherit;width:100%}
 </style>
 </head>
 <body>
@@ -788,7 +797,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.54</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.55</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -801,7 +810,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const CDN='https://ddragon.leagueoflegends.com/cdn/';
 let DD='15.1.1';const DATA={champ:{},spell:{},perk:{},style:{},item:{}};
 let ctx=null,ids=[],M=new Map(),OPEN=new Set(),TL=new Map(),tab='overview',liveData=null,mastData=null,loading=false;
-const F={q:'solo',role:'all',res:'all',champ:'all'};
+const F={q:'solo',role:'all',res:'all',champ:'all',sc:'all',opp:'all'};
 let SORT={k:'n',dir:-1};
 
 /* ---------- notes ---------- */
@@ -1037,7 +1046,7 @@ const itemTitle=i=>esc(DATA.item[i]?.name||'Item '+i);
 /* ---------- helpers ---------- */
 const QN={420:'Ranked Solo',440:'Ranked Flex',400:'Normal Draft',430:'Normal Blind',450:'ARAM',490:'Quickplay',700:'Clash',900:'URF',1700:'Arena',1900:'URF',2400:'ARAM Mayhem',480:'Swiftplay'};
 const qname=q=>QN[q]||'Queue '+q;
-const qgroup=q=>q===420?'solo':q===440?'flex':[400,430,490,480].includes(q)?'normal':[450,2400].includes(q)?'aram':'other';
+const qgroup=q=>q===420?'solo':q===440?'flex':[400,430,490,480].includes(q)?'normal':[450,2400].includes(q)?'aram':[700,720].includes(q)?'5s':'other';
 const ROLES={TOP:'Top',JUNGLE:'Jungle',MIDDLE:'Mid',BOTTOM:'ADC',UTILITY:'Support',NONE:'Other'};
 const ROLE_ORDER=['TOP','JUNGLE','MIDDLE','BOTTOM','UTILITY'];
 const ago=t=>{const m=(Date.now()-t)/6e4;return m<60?Math.max(1,Math.round(m))+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
@@ -1160,7 +1169,10 @@ function filtered(){
     if(F.q!=='all'&&qgroup(m.q)!==F.q)return false;
     if(F.role!=='all'&&p.r!==F.role)return false;
     if(F.res==='w'&&!p.w)return false;if(F.res==='l'&&(p.w||isRemake(m)))return false;
-    if(F.champ!=='all'&&p.c!==F.champ)return false;return true})
+    if(F.champ!=='all'&&p.c!==F.champ)return false;
+    if(F.sc!=='all'){impact(m);const v=m._impS[p.pid];if(F.sc==='100'?v<100:v<=+F.sc)return false}
+    if(F.opp!=='all'){const o=p.r!=='NONE'?m.parts.find(x=>x.t!==p.t&&x.r===p.r):null;if(!o||o.c!==F.opp)return false}
+    return true})
 }
 function agg(ms){
   const r={n:0,w:0,k:0,d:0,a:0,cs:0,dur:0,kp:0,dm:0,g:0,v:0};
@@ -1236,8 +1248,8 @@ function renderProfile(){
     <div class="pbtns"><button class="pbtn" data-act="refresh"><i class="dot"></i>Update now</button>${isOwnAcct()?'':`<button class="pbtn" data-act="favpick">${isFol()?'★ Favourite':'☆ Favourite'}</button>`}<span class="pinfo" title="Games loaded from Riot (limit: 100 requests / 2 min)">${M.size}/${ids.length} games · ${ago(ctx.fetched)}</span></div></div>`;
   renderAccts();
 }
-const TABS=[['overview','Overview'],['champions','Champions'],['roles','Teammates'],['mastery','Mastery'],['live','Live game']];
-function renderTabs(){$('#tabs').innerHTML=TABS.map(([k,n])=>`<div class="pn ${k===tab?'on':''}" data-act="tab" data-tab="${k}">${n}</div>`).join('')}
+const TABS=[['overview','Overview'],['champions','Champions'],['mastery','Mastery']];
+function renderTabs(){if(!TABS.some(t=>t[0]===tab))tab='overview';$('#tabs').innerHTML=TABS.map(([k,n])=>`<div class="pn ${k===tab?'on':''}" data-act="tab" data-tab="${k}">${n}</div>`).join('')}
 function filterBar(){
   const champs=[...new Set(list().map(m=>me(m)?.c).filter(Boolean))].sort();
   const sel=(k,o)=>`<select class="fselect" data-f="${k}" style="width:auto">${o.map(([v,l])=>`<option value="${v}" ${F[k]===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
@@ -1470,6 +1482,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=$('#scdlg')
     const h=el();h.innerHTML=`<b>${ti}</b><div class="wt-wl"><span style="color:#6FC98D">${w}W</span> <span style="color:#E2827A">${l}L</span></div><div class="wt-p" style="color:${c}">${wr}%</div><small>${mu}</small>`;h.hidden=false;h.dataset.t=1});
   document.addEventListener('mousemove',e=>{if(!tip||tip.hidden)return;const w=tip.offsetWidth,hh=tip.offsetHeight;let x=e.clientX+14,y=e.clientY-hh-10;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y<8)y=e.clientY+16;tip.style.left=x+'px';tip.style.top=y+'px'});
   document.addEventListener('scroll',()=>{if(tip)tip.hidden=true},true)})();
+function fpopHTML(champs,opps){
+  const qb=([v,l])=>`<button class="${F.q===v?'on':''}" data-act="fq" data-v="${v}">${l}</button>`;
+  const sb=([v,l])=>`<button class="${F.sc===v?'on':''}" data-act="fsc" data-v="${v}">${l}</button>`;
+  const dd=(k,ph,arr)=>`<select class="fsel2" data-f="${k}"><option value="all">${ph}</option>${arr.map(c=>`<option value="${esc(c)}" ${F[k]===c?'selected':''}>${esc(c)}</option>`).join('')}</select>`;
+  return `<div class="fpop"><div class="fp-h"><b>FILTERS</b><button data-act="freset">Reset</button></div>
+   <div class="fp-l">Queue</div><div class="fp-q">${[['all','All'],['solo','Solo'],['flex','Flex'],['5s','5s'],['normal','Normal']].map(qb).join('')}</div>
+   <div class="fp-l">Score</div><div class="fp-s">${[['50','> 50'],['75','> 75'],['100','= 100']].map(sb).join('')}</div>
+   <div class="fp-l">Matchup</div><div class="fp-m">${dd('champ','Champion',champs)}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M9.5 17.5L21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2"/></svg>${dd('opp','Opponent',opps)}</div></div>`}
 function stripHTML(ms){
   let g=ms.filter(m=>!isRemake(m));if(SUMF.mode==='last')g=g.slice(0,SUMF.n);
   const n=g.length;let k=0,d=0,a=0,w=0,pl=0,pn=0,mvp=0,ace=0;const ch={};
@@ -1530,6 +1550,7 @@ function vOverview(){
   const tops=cpAll.slice(0,CPALL?999:6).map(c=>{const wr=c.w/c.n*100,kr=klr(c.k,c.d,c.a);
     return `<div class="cpf"><img src="${cimg(c.c)}" alt=""><div class="cpf-m"><b>${esc(c.c)}</b><small>${fmtR(kr)} KDA · ${c.dur?(c.v/c.dur).toFixed(1):'0.0'} VS/m</small></div><div class="cpf-r"><b style="color:${wrCol(wr)}">${wr.toFixed(1)}%<span>WR</span></b><small>${c.w}W - ${c.n-c.w}L</small></div></div>`}).join('')||'<div class="empty">No games</div>';
   const champs=[...new Set(list().map(m=>me(m)?.c).filter(Boolean))].sort();
+  const oppList=[...new Set(list().map(m=>{const p=me(m);const o=p&&p.r!=='NONE'?m.parts.find(x=>x.t!==p.t&&x.r===p.r):null;return o&&o.c}).filter(Boolean))].sort();
   const sel=(k,o)=>`<select class="fselect" data-f="${k}" style="width:auto">${o.map(([v,l])=>`<option value="${v}" ${F[k]===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
   const rb=(r,t)=>`<button class="r-btn ${F.role===r?'active':''}" data-act="role" data-role="${r}" title="${t}">${r==='all'?`<img class="role-icon" src="${CD}rcp-fe-lol-clash/global/default/assets/images/position-selector/positions/icon-position-fill.png" width="22" height="22" alt="" onerror="this.outerHTML='${t}'">`:`<img class="role-icon" src="${roleImg(r)}" width="22" height="22" alt="${t}" onerror="this.outerHTML='${t[0]}'">`}</button>`;
   const days=dayGroups(ms).map(gr=>dayHeader(gr)+gr.ms.map(cardHTML).join('')).join('');
@@ -1553,8 +1574,8 @@ function vOverview(){
    ${stripHTML(ms)}
    <div class="history-controls"><div class="role-filters">${rb('all','All')}${ROLE_ORDER.map(r=>rb(r,ROLES[r])).join('')}</div>
     <div class="seg">${[['day','Day'],['session','Session'],['none','None']].map(([v,l])=>`<button data-act="grp" data-g="${v}" class="${GRP===v?'on':''}">${l}</button>`).join('')}</div>
-    <div class="hc-r">${F.q!=='all'?`<span class="qchip">${({solo:'Solo',flex:'Flex',normal:'Normal',aram:'ARAM',other:'Other'})[F.q]}<button data-act="qclear" title="All queues">✕</button></span>`:'<span class="qchip">All queues</span>'}<button class="fbtn" data-act="filt"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters${(F.q!=='all'?1:0)+(F.res!=='all'?1:0)+(F.champ!=='all'?1:0)?`<em>${(F.q!=='all'?1:0)+(F.res!=='all'?1:0)+(F.champ!=='all'?1:0)}</em>`:''}</button></div></div>
-   ${FILTO?`<div class="hist-sel fp">${sel('q',[['all','All queues'],['solo','Ranked Solo'],['flex','Ranked Flex'],['normal','Normal'],['aram','ARAM'],['other','Other']])}${sel('res',[['all','Win + Loss'],['w','Wins'],['l','Losses']])}${sel('champ',[['all','All champions'],...champs.map(c=>[c,c])])}</div>`:''}
+    <div class="hc-r">${F.q!=='all'?`<span class="qchip">${({solo:'Solo',flex:'Flex',normal:'Normal','5s':'5s',aram:'ARAM',other:'Other'})[F.q]}<button data-act="qclear" title="All queues">✕</button></span>`:'<span class="qchip">All queues</span>'}<button class="fbtn" data-act="filt"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters${(F.q!=='all'?1:0)+(F.res!=='all'?1:0)+(F.champ!=='all'?1:0)+(F.sc!=='all'?1:0)+(F.opp!=='all'?1:0)?`<em>${(F.q!=='all'?1:0)+(F.res!=='all'?1:0)+(F.champ!=='all'?1:0)+(F.sc!=='all'?1:0)+(F.opp!=='all'?1:0)}</em>`:''}</button></div></div>
+   ${FILTO?fpopHTML(champs,oppList):''}
    <div id="match-history-list">${days||'<div class="empty">No games match these filters</div>'}</div>
    ${loadBar()}
   </div></div>`;
@@ -1872,7 +1893,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
  else if(a==='cpless'){CPALL=false;renderView()}
  else if(a==='cpmore'){cpMore()}
  else if(a==='qclear'){F.q='all';renderView()}
- else if(a==='filt'){FILTO=!FILTO;renderView()}
+ else if(a==='filt'){e.stopPropagation();FILTO=!FILTO;renderView()}
+ else if(a==='fq'){F.q=t.dataset.v;renderView()}
+ else if(a==='fsc'){F.sc=F.sc===t.dataset.v?'all':t.dataset.v;renderView()}
+ else if(a==='freset'){F.q='all';F.sc='all';F.champ='all';F.opp='all';F.res='all';renderView()}
  else if(a==='acct'){if(e.target.closest('select'))return;$('#folmenu').hidden=true;$('#lbpanel').hidden=true;$('#favpick').hidden=true;openAcct(t.dataset.id,t.dataset.reg)}
  else if(a==='folmenu'){e.stopPropagation();const m=$('#folmenu');$('#favpick').hidden=true;$('#lbpanel').hidden=true;if(!m.hidden){m.hidden=true}else{showFolMenu(t);m.hidden=false;lbRefresh().then(paintFav)}}
  else if(a==='favrm'){e.stopPropagation();setAcct(t.dataset.id,t.dataset.reg,{rm:1,cat:''});$('#favpick').hidden=true;renderAccts();if(!$('#folmenu').hidden)showFolMenu($('.pt.fol:not(.lbi)'));if(ctx)renderProfile()}
@@ -1896,6 +1920,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
 document.addEventListener('change',e=>{if(e.target.id==='minfile'&&e.target.files[0]){importMinary(e.target.files[0]);e.target.value=''}});
 document.addEventListener('change',e=>{if(e.target.id==='sumn'){SUMF={mode:'last',n:Math.max(1,+e.target.value||40)};renderView()}});
 document.addEventListener('change',e=>{const k=e.target.dataset.f;if(k){F[k]=e.target.value;renderView()}});
+document.addEventListener('click',e=>{if(FILTO&&!e.composedPath().some(n=>n.matches&&n.matches('.fpop,[data-act=filt]'))){FILTO=false;renderView()}});
 document.addEventListener('click',e=>{const pth=e.composedPath(),has=sel=>pth.some(n=>n.matches&&n.matches(sel));if(!has('#folmenu,.pt.fol'))$('#folmenu').hidden=true;if(!has('#favpick,[data-act=favpick]'))$('#favpick').hidden=true;if(!has('#lbpanel,.pt.lbi'))$('#lbpanel').hidden=true});
 document.addEventListener('input',e=>{if(e.target.id==='lbq')paintLB();if(e.target.id==='fvq')paintFav()});
 document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('fm-mv')){setAcct(e.target.dataset.id,e.target.dataset.reg,{cat:e.target.value});showFolMenu($('.pt.fol:not(.lbi)'))}});
