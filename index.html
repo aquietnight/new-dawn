@@ -647,7 +647,7 @@ function lpSeries(){
   const mn=getMin();let pts=[];
   if(mn&&mn.games.length){pts.push({v:mn.init,t:mn.games[0].ts-1});mn.games.forEach(g=>pts.push({v:g.v,t:g.ts,lp:g.lp,w:g.w,c:g.c,min:1}))}
   (cache.get('auto_'+ctx.puuid)||[]).forEach(r=>pts.push({v:r.v,t:r.t,lp:r.d,w:r.d>=0,auto:1,n:(r.ids||[]).length}));
-  return pts;
+  return pts.sort((a,b)=>a.t-b.t);
 }
 /* Auto-tracking: on every visit compare current LP with the last known point and give the change to the new ranked solo games */
 function trackLP(){
@@ -809,7 +809,8 @@ function vOverview(){
      <div style="text-align:center"><div class="sbi-val">${g.length}</div><div class="sbi-lbl">Games</div></div><div style="width:1px;height:30px;background:var(--border)"></div>
      <div style="text-align:center"><div class="sbi-val" style="color:var(--win-color)">${ws}</div><div class="sbi-lbl">Win max</div></div><div style="width:1px;height:30px;background:var(--border)"></div>
      <div style="text-align:center"><div class="sbi-val" style="color:var(--loss-color)">${ls}</div><div class="sbi-lbl">Lose max</div></div></div>
-    <div style="height:1px;background:var(--border);margin:0 12px"></div>
+   </div>
+   <div class="card flush">
     <div class="card-header"><div>Stats par heure</div><div style="display:flex;gap:4px"><button class="lpbtn ${HMODE==='wr'?'on':''}" data-act="hmode" data-m="wr">WR%</button><button class="lpbtn ${HMODE==='day'?'on':''}" data-act="hmode" data-m="day">Jour</button></div></div>
     ${hourChart(ms)}
     <div style="height:1px;background:var(--border);margin:0 12px"></div>
