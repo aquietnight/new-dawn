@@ -816,7 +816,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.64</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.65</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -1611,8 +1611,7 @@ function vOverview(){
    ${stripHTML(ms)}
    <div class="history-controls"><div class="role-filters">${rb('all','All')}${ROLE_ORDER.map(r=>rb(r,ROLES[r])).join('')}</div>
     <div class="seg">${[['day','Day'],['session','Session'],['none','None']].map(([v,l])=>`<button data-act="grp" data-g="${v}" class="${GRP===v?'on':''}">${l}</button>`).join('')}</div>
-    <div class="hc-r">${F.q!=='all'?`<span class="qchip">${({solo:'Solo',flex:'Flex',normal:'Normal','5s':'5s',aram:'ARAM',other:'Other'})[F.q]}<button data-act="qclear" title="All queues">✕</button></span>`:'<span class="qchip">All queues</span>'}<button class="fbtn" data-act="filt"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters${(F.q!=='all'?1:0)+(F.res!=='all'?1:0)+(F.champ!=='all'?1:0)+(F.sc!=='all'?1:0)+(F.opp!=='all'?1:0)?`<em>${(F.q!=='all'?1:0)+(F.res!=='all'?1:0)+(F.champ!=='all'?1:0)+(F.sc!=='all'?1:0)+(F.opp!=='all'?1:0)}</em>`:''}</button></div></div>
-   ${FILTO?fpopHTML(champs,oppList):''}
+    <div class="hc-r">${F.q!=='all'?`<span class="qchip">${({solo:'Solo',flex:'Flex',normal:'Normal','5s':'5s',aram:'ARAM',other:'Other'})[F.q]}<button data-act="qclear" title="All queues">✕</button></span>`:'<span class="qchip">All queues</span>'}<button class="fbtn" data-act="filt"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters${(F.q!=='all'?1:0)+(F.res!=='all'?1:0)+(F.champ!=='all'?1:0)+(F.sc!=='all'?1:0)+(F.opp!=='all'?1:0)?`<em>${(F.q!=='all'?1:0)+(F.res!=='all'?1:0)+(F.champ!=='all'?1:0)+(F.sc!=='all'?1:0)+(F.opp!=='all'?1:0)}</em>`:''}</button>${FILTO?fpopHTML(champs,oppList):''}</div></div>
    <div id="match-history-list">${days||'<div class="empty">No games match these filters</div>'}</div>
    ${loadBar()}
   </div></div>`;
