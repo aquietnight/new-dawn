@@ -723,7 +723,7 @@ header{display:block;padding:0}
 .dp-4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.dp-4.w3{grid-template-columns:repeat(3,1fr)}
 .dp-4 b{display:block;font-size:17px;font-weight:800;font-family:'Rajdhani',sans-serif}.dp-4 b.pos{color:#6fd69a}.dp-4 b.neg{color:#ff6b6b}.dp-4 small,.dp-pg small,.dp-cs small{font-size:9px;color:var(--text-muted)}
 .dp-n{color:var(--text-muted);font-size:11px}.dp-ld{color:var(--text-muted);font-size:12px;text-align:center}
-.dp-bo{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 6px}.dp-bg{text-align:center}.dp-bg>div{display:flex;gap:2px}.dp-bg img{width:32px;height:32px;border-radius:6px}.dp-bg small{font-size:9px;color:var(--text-muted)}.dp-ar{color:var(--text-dark);font-style:normal;align-self:center;margin:0 4px 12px;font-size:16px}
+.dp-bo{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:12px 8px}.dp-bg{text-align:center}.dp-bg>div{display:flex;gap:2px}.dp-bg img{width:30px;height:30px;border-radius:6px}.dp-bg small{font-size:9px;color:var(--text-muted)}.dp-ar{color:var(--text-dark);font-style:normal;align-self:center;margin:0 10px 14px;font-size:18px}
 .dp-sk{display:flex;flex-direction:column;gap:3px;align-items:center}.dp-sr{display:flex;gap:3px;align-items:center}
 .dp-si{position:relative;width:26px;height:26px;margin-right:6px}.dp-si img{width:26px;height:26px;border-radius:6px}.dp-si em{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font-style:normal;font-size:8px;font-weight:800;background:#17171d;border-radius:5px;padding:0 3px}
 .dp-sc{width:20px;height:20px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff}.dp-sc.e{background:rgba(255,255,255,.06)}
@@ -816,7 +816,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.60</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.61</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -1682,8 +1682,8 @@ function deriveTL(m,tl){
       if(e.type==='ITEM_PURCHASED'){if(e.itemId===2055)cw++;pur.push([e.timestamp,e.itemId])}
       else if(e.type==='ITEM_UNDO'){for(let k=pur.length-1;k>=0;k--)if(pur[k][1]===e.beforeId){pur.splice(k,1);break}}
       else if(e.type==='SKILL_LEVEL_UP'&&e.levelUpType==='NORMAL')sk.push(e.skillSlot)}
-    const b=[];pur.filter(x=>!NOWARD.includes(x[1])).forEach(([ts,id])=>{const lb=ts<120000&&!b.length?'Starter':Math.floor(ts/60000)+' min',g=b[b.length-1];if(g&&g[0]===lb)g[1].push(id);else b.push([lb,[id]])});
-    out[pid]={c:(pf.minionsKilled||0)+(pf.jungleMinionsKilled||0),g:pf.totalGold||0,x:pf.xp||0,l2,b,sk,cw};}
+    const b=[];pur.forEach(([ts,id])=>{const lb=ts<90000?'Starter':Math.floor(ts/60000)+' min',g=b[b.length-1];if(g&&g[0]===lb)g[1].push(id);else b.push([lb,[id]])});
+    out._v=2;out[pid]={c:(pf.minionsKilled||0)+(pf.jungleMinionsKilled||0),g:pf.totalGold||0,x:pf.xp||0,l2,b,sk,cw};}
   return out;
 }
 async function ensureTab(m,tab){
@@ -1691,7 +1691,7 @@ async function ensureTab(m,tab){
   if(tab==='runes'&&m.parts.some(p=>!p.rn||!p.rn.length||!p.sh)&&!REF.has(id)){REF.add(id);try{const nm=compact(await api(`/${ctx.cl}/lol/match/v5/matches/${id}`));cache.set('m_'+id,nm);M.set(id,nm)}catch(e){}renderView()}
   if(tab==='details'){
     if(m.parts.some(p=>!p.sc)&&!REF.has(id)){REF.add(id);try{const nm=compact(await api(`/${ctx.cl}/lol/match/v5/matches/${id}`));cache.set('m_'+id,nm);M.set(id,nm)}catch(e){}renderView()}
-    if(!cache.get('tlc_'+id)&&DST.get(id)!=='loading'){DST.set(id,'loading');
+    if(!(cache.get('tlc_'+id)||{})._v&&DST.get(id)!=='loading'){DST.set(id,'loading');
       try{const tl=await api(`/${ctx.cl}/lol/match/v5/matches/${id}/timeline`);TL.set(id,tl);cache.set('tlc_'+id,deriveTL(M.get(id)||m,tl),true);DST.delete(id)}catch(e){DST.set(id,'err')}
       renderView()}
   }
