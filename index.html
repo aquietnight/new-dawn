@@ -596,6 +596,23 @@ header{display:block;padding:0}
 .cpf img{width:38px;height:38px;border-radius:8px;object-fit:cover;flex:none}
 .cpf-m{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.cpf-m b{font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cpf-m small,.cpf-r small{font-size:11px;color:var(--text-muted);font-weight:600}
 .cpf-r{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25}.cpf-r b{font-size:16px;font-weight:800;font-family:'Rajdhani',sans-serif}.cpf-r b span{font-size:11px;color:var(--text-muted);font-weight:700;margin-left:4px;font-family:inherit}
+
+/* match list refinements to reference */
+.dh2{margin:12px 2px 6px}.dh2-d{font-size:16px}
+.dh2-c{font-size:12px;padding:3px 10px;border-radius:6px;background:#2b2b33;color:#a9a9b3}
+.dh2-c.w{background:#27385f;color:#6aa8ff}.dh2-c.l{background:#5a2a30;color:#ff6b6b}
+.m2{grid-template-columns:132px 84px 98px 92px 56px minmax(0,1fr) 60px 100px 42px;gap:6px;height:68px;margin-bottom:5px;padding-left:14px;border-radius:10px}
+.m2.win{background:#292f58;border-color:rgba(120,140,255,.14)}
+.m2.loss{background:#4a2f33;border-color:rgba(255,120,120,.12)}
+.m2-t>div{display:flex;align-items:baseline;gap:7px}.m2-t b{font-size:14px}.m2-t small{font-size:11px}.m2-t span{font-size:14px;font-weight:800;margin-top:2px}
+.m2-ch{width:52px;height:52px;top:0}.m2-c{width:62px;height:56px}.m2-op{width:26px;height:26px}
+.m2-i{grid-template-columns:repeat(4,28px)}.m2-i img,.m2-i i{width:28px;height:28px}
+.m2-r img{width:24px;height:24px}.m2-r{grid-template-columns:24px 24px}
+.m2-tp{background:#3a3a44;color:#aaa}
+.m2-tp.g{background:#1f4a40;color:#4ed1a0}.m2-tp.p{background:#5a2a30;color:#ff6b6b}.m2-tp.b{background:#5a3a22;color:#ff9a3c}
+.m2-sc{background:#1b1b22;border:1px solid rgba(255,255,255,.06);padding:5px 8px 5px 12px}
+.m2-sc circle:first-child{stroke:#2e2e36}
+.m2-x svg{width:18px;height:18px}
 </style>
 </head>
 <body>
@@ -622,7 +639,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.32</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.33</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -1272,7 +1289,9 @@ function byChamp(ms){
 /* ---------- matches ---------- */
 const ord=n=>{const x=['th','st','nd','rd'],v=n%100;return n+(x[(v-20)%10]||x[v]||x[0])};
 const agoS=t=>{const m=(Date.now()-t)/6e4;if(m<60)return Math.max(1,Math.round(m))+'m ago';if(m<1440)return Math.round(m/60)+'h ago';const d=m/1440;return d<30?Math.round(d)+'d ago':Math.round(d/30)+'mo ago'};
-const scCol=v=>v>=70?'#c9ccff':v>=50?'#5DA3E0':v>=30?'#f0883e':'#ff5a5a';
+const scCol=v=>v>=70?'#d6d0ff':v>=50?'#7fd8ff':v>=35?'#ff9a3c':'#ff4b4b';
+const qnm=q=>q===420?'Solo/Duo':q===440?'Flex':qname(q);
+const kdaTx=v=>!isFinite(v)||v>=5?'#e8b54a':v>=2.5?'#fff':'rgba(235,235,245,.55)';
 function cardHTML(m){
   const p=me(m),rm=isRemake(m),cls=rm?'remake':p.w?'win':'loss',r=klr(p.k,p.d,p.a),perfect=!isFinite(r);
   const T=m.parts.filter(x=>x.t===p.t),tk=T.reduce((a,x)=>a+x.k,0),td=T.reduce((a,x)=>a+x.d,0),ta=T.reduce((a,x)=>a+x.a,0),kp=tk?Math.round((p.k+p.a)/tk*100):0;
@@ -1286,10 +1305,10 @@ function cardHTML(m){
   const orb=o=>POS[o.r]?`<img class="m2-rb" src="${roleImg(o.r)}" alt="" onerror="this.style.display='none'">`:'';
   const lp=(()=>{const x=LPMAP.get(m.id);return x&&x.lp!=null?`<span class="m2-lp" style="color:${x.lp>=0?'var(--win-color)':'var(--loss-color)'}">${x.lp>0?'+':''}${x.lp} LP</span>`:''})();
   return `<div class="mrow"><div class="m2 ${cls}" data-act="toggle" data-id="${m.id}">
-   <div class="m2-t"><b>${mmss(m.dur)}</b><small>${agoS(m.end)}</small><span>${esc(qname(m.q))}</span>${lp}</div>
+   <div class="m2-t"><div><b>${mmss(m.dur)}</b><small>${agoS(m.end)}</small></div><span>${esc(qnm(m.q))}</span></div>
    <div class="m2-c"><img class="m2-ch" src="${cimg(p.c)}" alt="" title="${esc(p.c)}">${opp?`<img class="m2-op" src="${cimg(opp.c)}" alt="" title="${esc(opp.c)}">`:''}${rimg}</div>
    <div class="m2-k"><div class="m2-kda">${p.k} <span>/</span> <i>${p.d}</i> <span>/</span> ${p.a}</div><span class="m2-tp ${tq[1]}" title="Team rating from the team's total kills/deaths/assists">${tq[0]}</span></div>
-   <div class="m2-s"><b style="color:${perfect?'#c89b3c':kdaCol(r)}">${fmtR(r)} KDA</b><small>${vm} VS/m</small><small>${kp}% KP</small></div>
+   <div class="m2-s"><b style="color:${kdaTx(r)}">${fmtR(r)} KDA</b><small>${vm} VS/m</small><small>${kp}% KP</small></div>
    <div class="m2-r">${pkImg(p.ks)}${sty}${sp(p.sp[0])}${sp(p.sp[1])}</div>
    <div class="m2-i">${p.it.map(i=>i?`<img src="${iimg(i)}" title="${itemTitle(i)}" alt="">`:'<i></i>').join('')}</div>
    <div class="m2-v">${opp?`<span>VS</span><img src="${cimg(opp.c)}" alt="" title="${esc(opp.c)}">${orb(opp)}`:''}</div>
