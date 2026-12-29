@@ -790,10 +790,10 @@ header{display:block;padding:0}
 .bd-rt{display:flex;flex-direction:column;gap:8px}.bd-sts{display:flex;gap:4px}.bd-st{width:28px;height:28px;padding:3px;border-radius:50%;background:none;border:1.5px solid transparent;opacity:.45;cursor:pointer}.bd-st img{width:100%;height:100%}.bd-st.on{opacity:1;border-color:#c89b3c}
 .bd-rr{display:flex;gap:10px;justify-content:center;padding:5px 0}.bd-r{width:34px;height:34px;padding:0;border-radius:50%;background:#0c0c10;border:1.5px solid transparent;cursor:pointer;filter:grayscale(1) brightness(.6)}.bd-r img{width:100%;height:100%;border-radius:50%}.bd-r:hover{filter:grayscale(.4) brightness(.9)}.bd-r.on{filter:none;border-color:#c89b3c}
 .bd-r.sh{padding:3px}.bd-r.m{width:24px;height:24px}.bd-r.k{width:36px;height:36px}.bd-r:not(.k):not(.m){width:28px;height:28px}span.bd-r{display:inline-block;cursor:default}span.bd-r:hover{filter:grayscale(1) brightness(.6)}span.bd-r.on:hover{filter:none}.bd-gap{height:16px}
-.bd-grps{display:flex;flex-wrap:wrap;gap:20px 34px;align-items:flex-start;margin-left:56px}.bd-g{display:flex;flex-direction:column;align-items:center;gap:10px}.bd-gt{display:flex;align-items:center;gap:4px;min-height:22px}.bd-gt b{font-size:12px;font-weight:800;letter-spacing:.06em;color:#c9cbe0;text-transform:uppercase;text-align:center}
-.bd-gg{display:grid;grid-template-columns:repeat(3,42px);gap:6px}.bd-ti{width:118px;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.2);color:#d6d0ff;font:inherit;font-size:12px;font-weight:800;letter-spacing:.06em;text-align:center;text-transform:uppercase;padding:3px 0;outline:none}.bd-ti:focus{border-bottom-color:#a5a8f5}.bd-x{background:none;border:0;color:#8e90a6;font-size:16px;cursor:pointer;padding:0 4px}.bd-x:hover{color:#ff6b6b}.bd-add{align-self:flex-start;margin-top:26px}
+.bd-grps{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-start;align-self:center;justify-content:center;flex:1 1 0;min-width:260px;margin-left:24px}.bd-g{display:flex;flex-direction:column;align-items:center;gap:10px}.bd-gt{display:flex;align-items:center;gap:4px;min-height:22px}.bd-gt b{font-size:12px;font-weight:800;letter-spacing:.06em;color:#c9cbe0;text-transform:uppercase;text-align:center}
+.bd-gg{display:grid;grid-template-columns:repeat(3,42px);gap:6px}.bd-ti{width:118px;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.2);color:#d6d0ff;font:inherit;font-size:12px;font-weight:800;letter-spacing:.06em;text-align:center;text-transform:uppercase;padding:3px 0;outline:none}.bd-ti:focus{border-bottom-color:#a5a8f5}.bd-x{background:none;border:0;color:#8e90a6;font-size:16px;cursor:pointer;padding:0 4px}.bd-x:hover{color:#ff6b6b}.bd-add{align-self:center}
 .bd-p{position:relative;padding:18px 20px}.bd-h{position:absolute;top:12px;right:14px;margin:0;z-index:2}
-.bd-body{gap:20px 30px}
+.bd-body{gap:20px 30px;align-items:center}
 .bd-pc .bd-rr{gap:16px!important;padding:0!important;height:49px;align-items:center}.bd-pc .bd-r,.bd-pc .bd-r.k{width:38px!important;height:38px!important}.bd-pc .bd-st{margin-bottom:6px}
 .bd-sc .bd-rr{gap:12px!important;padding:3px 0!important}.bd-sc .bd-r.m{width:24px;height:24px}.bd-sc .bd-r.sh{padding:4px}.bd-sc .bd-st{margin-bottom:6px}
 .bd-sc{margin-left:14px}.bd-pc,.bd-sc{gap:0}.bd-rr{gap:8px!important;padding:3px 0!important}.bd-sts .bd-st{width:24px;height:24px}.bd-p .bd-hint{font-size:12px;color:var(--text-muted)}span.bd-s{cursor:default}span.bd-s:hover{border-color:rgba(255,255,255,.14)}.bd-r.sh img{border-radius:50%}
@@ -881,7 +881,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.95</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.96</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -2043,7 +2043,7 @@ function bldHTML(c){
   const shRows=BSH.map((ids,i)=>rrow('sh',i,ids,id=>sh[i]===id,'m sh')).join('');
   const sec=(E||R.s||R.sh)?`<div class="bd-sec bd-sc">${E?stBar('s',R.s,R.p||0):''}${secRows}<div class="bd-gap"></div>${shRows}</div>`:'';
   const G=bGroups(b).filter(g=>E||g.t||(g.it||[]).length);
-  const grpH=G.length||E?`<div class="bd-grps">${G.map((g,gi)=>`<div class="bd-g">${E?`<div class="bd-gt"><input class="bd-ti" data-gi="${gi}" value="${esc(g.t||'')}" placeholder="Title" maxlength="30" autocomplete="off" spellcheck="false"><button class="bd-x" data-act="gdel" data-gi="${gi}" title="Remove this group">×</button></div>`:`<div class="bd-gt"><b>${esc(g.t||'')}</b></div>`}<div class="bd-gg">${(g.it||[]).map((id,j)=>E?btn(id,'bopen',`data-kind="grp" data-gi="${gi}" data-j="${j}"`):itm(id)).join('')}${E?btn('','bopen',`data-kind="grp" data-gi="${gi}" data-j="${(g.it||[]).length}"`):''}</div></div>`).join('')}${E?'<button class="bd-add" data-act="gadd">+ Add group</button>':''}</div>`:'';
+  const grpH=G.length||E?`<div class="bd-grps">${G.map((g,gi)=>`<div class="bd-g">${E?`<div class="bd-gt"><input class="bd-ti" data-gi="${gi}" value="${esc(g.t||'')}" placeholder="Title" maxlength="30" autocomplete="off" spellcheck="false"><button class="bd-x" data-act="gdel" data-gi="${gi}" title="Remove this group">×</button></div>`:`<div class="bd-gt"><b>${esc(g.t||'')}</b></div>`}<div class="bd-gg">${(g.it||[]).map((id,j)=>E?btn(id,'bopen',`data-kind="grp" data-gi="${gi}" data-j="${j}"`):itm(id)).join('')}${E&&(g.it||[]).length<6?btn('','bopen',`data-kind="grp" data-gi="${gi}" data-j="${(g.it||[]).length}"`):''}</div></div>`).join('')}${E?'<button class="bd-add" data-act="gadd">+ Add group</button>':''}</div>`:'';
   const empty=!prim&&!sec&&!G.length;
   return `<div class="card bd-p"><div class="bd-h">${E?'<button data-act="breset">Reset</button>':''}<button data-act="bedit">${E?'Done':'Edit'}</button></div>
   ${empty?'<div class="bd-hint">Nothing saved yet. Press Edit to pick runes and items.</div>':`<div class="bd-body">${prim}${sec}${grpH}</div>`}</div>`;
@@ -2072,7 +2072,7 @@ function bpkOpen(o){
 }
 function bpkApply(v){ // v=null removes
   const o=BPK;if(!o)return;const sel=o.c;
-  if(o.grp){bEdit(sel,b=>{b.groups=bGroups(b).map(g=>({t:g.t,it:g.it.slice()}));const g=b.groups[o.gi];if(!g)return;if(v)g.it[o.j]=v;else g.it.splice(o.j,1);g.it=g.it.filter(Boolean)});return}
+  if(o.grp){bEdit(sel,b=>{b.groups=bGroups(b).map(g=>({t:g.t,it:g.it.slice()}));const g=b.groups[o.gi];if(!g)return;if(v)g.it[o.j]=v;else g.it.splice(o.j,1);g.it=g.it.filter(Boolean).slice(0,6)});return}
   bEdit(sel,b=>{
     if(o.kind==='sum'){const a=b.sum||[];a[o.i]=v;b.sum=a.map(x=>x||null)}
     else if(o.kind==='ord'){const a=b.ord||[];a[o.i]=v;b.ord=a.filter((x,i)=>x||i<o.i)}
