@@ -391,17 +391,45 @@ svg text{fill:var(--dim);font-size:10px}
 .pn:hover{color:var(--text-main)}
 .pn.on{color:#fff;border-bottom-color:#8b7cf6}
 @media(max-width:700px){.phead{gap:12px;padding:12px}.pic,.pic img{width:56px;height:56px}.pname b{font-size:18px}.pt{padding:0 12px}}
+
+/* ---- top bar ---- */
+[hidden]{display:none!important}
+header{display:block;padding:0}
+.hin{max-width:1140px;margin:0 auto;padding:0 16px;height:56px;display:flex;align-items:center;gap:18px}
+#f{flex:1;max-width:none;position:relative;display:flex;align-items:center;gap:8px;height:36px;padding:0 8px 0 12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:8px}
+#f:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+#f .sico{color:var(--text-dark);flex-shrink:0}
+#f input{flex:1;min-width:0;background:none;border:0;box-shadow:none;padding:0;font-size:13px;border-radius:0}
+#f input:focus{box-shadow:none}
+#f select{background-color:rgba(255,255,255,.08);border:0;border-radius:5px;padding:3px 20px 3px 8px;font-size:11px;font-weight:600;background-position:right 5px center;background-size:11px}
+#f kbd{font-family:inherit;font-size:10px;font-weight:600;line-height:1;color:var(--text-dark);background:rgba(255,255,255,.07);border-radius:4px;padding:4px 6px}
+@media(max-width:700px){#f kbd{display:none}}
+.acctw{position:relative;flex-shrink:0}
+#auth{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:8px;font-size:12px;font-weight:600;position:relative}
+#auth.has{padding:0 5px 0 5px;width:34px;justify-content:center;border-radius:50%}
+#auth img,#auth .ini{width:24px;height:24px;border-radius:50%;object-fit:cover}
+#auth .ini{display:flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;font-size:12px;font-weight:700}
+#auth i{position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;border-radius:50%;border:2px solid #131318;background:#8e8e93}
+#auth i.ok{background:#6FC98D}#auth i.sync{background:#f2c14e}#auth i.bad{background:#E2827A}
+#amenu{position:absolute;right:0;top:42px;min-width:210px;background:#1c1c25;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:12px;box-shadow:0 12px 32px rgba(0,0,0,.5);z-index:200}
+.am-mail{font-size:12px;font-weight:600;color:var(--text-main);word-break:break-all}
+.am-st{font-size:11px;color:var(--text-muted);margin:4px 0 10px}
+#am-out{width:100%;font-size:12px;padding:6px}
 </style>
 </head>
 <body>
 <header>
+ <div class="hin">
   <div class="logo">AYA<b>.</b>TRACKER</div>
   <form id="f">
-    <select id="reg"><option value="euw1|europe">EUW</option><option value="eun1|europe">EUNE</option><option value="na1|americas">NA</option><option value="kr|asia">KR</option></select>
-    <input id="q" value="Aya#nZk" placeholder="GameName#TAG" autocomplete="off">
-    <button class="pri">Search</button>
+    <svg class="sico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="q" value="Aya#nZk" placeholder="Search summoner (Name#TAG)…" autocomplete="off" spellcheck="false">
+    <select id="reg" title="Region"><option value="euw1|europe">EUW</option><option value="eun1|europe">EUNE</option><option value="na1|americas">NA</option><option value="kr|asia">KR</option></select>
+    <kbd>Ctrl+K</kbd>
   </form>
-  <button id="auth" type="button" style="margin-left:auto;white-space:nowrap" hidden>Sign in with Google</button>
+  <div class="acctw"><button id="auth" type="button" hidden title="Cloud sync">Sign in</button>
+   <div id="amenu" hidden><div class="am-mail" id="am-mail"></div><div class="am-st" id="am-st"></div><button id="am-out" type="button">Sign out</button></div></div>
+ </div>
 </header>
 <div id="out" hidden>
   <div class="pcard" id="banner">
@@ -413,7 +441,7 @@ svg text{fill:var(--dim);font-size:10px}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.12</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.14</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <input type="file" id="minfile" accept=".json,application/json" style="display:none">
@@ -1113,6 +1141,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
 document.addEventListener('change',e=>{if(e.target.id==='minfile'&&e.target.files[0]){importMinary(e.target.files[0]);e.target.value=''}});
 document.addEventListener('change',e=>{if(e.target.id==='sumn'){SUMF={mode:'last',n:Math.max(1,+e.target.value||40)};renderView()}});
 document.addEventListener('change',e=>{const k=e.target.dataset.f;if(k){F[k]=e.target.value;renderView()}});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#q').focus();$('#q').select()}});
 $('#f').onsubmit=e=>{e.preventDefault();location.hash=encodeURIComponent($('#reg').value+'/'+$('#q').value);load($('#q').value.trim(),$('#reg').value)};
 renderAccts();
 (()=>{const h=decodeURIComponent(location.hash.slice(1));const i=h.indexOf('/');if(i>0){$('#reg').value=h.slice(0,i);$('#q').value=h.slice(i+1)}
@@ -1148,15 +1177,26 @@ async function pull(){
     if(JSON.stringify(m)!==JSON.stringify(r))await put(k,m);
   }
 }
+const menu=document.querySelector('#amenu'),mail=document.querySelector('#am-mail'),st=document.querySelector('#am-st');
+function paintAuth(state,u){
+  btn.hidden=false;
+  if(!u){btn.className='';btn.innerHTML='Sign in';menu.hidden=true;return}
+  const ini=(u.displayName||u.email||'?').trim()[0].toUpperCase();
+  btn.className='has';
+  btn.innerHTML=(u.photoURL?`<img src="${u.photoURL}" referrerpolicy="no-referrer" alt="" onerror="this.outerHTML='<span class=ini>${ini}</span>'">`:`<span class="ini">${ini}</span>`)+`<i class="${state}"></i>`;
+  mail.textContent=u.email||'';
+  st.textContent=state==='ok'?'Synced to the cloud':state==='sync'?'Syncing…':'Sync blocked (wrong account?)';
+}
 onAuthStateChanged(auth,async u=>{
-  user=u;ready=false;btn.hidden=false;
-  if(!u){btn.textContent='Sign in with Google';return}
-  btn.textContent='Syncing…';
-  try{await pull();ready=true;btn.textContent='Synced · '+(u.email||'')+' (sign out)';
+  user=u;ready=false;paintAuth('sync',u);
+  if(!u)return;
+  try{await pull();ready=true;paintAuth('ok',u);
     if(typeof ctx!=='undefined'&&ctx&&typeof renderView==='function')renderView()}
-  catch(e){console.warn(e);btn.textContent='Sync blocked (wrong account?) · sign out';note('Cloud sync refused: '+(e.code||e.message),6000)}
+  catch(e){console.warn(e);paintAuth('bad',u);note('Cloud sync refused: '+(e.code||e.message),6000)}
 });
-btn.onclick=()=>user?signOut(auth):signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>note('Sign-in failed: '+(e.code||e.message),6000));
+btn.onclick=()=>{if(user)menu.hidden=!menu.hidden;else signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>note('Sign-in failed: '+(e.code||e.message),6000))};
+document.querySelector('#am-out').onclick=()=>{menu.hidden=true;signOut(auth)};
+document.addEventListener('click',e=>{if(!e.target.closest('.acctw'))menu.hidden=true});
 </script>
 </body>
 </html>
