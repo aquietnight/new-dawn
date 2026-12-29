@@ -693,6 +693,14 @@ header{display:block;padding:0}
 .dg-cp{display:inline-flex;align-items:center;gap:6px}
 .seg.cps{padding:2px}.seg.cps button{height:24px;padding:0 8px;font-size:12px;border-radius:7px}
 .cpf-f{display:flex}.cpf-f .cpf-b{flex:1}.cpf-b[disabled]{opacity:.6;cursor:wait}
+.minbtn{background:transparent;border:0;padding:4px;border-radius:7px;color:var(--text-muted);cursor:pointer;display:flex}.minbtn:hover{background:rgba(255,255,255,.08);color:var(--text-main)}
+#mindlg{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center}
+#mindlg[hidden]{display:none}
+.mind-b{width:min(380px,calc(100vw - 32px));background:#1c1c25;border:1px solid var(--hb);border-radius:14px;padding:16px 18px;box-shadow:0 16px 40px rgba(0,0,0,.6)}
+.mind-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.mind-h b{font-size:12px;letter-spacing:.3px;text-transform:uppercase;color:#a9aef2}
+.mind-h button{background:transparent;border:0;color:var(--text-muted);cursor:pointer;padding:2px 6px}
+.mind-b p{margin:6px 0;font-size:13px}.mind-s{font-size:11px!important;color:var(--text-muted)}
+.mind-a{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.mind-a button{font-size:12px;padding:7px 12px;border-radius:9px}.mind-d{color:#ff8a8a}
 </style>
 </head>
 <body>
@@ -719,7 +727,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.44</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-29.45</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -1281,6 +1289,15 @@ function addAutoMap(){
   (cache.get('auto_'+ctx.puuid)||[]).forEach(r=>{const g=(r.ids||[]);if(!g.length)return;
     if(g.length===1)LPMAP.set(g[0],{lp:r.d,n:1});else{g.forEach(id=>LPMAP.set(id,{grp:true}));LPMAP.set(g[g.length-1],{lp:r.d,n:g.length})}})
 }
+function showMinDlg(){
+  let d=document.getElementById('mindlg');if(!d){d=document.createElement('div');d.id='mindlg';document.body.appendChild(d)}
+  const mn=getMin();
+  d.innerHTML=`<div class="mind-b"><div class="mind-h"><b>Minary import</b><button data-act="mindlgx" aria-label="Close">✕</button></div>
+   <p>${mn?`<b>${mn.games.length}</b> games imported${mn.name?` from <b>${esc(mn.name)}</b>`:''}.`:'No Minary data imported for this account yet.'}</p>
+   <p class="mind-s">Imported games feed the LP graph and history. Import is read-only: your backup file is never changed.</p>
+   <div class="mind-a"><button class="pri" data-act="minimp">${mn?'Re-import backup…':'Import backup…'}</button>${mn?'<button data-act="minclear" class="mind-d">Remove imported data</button>':''}</div></div>`;
+  d.onclick=e=>{if(e.target===d)d.hidden=true};d.hidden=false;
+}
 function importMinary(file){
   const r=new FileReader();r.onerror=()=>note('Could not read the file',4000);
   r.onload=ev=>{try{
@@ -1386,12 +1403,11 @@ function vOverview(){
   const days=dayGroups(ms).map(gr=>dayHeader(gr)+gr.ms.map(cardHTML).join('')).join('');
   return `<div class="layout-grid"><div class="col-left">
    <div class="card flush" id="fused-card" style="background:#1c1c25;border-radius:14px;border:1px solid rgba(255,255,255,.07)">
-    <div style="padding:16px 18px 6px;font-size:12px;font-weight:700;letter-spacing:.3px;color:#a9aef2">RANKED SOLO</div>
+    <div style="padding:16px 18px 6px;font-size:12px;font-weight:700;letter-spacing:.3px;color:#a9aef2;display:flex;align-items:center;justify-content:space-between"><span>RANKED SOLO</span><button class="minbtn" data-act="minmenu" title="Minary import${mnI?` (${mnI.games.length} games imported)`:''}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></button></div>
     ${rkBlock('solo')}
     <details style="border-top:1px solid rgba(255,255,255,.07)"><summary style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;cursor:pointer;list-style:none;font-size:12px;font-weight:700;letter-spacing:.3px;color:#a9aef2"><span>RANKED FLEX</span><span style="display:flex;align-items:center;gap:6px">${fl?`${rankEmblem(fl.tier,20)}<b style="font-size:13px;color:${RCOL[cap(fl.tier)]}">${TIERS.indexOf(fl.tier)>=7?cap(fl.tier):fl.rank} - ${fl.leaguePoints} LP</b>`:'<span style="color:var(--text-muted)">Unranked</span>'}<span style="color:var(--text-muted)">›</span></span></summary>
      ${rkBlock('flex')}</details>
    </div>
-   <div style="text-align:center;font-size:10px;color:var(--text-dark);margin:-6px 0 10px">${mnI?`Minary · ${mnI.games.length}g · <a href="#" data-act="minimp" style="color:var(--text-muted)" title="Import a newer Minary backup (read-only)">re-import</a> · <a href="#" data-act="minclear" style="color:var(--text-muted)" title="Remove imported Minary data">remove</a>`:`<a href="#" data-act="minimp" style="color:var(--text-muted)" title="Import Minary backup (Sauvegarder → .json). Read-only.">Import Minary data</a>`}</div>
    <div class="card flush">
     <div class="card-header"><div>Stats par heure</div><div style="display:flex;gap:4px"><button class="lpbtn ${HMODE==='wr'?'on':''}" data-act="hmode" data-m="wr">WR%</button><button class="lpbtn ${HMODE==='day'?'on':''}" data-act="hmode" data-m="day">Jour</button><button class="lpbtn ${HMODE==='ses'?'on':''}" data-act="hmode" data-m="ses" title="Winrate by number of games played in one session (sessions = games less than 2h apart)">Session</button></div></div>
     ${hourChart(ms)}
@@ -1705,8 +1721,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
  else if(a==='favnew'){e.stopPropagation();const id=addCatPrompt();if(id)favSet(id)}
  else if(a==='mmrcalc'){startMMR(t.dataset.q)}
  else if(a==='lpp'){LPP=t.dataset.p;renderView()}
- else if(a==='minimp'){$('#minfile').click()}
- else if(a==='minclear'){localStorage.removeItem('aya2_min_'+ctx.puuid);window.cloudDel&&window.cloudDel('min_'+ctx.puuid);renderView()}
+ else if(a==='minmenu'){e.stopPropagation();showMinDlg()}
+ else if(a==='mindlgx'){$('#mindlg').hidden=true}
+ else if(a==='minimp'){$('#mindlg').hidden=true;$('#minfile').click()}
+ else if(a==='minclear'){if(!confirm('Remove the imported Minary data for this account?'))return;localStorage.removeItem('aya2_min_'+ctx.puuid);window.cloudDel&&window.cloudDel('min_'+ctx.puuid);$('#mindlg').hidden=true;renderView()}
  else if(a==='hmode'){HMODE=t.dataset.m;renderView()}
  else if(a==='sumf'){SUMF={mode:t.dataset.m,n:SUMF.n};renderView()}
 });
