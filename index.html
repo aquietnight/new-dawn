@@ -908,6 +908,10 @@ header{display:block;padding:0}
 .seg button.on,.ch-q button.on,.ch-ri button.on,.mu-r2 .ch-ri button.on,.ch-sub button.on,.r-btn.active,.lpbtn.on,.fp-q button.on,.fp-s button.on,.dtabs button.on,.sc-tabs button.on,.mu-tg button.on{background:var(--sel2-bg)!important;color:#fff!important;box-shadow:inset 0 0 0 1px var(--sel2-bd)!important;border-color:var(--sel2-bd)}
 .mu-r2 .ch-ri button.on img{filter:none}.mu-r2 .ch-ri button.on .chr-a{color:#fff}.r-btn.active img{filter:brightness(1.3)}
 .ptabs .pt.on{background-image:var(--sel-bg);background-color:#17171d;border-color:var(--sel-bd);box-shadow:var(--sel-glow);color:#fff}
+
+/* subtle shared card style (weaker than the selected style) */
+:root{--cd-bg:linear-gradient(180deg,rgba(139,124,246,.05),rgba(139,124,246,0) 110px),#1c1c25;--cd-bd:rgba(255,255,255,.07);--cd-top:rgba(139,124,246,.24);--cd-sh:0 6px 20px rgba(0,0,0,.22)}
+.card,.card.flush,.st2,.ms-top,.ms-grid{background:var(--cd-bg)!important;border:1px solid var(--cd-bd)!important;border-top-color:var(--cd-top)!important;border-radius:var(--hr)!important;box-shadow:var(--cd-sh)!important}
 </style>
 </head>
 <body>
@@ -934,7 +938,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.137</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.138</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
