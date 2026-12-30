@@ -938,7 +938,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.138</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.139</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1452,7 +1452,7 @@ const BNAUTO={};
 function bnAuto(){const pu=ctx.puuid;if(cache.get('bn_'+pu)||BNAUTO[pu]||!isOwnAcct()||!Object.keys(DATA.champ).length)return;BNAUTO[pu]=1;
   const h=x=>{let v=5381;for(const ch of x)v=(v*33^ch.charCodeAt(0))>>>0;return v},L=Object.values(DATA.champ).map(c=>c.id).sort(),id=L[h(pu)%L.length];
   bnSkinList(id).then(sk=>{if(cache.get('bn_'+pu))return;const k=sk[h(pu+'s')%sk.length];cache.set('bn_'+pu,{c:id,n:k.n,x:50,y:30,z:1,at:1,auto:1},true);if(ctx&&ctx.puuid===pu)bnApply()})}
-const BNFXD={bl:16,vd:60,vr:40,vc:'lin'};
+const BNFXD={bl:7,vd:57,vr:44,vc:'edge'};
 const bnFx=bn=>({...BNFXD,...Object.fromEntries(Object.entries(bn).filter(([k,v])=>k in BNFXD&&v!=null))});
 const BNCV={lin:t=>1-t,edge:t=>1-t*t,soft:t=>(1-t)*(1-t),smooth:t=>1-t*t*(3-2*t)};
 const BNCN=[['lin','Linear'],['edge','Strong near edge'],['soft','Soft near edge'],['smooth','Smooth (S-curve)']];
