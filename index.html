@@ -899,7 +899,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.113</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.114</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1233,6 +1233,17 @@ const mtFind=id=>mtDefs().find(x=>x.id===id);
 const mtIds=x=>x?(Array.isArray(x.ts)?x.ts:(x.t?[x.t]:[])).filter(id=>mtFind(id)):[];
 document.addEventListener('input',e=>{const n=e.target;if(n&&n.classList&&n.classList.contains('bd-ti')){clearTimeout(n._t);n._t=setTimeout(()=>btSave(n),250);return}if(n&&n.id==='bpq'&&BPK){BPK.q=n.value;bpkGrid();return}if(n&&n.classList&&n.classList.contains('mtnote')){clearTimeout(n._t);n._t=setTimeout(()=>mtSave(n.dataset.k,{[n.dataset.nf]:n.value}),250)}});
 document.addEventListener('focusout',e=>{const n=e.target;if(n&&n.classList&&n.classList.contains('bd-ti')){clearTimeout(n._t);btSave(n);return}if(n&&n.classList&&n.classList.contains('mtnote')){clearTimeout(n._t);mtSave(n.dataset.k,{[n.dataset.nf]:n.value})}});
+/* Whole site: any element that scrolls only sideways scrolls with the mouse wheel; middle-button drag too */
+(()=>{const ov=(el,ax)=>{const v=getComputedStyle(el)['overflow'+ax];return v==='auto'||v==='scroll'};
+  const hs=el=>{for(;el&&el!==document.body&&el.nodeType===1;el=el.parentElement){if(ov(el,'X')&&el.scrollWidth>el.clientWidth+1&&!(ov(el,'Y')&&el.scrollHeight>el.clientHeight+1))return el}return null};
+  window.hScroller=hs;
+  document.addEventListener('wheel',e=>{if(e.defaultPrevented||e.ctrlKey)return;const r=hs(e.target);if(!r)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(!d)return;
+    const max=r.scrollWidth-r.clientWidth;if((d<0&&r.scrollLeft<=0)||(d>0&&r.scrollLeft>=max-1))return;r.scrollLeft+=d;e.preventDefault()},{passive:false});
+  let g=null;
+  document.addEventListener('mousedown',e=>{if(e.button!==1||e.defaultPrevented)return;if(e.target.closest&&e.target.closest('a'))return;const r=hs(e.target);if(!r)return;e.preventDefault();g={r,x:e.clientX,l:r.scrollLeft}});
+  document.addEventListener('mousemove',e=>{if(g)g.r.scrollLeft=g.l-(e.clientX-g.x)});
+  document.addEventListener('mouseup',e=>{if(e.button===1)g=null});
+})();
 /* Full List row: mouse wheel and middle-button drag scroll sideways */
 (()=>{let dr=null;
   document.addEventListener('wheel',e=>{const r=e.target.closest&&e.target.closest('.mu-xr');if(!r||e.ctrlKey)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(!d)return;r.scrollLeft+=d;e.preventDefault()},{passive:false});
@@ -1378,8 +1389,8 @@ function msrBar(){return `<div class="msr"><select class="fselect" data-sx="msr"
 let BNQ='',BNC=null;const BNSK={};
 const bnCur=()=>cache.get('bn_'+ctx.puuid)||{};
 const bnGrid=()=>{const cur=bnCur(),q=BNQ.trim().toLowerCase();return Object.values(DATA.champ).filter(c=>!q||c.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<button data-act="bnc" data-id="${c.id}" title="${esc(c.name)}" class="${(BNC||cur.c)===c.id?'on':''}"><img src="${CDN}${DD}/img/champion/${c.id}.png" loading="lazy" alt=""></button>`).join('')||'<span class="sp-n">No champion found.</span>'};
-async function bnSkins(id){if(!BNSK[id]){try{const j=await (await fetch(`${CDN}${DD}/data/en_US/champion/${id}.json`)).json();BNSK[id]=j.data[id].skins.map(k=>({n:k.num,t:k.name==='default'?j.data[id].name:k.name}))}catch(e){BNSK[id]=[{n:0,t:'Default'}]}}
-  if(BNC!==id)return;const cur=bnCur(),el=$('#bn-s');if(el)el.innerHTML=BNSK[id].map(k=>`<button data-act="bns" data-c="${id}" data-n="${k.n}" class="${cur.c===id&&(cur.n||0)===k.n?'on':''}" title="${esc(k.t)}"><img src="${CDN}img/champion/loading/${id}_${k.n}.jpg" loading="lazy" alt=""><span>${esc(k.t)}</span></button>`).join('')}
+async function bnSkins(id){if(!BNSK[id]){try{const j=await (await fetch(`${CDN}${DD}/data/en_US/champion/${id}.json`)).json();{const sk=j.data[id].skins,names=new Set(sk.map(k=>k.name));BNSK[id]=sk.filter(k=>{const m=/^(.*) \([^)]+\)$/.exec(k.name);return !(m&&names.has(m[1]))&&!k.parentSkin}).map(k=>({n:k.num,t:k.name==='default'?j.data[id].name:k.name}))}}catch(e){BNSK[id]=[{n:0,t:'Default'}]}}
+  if(BNC!==id)return;const cur=bnCur(),el=$('#bn-s');if(el)el.innerHTML=BNSK[id].map(k=>`<button data-act="bns" data-c="${id}" data-n="${k.n}" class="${cur.c===id&&(cur.n||0)===k.n?'on':''}" title="${esc(k.t)}"><img src="${CDN}img/champion/loading/${id}_${k.n}.jpg" loading="lazy" alt="" onerror="this.closest('button').remove()"><span>${esc(k.t)}</span></button>`).join('')}
 function bnPanel(){$('#bnpanel').innerHTML=`<div class="sp-h"><b>Header background</b><span><button class="pbtn" data-act="bnrm">Remove</button> <button class="pbtn" data-act="bnx">Close</button></span></div><input class="sp-i" data-bq style="width:100%;box-sizing:border-box" placeholder="Search a champion…" value="${esc(BNQ)}" spellcheck="false" autocomplete="off"><div class="bn-g" id="bn-g">${bnGrid()}</div><div class="bn-s" id="bn-s">${BNC?'<span class="sp-n">Loading skins…</span>':'<span class="sp-n">Pick a champion, then a skin.</span>'}</div>`;if(BNC)bnSkins(BNC)}
 function bnSet(o){cache.set('bn_'+ctx.puuid,{...o,at:Date.now()});renderProfile();if(!$('#bnpanel').hidden){const g=$('#bn-g');if(g)g.innerHTML=bnGrid();if(BNC)bnSkins(BNC)}}
 function seasonPanel(){const L=seasons();$('#sepanel').innerHTML=`<div class="sp-h"><b>Seasons</b><button class="pbtn" data-act="sepx">Close</button></div><p class="sp-n">A season is a start date; it ends when the next one starts. No game is ever deleted, seasons only filter what you see.</p>${L.map(x=>`<div class="sp-r"><input class="sp-i" data-sn="${x.id}" value="${esc(x.n)}" spellcheck="false" autocomplete="off" maxlength="30"><input type="date" class="sp-i" data-sd="${x.id}" value="${dstr(x.s)}"><button class="pbtn" data-act="sedel" data-id="${x.id}" title="Remove this season (games are kept)">✕</button></div>`).join('')||'<p class="sp-n">No season yet.</p>'}<button class="pbtn" data-act="senew">+ New season (starts today)</button>`}
