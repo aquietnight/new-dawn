@@ -386,7 +386,11 @@ svg text{fill:var(--dim);font-size:10px}
 #semenu{position:fixed;z-index:330;min-width:170px;background:#17171d;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:4px;box-shadow:0 10px 30px rgba(0,0,0,.6)}#semenu button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:5px;padding:7px 10px;font-size:12px;color:var(--text-main)}#semenu button:hover{background:#25252d}#semenu button.on{color:#a78bfa}#semenu hr{border:0;border-top:1px solid rgba(255,255,255,.1);margin:4px 0}
 .spick{margin-left:auto;align-self:flex-start;display:flex;align-items:center;gap:8px}.pcard.hasbn{background-size:cover;background-position:center 25%}.phead.hasbn{min-height:190px;align-items:flex-end}.phead.hasbn .spick{align-self:flex-start}
 #bnpanel{position:fixed;z-index:320;left:50%;top:10vh;transform:translateX(-50%);width:660px;max-width:calc(100vw - 16px);max-height:80vh;overflow:auto;background:#17171d;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
-.bn-pv{width:100%;border-radius:8px;background-repeat:no-repeat;cursor:grab;touch-action:none;border:1px solid rgba(255,255,255,.14);box-sizing:border-box}.bn-pv:active{cursor:grabbing}.bn-z{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:11px;color:var(--mut)}.bn-z input{flex:1;max-width:260px}
+.phead.hasbn{position:relative;isolation:isolate;overflow:hidden}.phead.hasbn>*{position:relative;z-index:1}
+.phead.hasbn::before,.bn-pv::before{content:'';position:absolute;inset:0;background-image:var(--bn-img);background-size:var(--bn-size);background-position:var(--bn-pos);background-repeat:no-repeat;transform:var(--bn-tf);z-index:-1}
+.phead.hasbn::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(14,14,19,.5) 0%,rgba(14,14,19,.2) 40%,rgba(14,14,19,0) 100%),linear-gradient(0deg,rgba(14,14,19,.45) 0%,rgba(14,14,19,0) 35%)}
+.bn-z .pbtn.on{border-color:#a78bfa;color:#a78bfa}
+.bn-pv{position:relative;overflow:hidden;isolation:isolate;width:100%;border-radius:8px;cursor:grab;touch-action:none;border:1px solid rgba(255,255,255,.14);box-sizing:border-box}.bn-pv:active{cursor:grabbing}.bn-z{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:11px;color:var(--mut)}.bn-z input{flex:1;max-width:260px}
 .phead.hasbn .pname b,.phead.hasbn .pinfo{text-shadow:0 1px 6px rgba(0,0,0,.75)}
 .bn-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin:10px 0;max-height:210px;overflow:auto}.bn-g button{padding:0;border:2px solid transparent;border-radius:6px;background:none;line-height:0}.bn-g button.on{border-color:#a78bfa}.bn-g img{width:100%;border-radius:4px}
 .bn-s{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}.bn-s button{flex:none;width:92px;background:none;border:2px solid transparent;border-radius:6px;padding:0;color:var(--mut);font-size:10px;text-align:left}.bn-s button.on{border-color:#a78bfa}.bn-s img{width:100%;height:150px;object-fit:cover;border-radius:4px;display:block}.bn-s span{display:block;padding:3px 2px}
@@ -913,7 +917,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.124</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.125</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1415,18 +1419,17 @@ const BNAUTO={};
 function bnAuto(){const pu=ctx.puuid;if(cache.get('bn_'+pu)||BNAUTO[pu]||!isOwnAcct()||!Object.keys(DATA.champ).length)return;BNAUTO[pu]=1;
   const h=x=>{let v=5381;for(const ch of x)v=(v*33^ch.charCodeAt(0))>>>0;return v},L=Object.values(DATA.champ).map(c=>c.id).sort(),id=L[h(pu)%L.length];
   bnSkinList(id).then(sk=>{if(cache.get('bn_'+pu))return;const k=sk[h(pu+'s')%sk.length];cache.set('bn_'+pu,{c:id,n:k.n,x:50,y:30,z:1,at:1,auto:1},true);if(ctx&&ctx.puuid===pu)bnApply()})}
-function bnApply(bn){bn=bn||cache.get('bn_'+ctx.puuid)||{};if(!bn.c)bnAuto();const P=$('#profile'),B=P;
-  if(!bn.c){P.classList.remove('hasbn');B.style.backgroundImage='';B.style.backgroundSize='';B.style.backgroundPosition='';return}
-  P.classList.add('hasbn');const d=bnDims(bn,B.clientWidth||1200,B.clientHeight||300);
-  B.style.backgroundImage=`linear-gradient(90deg,rgba(14,14,19,.5) 0%,rgba(14,14,19,.2) 40%,rgba(14,14,19,0) 100%),linear-gradient(0deg,rgba(14,14,19,.45) 0%,rgba(14,14,19,0) 35%),${bnURL(bn)}`;
-  B.style.backgroundSize=`100% 100%,100% 100%,${d.w}px ${d.h}px`;B.style.backgroundPosition=`0 0,0 0,${bn.x??50}% ${bn.y??30}%`;B.style.backgroundRepeat='no-repeat'}
-function bnPvApply(bn){const el=$('#bn-pv');if(!el)return;bn=bn||bnCur();const d=bnDims(bn,el.clientWidth,el.clientHeight);el.style.backgroundImage=bnURL(bn);el.style.backgroundSize=`${d.w}px ${d.h}px`;el.style.backgroundPosition=`${bn.x??50}% ${bn.y??30}%`}
+function bnVars(el,bn){const d=bnDims(bn,el.clientWidth||1200,el.clientHeight||300);el.style.setProperty('--bn-img',bnURL(bn));el.style.setProperty('--bn-size',`${d.w}px ${d.h}px`);el.style.setProperty('--bn-pos',`${bn.x??50}% ${bn.y??30}%`);el.style.setProperty('--bn-tf',`scale(${bn.fx?-1:1},${bn.fy?-1:1})`)}
+function bnApply(bn){bn=bn||cache.get('bn_'+ctx.puuid)||{};if(!bn.c)bnAuto();const P=$('#profile');
+  if(!bn.c){P.classList.remove('hasbn');return}
+  P.classList.add('hasbn');bnVars(P,bn)}
+function bnPvApply(bn){const el=$('#bn-pv');if(!el)return;bnVars(el,bn||bnCur())}
 function bnCropHTML(){const bn=bnCur();if(!bn.c)return '<p class="sp-n">Pick a champion and a skin, then drag the picture to choose the visible area.</p>';const B=$('#profile');
-  return `<div class="bn-pv" id="bn-pv" style="aspect-ratio:${B.clientWidth||1200}/${B.clientHeight||300}"></div><div class="bn-z"><span>Zoom</span><input type="range" min="1" max="3" step="0.01" value="${bn.z||1}" data-bz><span class="sp-n" style="margin:0">Drag the picture to move it</span></div>`}
+  return `<div class="bn-pv" id="bn-pv" style="aspect-ratio:${B.clientWidth||1200}/${B.clientHeight||300}"></div><div class="bn-z"><span>Zoom</span><input type="range" min="1" max="3" step="0.01" value="${bn.z||1}" data-bz><span class="sp-n" style="margin:0">Drag the picture to move it</span></div><div class="bn-z"><button class="pbtn ${bn.fx?'on':''}" data-act="bnfx" title="Mirror left to right">Mirror</button><button class="pbtn ${bn.fy?'on':''}" data-act="bnfy" title="Flip upside down">Flip</button></div>`}
 let BNW=null,BNG=null;
 document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('#bn-pv');if(!el||e.button!==0)return;e.preventDefault();el.setPointerCapture(e.pointerId);BNW={...bnCur()};BNG={x:e.clientX,y:e.clientY,x0:BNW.x??50,y0:BNW.y??30}});
 document.addEventListener('pointermove',e=>{if(!BNG)return;const el=$('#bn-pv');if(!el)return;const d=bnDims(BNW,el.clientWidth,el.clientHeight),ox=d.w-el.clientWidth,oy=d.h-el.clientHeight,cl=v=>Math.max(0,Math.min(100,v));
-  if(ox>1)BNW.x=cl(BNG.x0-(e.clientX-BNG.x)/ox*100);if(oy>1)BNW.y=cl(BNG.y0-(e.clientY-BNG.y)/oy*100);bnPvApply(BNW);bnApply(BNW)});
+  const sx=BNW.fx?-1:1,sy=BNW.fy?-1:1;if(ox>1)BNW.x=cl(BNG.x0-sx*(e.clientX-BNG.x)/ox*100);if(oy>1)BNW.y=cl(BNG.y0-sy*(e.clientY-BNG.y)/oy*100);bnPvApply(BNW);bnApply(BNW)});
 document.addEventListener('pointerup',()=>{if(!BNG)return;BNG=null;if(BNW){bnSet({x:BNW.x,y:BNW.y});BNW=null}});
 document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.bz!==undefined){const w={...bnCur(),z:+e.target.value};bnPvApply(w);bnApply(w)}});
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.bz!==undefined)bnSet({z:+e.target.value})});
@@ -2475,9 +2478,11 @@ document.addEventListener('click',e=>{
   if(a==='sesel'){$('#semenu').hidden=true;const v=t.dataset.v;if(v==='__mng'){$('#sepanel').hidden=false;seasonPanel();return}SELS=v;cache.set('seasel',v,true);renderProfile();renderView();return}
   if(a==='bnopen'){const c=bnCur();BNC=c.c||null;BNQ='';$('#bnpanel').hidden=false;bnPanel();return}
   if(a==='bnx'){$('#bnpanel').hidden=true;return}
+  if(a==='bnfx'){bnSet({fx:!bnCur().fx});return}
+  if(a==='bnfy'){bnSet({fy:!bnCur().fy});return}
   if(a==='bnrm'){bnSet({c:'',n:0,x:50,y:30,z:1});return}
   if(a==='bnc'){BNC=t.dataset.id;const g=$('#bn-g');if(g)g.innerHTML=bnGrid();const el=$('#bn-s');if(el)el.innerHTML='<span class="sp-n">Loading skins…</span>';bnSkins(BNC);return}
-  if(a==='bns'){bnSet({c:t.dataset.c,n:+t.dataset.n,x:50,y:30,z:1});return}
+  if(a==='bns'){bnSet({c:t.dataset.c,n:+t.dataset.n,x:50,y:30,z:1,fx:false,fy:false});return}
   if(a==='senew'){const L=seasons(),id='s'+Date.now().toString(36),d=new Date();d.setHours(0,0,0,0);L.push({id,n:'Season '+(L.length+1),s:d.getTime()});seasonsSave(L);SELS=id;cache.set('seasel',id,true);seasonPanel();renderProfile();renderView();return}
   if(a==='sedel'){seasonsSave(seasons().filter(x=>x.id!==t.dataset.id));if(SELS===t.dataset.id)SELS='all';if(MSR.m===t.dataset.id)MSR.m='all';seasonPanel();renderProfile();renderView();return}
   if(a==='sepx'){$('#sepanel').hidden=true;return}
