@@ -913,7 +913,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.120</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.121</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1399,7 +1399,7 @@ const seasonOpts=(cur,extra)=>[['all',extra||'All games'],...seasons().reverse()
 const seasonName=()=>{const c=selSeason();return c==='all'?'All games':((seasons().find(x=>x.id===c)||{}).n||'All games')};
 function seasonIcon(){const c=selSeason();return `<button class="sbtn ${c!=='all'?'on':''}" data-act="semenu" title="Season: ${esc(seasonName())}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>`}
 function bnIcon(){return `<button class="sbtn" data-act="bnopen" title="Header background (League art)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></button>`}
-function seasonPick(){return ""}
+function seasonPick(){return `<div class="spick">${bnIcon()}</div>`}
 function msrBar(){return `<div class="msr"><select class="fselect" data-sx="msr" title="Games range">${seasonOpts(MSR.m,'All time')}<option value="custom" ${MSR.m==='custom'?'selected':''}>Custom dates…</option><option value="__mng">Manage seasons…</option></select>${MSR.m==='custom'?`<input type="date" data-sxd="a" value="${MSR.a}" title="From"><input type="date" data-sxd="b" value="${MSR.b}" title="To">`:''}</div>`}
 const BNR=1215/717;
 function bnDims(bn,cw,ch){const z=bn.z||1;let w,h;if(cw/ch>BNR){w=cw*z;h=w/BNR}else{h=ch*z;w=h*BNR}return {w,h}}
@@ -1508,7 +1508,7 @@ function topChamp(){const o={};slist().forEach(m=>{const p=me(m);if(p)o[p.c]=(o[
 function renderProfile(){
   const a=ctx.acc,s=ctx.sum,rg=regName(ctx.plat);
   $('#profile').innerHTML=`<div class="pic"><img src="${CDN}${DD}/img/profileicon/${s.profileIconId}.png" alt=""><span class="lvl">${s.summonerLevel}</span></div>
-   <div class="pmain"><div class="pname"><b>${esc(a.gameName)}</b><span>#${esc(a.tagLine)}</span><em class="preg"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l9 9M20 4l-9 9M14 14l6 6M10 14l-6 6M3 7l4-4M21 7l-4-4"/></svg>${rg}</em>${bnIcon()}</div>
+   <div class="pmain"><div class="pname"><b>${esc(a.gameName)}</b><span>#${esc(a.tagLine)}</span><em class="preg"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l9 9M20 4l-9 9M14 14l6 6M10 14l-6 6M3 7l4-4M21 7l-4-4"/></svg>${rg}</em></div>
     <div class="pbtns"><button class="pbtn" data-act="refresh"><i class="dot"></i>Update now</button>${seasonIcon()}${isOwnAcct()?'':`<button class="pbtn" data-act="favpick">${isFol()?'★ Favourite':'☆ Favourite'}</button>`}</div></div>${seasonPick()}`;
   bnApply();
   renderAccts();
