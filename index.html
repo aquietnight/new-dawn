@@ -382,6 +382,10 @@ svg text{fill:var(--dim);font-size:10px}
 .pname span{font-size:13px;color:var(--text-muted);font-weight:500;margin-top:4px}
 .preg{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:11px;font-weight:600;color:var(--text-main);background:rgba(255,255,255,.07);border-radius:5px;padding:3px 8px;margin-left:2px}
 .preg svg{width:12px;height:12px}
+.spick{margin-left:auto;align-self:flex-start}
+.msr{display:flex;align-items:center;gap:6px;flex:none}.msr select{width:auto!important}.msr input[type=date]{flex:none;width:118px}.spick select{width:auto}.msr input[type=date],.sp-i{background:#1d1d24;border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:4px 8px;font-size:11px;color:var(--text-main);color-scheme:dark;outline:none}
+#sepanel{position:fixed;z-index:320;left:50%;top:16vh;transform:translateX(-50%);width:460px;max-width:calc(100vw - 16px);background:#17171d;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.sp-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.sp-n{font-size:11px;color:var(--mut);margin:6px 0 12px}.sp-r{display:flex;gap:8px;margin-bottom:8px}.sp-r .sp-i:first-child{flex:1}
 .pbtns{display:flex;align-items:center;gap:10px;margin-top:9px}
 .pbtn{display:inline-flex;align-items:center;gap:7px;background:#1d1d24;border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:4px 10px;font-size:11px;font-weight:600;color:var(--text-main)}
 .pbtn:hover{background:#25252d}
@@ -890,10 +894,10 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.111</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.112</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
-<div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
+<div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div>
 <input type="file" id="minfile" accept=".json,application/json" style="display:none">
 <script>
 const WORKER='https://dawn-limit-5e1c.dvssekhai.workers.dev'; // the Riot key lives inside the Worker, never here
@@ -1351,8 +1355,22 @@ async function loadRest(tok){ // after the first 20, quietly load the remaining 
 }
 function updateProgress(d,t){note(`Loading games ${d}/${t}…`)}
 const list=()=>ids.filter(id=>M.has(id)).map(id=>M.get(id));
+/* ---------- Seasons: user-defined start dates, only a view filter (no game is ever deleted) ---------- */
+const seasons=()=>((cache.get('seasons')||{}).list||[]).slice().sort((a,b)=>a.s-b.s);
+const seasonsSave=l=>cache.set('seasons',{list:l,at:Date.now()});
+const dstr=ts=>new Date(ts-new Date(ts).getTimezoneOffset()*6e4).toISOString().slice(0,10);
+function seasonRange(id){if(!id||id==='all')return [0,Infinity];const L=seasons(),i=L.findIndex(x=>x.id===id);if(i<0)return [0,Infinity];return [L[i].s,i+1<L.length?L[i+1].s:Infinity]}
+let SELS=null,MSR={m:'all',a:'',b:''};
+function selSeason(){if(SELS!==null)return SELS;const v=cache.get('seasel'),L=seasons();return SELS=v&&(v==='all'||L.some(x=>x.id===v))?v:(L.length?L[L.length-1].id:'all')}
+function msrRange(){if(MSR.m==='all')return [0,Infinity];if(MSR.m==='custom')return [MSR.a?new Date(MSR.a+'T00:00:00').getTime():0,MSR.b?new Date(MSR.b+'T00:00:00').getTime()+864e5:Infinity];return seasonRange(MSR.m)}
+const inR=(m,[a,b])=>m.end>=a&&m.end<b;
+const slist=()=>{const r=seasonRange(selSeason());return r[0]===0&&r[1]===Infinity?list():list().filter(m=>inR(m,r))};
+const seasonOpts=(cur,extra)=>[['all',extra||'All games'],...seasons().reverse().map(x=>[x.id,x.n])].map(([v,l])=>`<option value="${v}" ${cur===v?'selected':''}>${esc(l)}</option>`).join('');
+function seasonPick(){return `<div class="spick"><select class="fselect" data-sx="main" title="Season">${seasonOpts(selSeason())}<option value="__mng">Manage seasons…</option></select></div>`}
+function msrBar(){return `<div class="msr"><select class="fselect" data-sx="msr" title="Games range">${seasonOpts(MSR.m,'All time')}<option value="custom" ${MSR.m==='custom'?'selected':''}>Custom dates…</option><option value="__mng">Manage seasons…</option></select>${MSR.m==='custom'?`<input type="date" data-sxd="a" value="${MSR.a}" title="From"><input type="date" data-sxd="b" value="${MSR.b}" title="To">`:''}</div>`}
+function seasonPanel(){const L=seasons();$('#sepanel').innerHTML=`<div class="sp-h"><b>Seasons</b><button class="pbtn" data-act="sepx">Close</button></div><p class="sp-n">A season is a start date; it ends when the next one starts. No game is ever deleted, seasons only filter what you see.</p>${L.map(x=>`<div class="sp-r"><input class="sp-i" data-sn="${x.id}" value="${esc(x.n)}" spellcheck="false" autocomplete="off" maxlength="30"><input type="date" class="sp-i" data-sd="${x.id}" value="${dstr(x.s)}"><button class="pbtn" data-act="sedel" data-id="${x.id}" title="Remove this season (games are kept)">✕</button></div>`).join('')||'<p class="sp-n">No season yet.</p>'}<button class="pbtn" data-act="senew">+ New season (starts today)</button>`}
 function filtered(){
-  return list().filter(m=>{const p=me(m);if(!p)return false;
+  return slist().filter(m=>{const p=me(m);if(!p)return false;
     if(F.q!=='all'&&qgroup(m.q)!==F.q)return false;
     if(F.role!=='all'&&p.r!==F.role)return false;
     if(F.res==='w'&&!p.w)return false;if(F.res==='l'&&(p.w||isRemake(m)))return false;
@@ -1427,18 +1445,18 @@ const noteColor=v=>v<=2?'var(--win-color)':v<=4?'#c89b3c':v<=7?'var(--text-muted
 const RCOL={Iron:'#7c7c7c',Bronze:'#8c4a1e',Silver:'#8fa3b1',Gold:'#c89b3c',Platinum:'#3cb8a8',Emerald:'#6FC98D',Diamond:'#8C82D2',Master:'#9b59b6',Grandmaster:'#e74c3c',Challenger:'#f0e6d2'};
 const cap=t=>t[0]+t.slice(1).toLowerCase();
 const rankEmblem=(tier,sz)=>tier?`<img src="${rankImg(tier)}" style="width:${sz}px;height:${sz}px;object-fit:contain" onerror="this.outerHTML=badge('${tier}','',${sz})" alt="">`:badge('','',sz);
-function topChamp(){const o={};list().forEach(m=>{const p=me(m);if(p)o[p.c]=(o[p.c]||0)+1});const e=Object.entries(o).sort((a,b)=>b[1]-a[1])[0];return e?e[0]:'Ahri'}
+function topChamp(){const o={};slist().forEach(m=>{const p=me(m);if(p)o[p.c]=(o[p.c]||0)+1});const e=Object.entries(o).sort((a,b)=>b[1]-a[1])[0];return e?e[0]:'Ahri'}
 function renderProfile(){
   const a=ctx.acc,s=ctx.sum,rg=regName(ctx.plat);
   $('#profile').innerHTML=`<div class="pic"><img src="${CDN}${DD}/img/profileicon/${s.profileIconId}.png" alt=""><span class="lvl">${s.summonerLevel}</span></div>
    <div class="pmain"><div class="pname"><b>${esc(a.gameName)}</b><span>#${esc(a.tagLine)}</span><em class="preg"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l9 9M20 4l-9 9M14 14l6 6M10 14l-6 6M3 7l4-4M21 7l-4-4"/></svg>${rg}</em></div>
-    <div class="pbtns"><button class="pbtn" data-act="refresh"><i class="dot"></i>Update now</button>${isOwnAcct()?'':`<button class="pbtn" data-act="favpick">${isFol()?'★ Favourite':'☆ Favourite'}</button>`}<span class="pinfo" title="Games loaded from Riot (limit: 100 requests / 2 min)">${M.size}/${ids.length} games · ${ago(ctx.fetched)}</span></div></div>`;
+    <div class="pbtns"><button class="pbtn" data-act="refresh"><i class="dot"></i>Update now</button>${isOwnAcct()?'':`<button class="pbtn" data-act="favpick">${isFol()?'★ Favourite':'☆ Favourite'}</button>`}<span class="pinfo" title="Games loaded from Riot (limit: 100 requests / 2 min)">${M.size}/${ids.length} games · ${ago(ctx.fetched)}</span></div></div>${seasonPick()}`;
   renderAccts();
 }
 const TABS=[['overview','Overview'],['champions','Matchup'],['mastery','Mastery']];
 function renderTabs(){if(!TABS.some(t=>t[0]===tab))tab='overview';$('#tabs').innerHTML=TABS.map(([k,n])=>`<div class="pn ${k===tab?'on':''}" data-act="tab" data-tab="${k}">${n}</div>`).join('')}
 function filterBar(){
-  const champs=[...new Set(list().map(m=>me(m)?.c).filter(Boolean))].sort();
+  const champs=[...new Set(slist().map(m=>me(m)?.c).filter(Boolean))].sort();
   const sel=(k,o)=>`<select class="fselect" data-f="${k}" style="width:auto">${o.map(([v,l])=>`<option value="${v}" ${F[k]===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
   return `<div class="fbar">${sel('q',[['all','All queues'],['solo','Ranked Solo'],['flex','Ranked Flex'],['normal','Normal'],['aram','ARAM'],['other','Other']])}
    ${sel('role',[['all','All roles'],...ROLE_ORDER.map(r=>[r,ROLES[r]])])}
@@ -1479,7 +1497,7 @@ function lpSeries(qk='solo'){
   const mn=qk==='solo'?getMin():null;let pts=[];
   if(mn&&mn.games.length){pts.push({v:mn.init,t:mn.games[0].ts-1});mn.games.forEach(g=>pts.push({v:g.v,t:g.ts,lp:g.lp,w:g.w,c:g.c,min:1}))}
   (cache.get(QC[qk].auto+ctx.puuid)||[]).forEach(r=>pts.push({v:r.v,t:r.t,lp:r.d,w:r.d>=0,auto:1,n:(r.ids||[]).length}));
-  return pts.sort((a,b)=>a.t-b.t);
+  pts.sort((a,b)=>a.t-b.t);const r=seasonRange(selSeason());return r[0]===0&&r[1]===Infinity?pts:pts.filter(p=>p.t>=r[0]&&p.t<r[1]);
 }
 /* Auto-tracking: on every visit compare current LP with the last known point and give the change to the new ranked solo games */
 function trackLP(qk='solo'){
@@ -1750,7 +1768,7 @@ function vOverview(){
   const maxG=Math.max(0,...ROLE_ORDER.map(r=>rs[r]?rs[r].t:0));
   const roleList=ROLE_ORDER.filter(r=>rs[r]).sort((x,y)=>rs[y].t-rs[x].t).map(r=>{const {w,t}=rs[r],wr=w/t*100,c=wr>=60?'#6FC98D':wr>=50?'#E0B15C':wr>=40?'#e08a3c':'#E2827A';
     return `<div class="rp-r ${t===maxG?'top':''}" data-wr="${ROLES[r]}|${w}|${t-w}|${Math.round(wr)}|${t} game${t>1?'s':''}"><img class="rp-i" src="${roleImg(r)}" alt=""><div class="rp-n"><b>${ROLES[r]==='ADC'?'ADC':ROLES[r]}</b><small>${t} game${t>1?'s':''}</small></div><div class="rp-w"><b style="color:${c}">${wr.toFixed(1)}%<em> WR</em></b><small>${w}W - ${t-w}L</small></div></div>`}).join('')||'<div class="empty sm">Role data needs ranked games</div>';
-  const cpSrc=[...list(),...[...CPM.values()].filter(m=>m&&!M.has(m.id))].filter(m=>qgroup(m.q)===CPQ);
+  const cpSrc=[...slist(),...[...CPM.values()].filter(m=>m&&!M.has(m.id))].filter(m=>qgroup(m.q)===CPQ);
   const cpAll=byChamp(cpSrc).sort((a,b)=>b.n-a.n||b.w-a.w);
   const tops=cpAll.slice(0,CPALL?999:6).map(c=>{const wr=c.w/c.n*100,kr=klr(c.k,c.d,c.a);
     return `<div class="cpf"><img src="${cimg(c.c)}" alt=""><div class="cpf-m"><b>${esc(c.c)}</b><small>${fmtR(kr)} KDA · ${c.dur?(c.v/c.dur).toFixed(1):'0.0'} VS/m</small></div><div class="cpf-r"><b style="color:${wrCol(wr)}">${wr.toFixed(1)}%<span>WR</span></b><small>${c.w}W - ${c.n-c.w}L</small></div></div>`}).join('')||'<div class="empty">No games</div>';
@@ -2089,7 +2107,8 @@ function chGames(){ // loaded games, remakes out, queue + role filter
 const PAIR=['aya#nzk','sawano#nko'];let SIS=null;
 const curKey=()=>ctx?`${ctx.acc.gameName}#${ctx.acc.tagLine}`.toLowerCase():'';
 const sisterOf=()=>{const k=curKey(),i=PAIR.indexOf(k);return i<0?null:PAIR[1-i]};
-const clist=()=>{const l=list();if(!SIS||!SIS.ok||CMB==='this')return l;const seen=new Set(l.map(m=>m.id));const o=l.slice();SIS.ids.forEach(id=>{const m=SIS.M.get(id);if(m&&!seen.has(id)){seen.add(id);o.push(m)}});return o.sort((a,b)=>b.end-a.end)};
+const clist=()=>{const r=msrRange(),all=r[0]===0&&r[1]===Infinity,l=list();return all?clist0(l):clist0(l).filter(m=>inR(m,r))};
+const clist0=l=>{if(!SIS||!SIS.ok||CMB==='this')return l;const seen=new Set(l.map(m=>m.id));const o=l.slice();SIS.ids.forEach(id=>{const m=SIS.M.get(id);if(m&&!seen.has(id)){seen.add(id);o.push(m)}});return o.sort((a,b)=>b.end-a.end)};
 const cme=m=>m.parts.find(p=>p.puuid===ctx.puuid||(SIS&&SIS.ok&&CMB!=='this'&&p.puuid===SIS.puuid));
 async function ensureSister(){
   const sk=sisterOf();if(!sk||!ctx)return;if(SIS&&SIS.of===curKey())return;
@@ -2258,7 +2277,7 @@ function vPeers(){
   const tile=t=>`<button class="ch-t ${sel===t.c?'on':''}" data-act="chsel" data-v="${esc(t.c)}"><img src="${loadArt(t.c)}" alt=""><b>${t.n} <span style="color:${wrC(t.w/t.n*100)}">${Math.round(t.w/t.n*100)}%</span></b></button>`;
   const colH=r=>{const arr=Object.values(cols[r]).sort((a,b)=>CHS==='games'?b.n-a.n||b.w-a.w:(b.w/b.n)-(a.w/a.n)||b.n-a.n),lim=CHMORE[r]?30:10;
     return `<div class="ch-col"><div class="ch-ch"><span>${RICO(r)} ${ROLES[r].toUpperCase()}</span><small>GAMES · WIN%</small></div>${arr.slice(0,lim).map(c=>{const wr=Math.round(c.w/c.n*100);return `<div class="ch-p"><img src="${loadArt(c.c)}" alt=""><b>${esc(c.c)}</b><i>${c.n}</i><em style="color:${wrC(wr)}">${wr}%</em></div>`}).join('')||'<div class="ch-pe">No data</div>'}${arr.length>10?`<button class="ch-more" data-act="chmore" data-r="${r}">${CHMORE[r]?'SHOW LESS':'SHOW MORE'}</button>`:''}</div>`};
-  return `<div class="card ch-strip"><div class="ch-th"><b>${isT?'TEAMMATES':isM?'CHAMPIONS':'OPPONENTS'}</b><div class="ch-fl">${chRoleBar()}<div class="ch-q">${[['games','Games'],['wr','Win rate']].map(([k,l])=>`<button class="${CHS===k?'on':''}" data-act="chs" data-v="${k}">${l}</button>`).join('')}</div><div class="ch-q">${[['all','All ranked'],['solo','Solo'],['flex','Flex']].map(([k,l])=>`<button class="${CHK===k?'on':''}" data-act="chk" data-v="${k}">${l}</button>`).join('')}</div></div></div>
+  return `<div class="card ch-strip"><div class="ch-th"><b>${isT?'TEAMMATES':isM?'CHAMPIONS':'OPPONENTS'}</b><div class="ch-fl">${msrBar()}${chRoleBar()}<div class="ch-q">${[['games','Games'],['wr','Win rate']].map(([k,l])=>`<button class="${CHS===k?'on':''}" data-act="chs" data-v="${k}">${l}</button>`).join('')}</div><div class="ch-q">${[['all','All ranked'],['solo','Solo'],['flex','Flex']].map(([k,l])=>`<button class="${CHK===k?'on':''}" data-act="chk" data-v="${k}">${l}</button>`).join('')}</div></div></div>
    <div class="ch-tiles">${isM?'':`<button class="ch-t all ${CHSEL==='all'?'on':''}" data-act="chsel" data-v="all"><span>All</span><b>${tn} <span style="color:${wrC(tn?tw/tn*100:0)}">${tn?Math.round(tw/tn*100):0}%</span></b></button>`}${tiles.map(tile).join('')}</div></div>
    ${isM?bldHTML(sel)+vMatchBody(sel):`<div class="ch-cols">${ROLE_ORDER.map(colH).join('')}</div>`}`;
 }
@@ -2381,6 +2400,9 @@ document.addEventListener('click',e=>{
     return}
   if(a==='mnote'){e.stopPropagation();MTN=MTN===t.dataset.k?null:t.dataset.k;keepSc(renderView);if(!MTN)mtBubble();return}
   if(a==='bedit'){BEDIT=!BEDIT;const y=scrollY;renderView();scrollTo(0,y);return}
+  if(a==='senew'){const L=seasons(),id='s'+Date.now().toString(36),d=new Date();d.setHours(0,0,0,0);L.push({id,n:'Season '+(L.length+1),s:d.getTime()});seasonsSave(L);SELS=id;cache.set('seasel',id,true);seasonPanel();renderProfile();renderView();return}
+  if(a==='sedel'){seasonsSave(seasons().filter(x=>x.id!==t.dataset.id));if(SELS===t.dataset.id)SELS='all';if(MSR.m===t.dataset.id)MSR.m='all';seasonPanel();renderProfile();renderView();return}
+  if(a==='sepx'){$('#sepanel').hidden=true;return}
   if(a==='home'){const L=LASTOK||[DEF_ACCTS[0].id,DEF_ACCTS[0].reg];openAcct(L[0],L[1]);return}
   if(a==='ai'){e.stopPropagation();aiToggle(t.dataset.id);return}
   if(a==='bopen'){const d=t.dataset;if(d.kind==='grp'){const g=bGroups(bAll()[BLDC]||{})[+d.gi]||{};bpkOpen({kind:/^\s*boots?\s*$/i.test(g.t||'')?'boots':'item',grp:1,gi:+d.gi,c:BLDC,i:0,j:+d.j||0,q:''})}else bpkOpen({kind:d.kind,c:BLDC,i:+d.i||0,j:+d.j||0,q:''});return}
@@ -2464,6 +2486,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
 document.addEventListener('change',e=>{if(e.target.id==='minfile'&&e.target.files[0]){importMinary(e.target.files[0]);e.target.value=''}});
 document.addEventListener('input',e=>{if(e.target.id==='muq'){MUQ=e.target.value;renderView();const i=document.getElementById('muq');if(i){i.focus();i.setSelectionRange(MUQ.length,MUQ.length)}}});
 document.addEventListener('change',e=>{if(e.target.id==='sumn'){SUMF={mode:'last',n:Math.max(1,+e.target.value||40)};renderView()}});
+document.addEventListener('mousedown',e=>{if(!$('#sepanel').hidden&&!e.target.closest('#sepanel,[data-sx]'))$('#sepanel').hidden=true});
+document.addEventListener('change',e=>{const t=e.target,k=t.dataset&&t.dataset.sx,d=t.dataset&&t.dataset.sxd,sn=t.dataset&&t.dataset.sn,sd=t.dataset&&t.dataset.sd;
+ if(k){const v=t.value;if(v==='__mng'){t.value=k==='main'?selSeason():MSR.m;$('#sepanel').hidden=false;seasonPanel();return}
+  if(k==='main'){SELS=v;cache.set('seasel',v,true);renderProfile();renderView()}else{MSR.m=v;renderView()}}
+ if(d){MSR[d]=t.value;renderView()}
+ if(sn||sd){const L=seasons(),x=L.find(y=>y.id===(sn||sd));if(x){if(sn)x.n=t.value.trim()||x.n;else if(t.value)x.s=new Date(t.value+'T00:00:00').getTime();seasonsSave(L);renderProfile();renderView()}}});
 document.addEventListener('change',e=>{const k=e.target.dataset.f;if(k){F[k]=e.target.value;renderView()}});
 document.addEventListener('click',e=>{if(FILTO&&!e.composedPath().some(n=>n.matches&&n.matches('.fpop,[data-act=filt]'))){FILTO=false;renderView()}});
 document.addEventListener('click',e=>{const pth=e.composedPath(),has=sel=>pth.some(n=>n.matches&&n.matches(sel));if(!has('#folmenu,.pt.fol'))$('#folmenu').hidden=true;if(!has('#favpick,[data-act=favpick]'))$('#favpick').hidden=true;if(!has('#lbpanel,.pt.lbi'))$('#lbpanel').hidden=true});
@@ -2485,7 +2513,7 @@ import {getFirestore,collection,doc,getDocs,setDoc,deleteDoc} from "https://www.
 const app=initializeApp({apiKey:"AIzaSyBiLTZjhti-S_04MWQAfEo-1uV_mcDuElk",authDomain:"new-dawn-f152e.firebaseapp.com",projectId:"new-dawn-f152e",storageBucket:"new-dawn-f152e.firebasestorage.app",messagingSenderId:"656933616043",appId:"1:656933616043:web:d5063bbb2f0b158e6bbaee"});
 const auth=getAuth(app),db=getFirestore(app),btn=document.querySelector('#auth');
 let user=null,ready=false;const timers={};
-const synced=k=>/^(lp_|auto_|autof_|min_|rks$|mutag$|mubuild$|mutagdef$|accounts$|favcats$)/.test(k);
+const synced=k=>/^(lp_|auto_|autof_|min_|rks$|mutag$|mubuild$|mutagdef$|seasons$|accounts$|favcats$)/.test(k);
 const ref=k=>doc(db,'users',user.uid,'data',k);
 const rd=k=>{try{return JSON.parse(localStorage.getItem('aya2_'+k))}catch{return null}};
 function mergeRks(a,b){const o=JSON.parse(JSON.stringify(a));for(const id in b){const s=o[id]??(o[id]={});for(const pu in b[id])if(!s[pu]||(b[id][pu][2]||0)<(s[pu][2]||0))s[pu]=b[id][pu]}return o}
