@@ -1056,6 +1056,11 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 #mtpk .pk-i.sel{border-color:#8b7cf6;background:rgba(139,124,246,.28);box-shadow:0 0 0 1px #8b7cf6 inset}
 .m2-v img.m2-op{width:24px!important;height:24px!important;border-radius:6px!important;border:2px solid #1c1c25;right:-6px;top:-4px;position:absolute;object-fit:cover}
 @media (max-width:1100px){.m2-v img.m2-op{width:20px!important;height:20px!important}}
+#mtbub .mtb-it{width:268px;padding:12px 14px;gap:11px}
+#mtbub .mtb-it .kg{display:flex;flex-direction:column;gap:6px}
+#mtbub .mtb-it .kg em{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8e90a6}
+#mtbub .mtb-it .kr{display:flex;flex-wrap:wrap;gap:5px}
+#mtbub .mtb-it .kr i{display:inline-block;min-width:0;padding:2px 9px;border-radius:7px;background:rgba(139,124,246,.14);border:1px solid rgba(139,124,246,.3);color:#c8c0fb;font-size:11px;font-weight:600;white-space:nowrap;line-height:1.5}
 </style>
 </head>
 <body>
@@ -1082,7 +1087,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.199</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.200</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1406,7 +1411,7 @@ function mtBubble(){
   if(!card){if(b)b.remove();MTN=null;return}
   const parts=MTN.split('|'),syn=parts[0]==='S',mine=parts[1],opp=parts.slice(2).join('|'),x=mtAll()[MTN]||{};
   const head=`<img src="${cimg(mine)}" alt="" title="${esc(cdisp2(mine))}"><span>${syn?'WITH':'VS'}</span><img src="${cimg(opp)}" alt="" title="${esc(cdisp2(opp))}">`;
-  if(!b){b=document.createElement('div');b.id='mtbub';b.dataset.k=MTN;b.innerHTML=`<span class="mtb-i"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span class="mtb-it"><i>boots</i><i>item</i><i>q · w · e · r</i><i>flash · heal · barrier · ghost</i><i>ignite · exhaust · teleport</i><i>cleanse · smite · mark</i></span></span><div class="mtb-h"></div><div class="mtb-s"><label class="mtb-l">Laning phase</label><div class="mtnote" id="mtnote" role="textbox" spellcheck="false" data-nf="nl" data-k="${esc(MTN)}" data-ph="How the lane plays out…"></div><div class="mtb-sub"><label class="mtb-l2">What I have to do</label><div class="mtnote mtn-s" role="textbox" spellcheck="false" data-nf="nlt" data-k="${esc(MTN)}" data-ph="What to do in lane…"></div></div></div><div class="mtb-s"><label class="mtb-l">General</label><div class="mtnote" role="textbox" spellcheck="false" data-nf="n" data-k="${esc(MTN)}" data-ph="Your own notes on this matchup…"></div><div class="mtb-sub"><label class="mtb-l2">What I have to do</label><div class="mtnote mtn-s" role="textbox" spellcheck="false" data-nf="nt" data-k="${esc(MTN)}" data-ph="What to do overall…"></div></div></div><i class="mtb-ar"></i>`;document.body.appendChild(b);const ta=b.querySelectorAll('.mtnote');mtInit(ta);mtSet(ta[0],x.nl);mtSet(ta[1],x.nlt);mtSet(ta[2],x.n);mtSet(ta[3],x.nt||x.gp);setTimeout(()=>{const t=document.getElementById('mtnote');if(t&&!b.contains(document.activeElement))t.focus()},60)}
+  if(!b){b=document.createElement('div');b.id='mtbub';b.dataset.k=MTN;b.innerHTML=`<span class="mtb-i"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span class="mtb-it"><span class="kg"><em>Items</em><span class="kr"><i>boots</i><i>item</i></span></span><span class="kg"><em>Abilities</em><span class="kr"><i>q</i><i>w</i><i>e</i><i>r</i></span></span><span class="kg"><em>Summoners</em><span class="kr"><i>flash</i><i>heal</i><i>barrier</i><i>ghost</i><i>ignite</i><i>exhaust</i><i>teleport</i><i>cleanse</i><i>smite</i><i>mark</i></span></span></span></span><div class="mtb-h"></div><div class="mtb-s"><label class="mtb-l">Laning phase</label><div class="mtnote" id="mtnote" role="textbox" spellcheck="false" data-nf="nl" data-k="${esc(MTN)}" data-ph="How the lane plays out…"></div><div class="mtb-sub"><label class="mtb-l2">What I have to do</label><div class="mtnote mtn-s" role="textbox" spellcheck="false" data-nf="nlt" data-k="${esc(MTN)}" data-ph="What to do in lane…"></div></div></div><div class="mtb-s"><label class="mtb-l">General</label><div class="mtnote" role="textbox" spellcheck="false" data-nf="n" data-k="${esc(MTN)}" data-ph="Your own notes on this matchup…"></div><div class="mtb-sub"><label class="mtb-l2">What I have to do</label><div class="mtnote mtn-s" role="textbox" spellcheck="false" data-nf="nt" data-k="${esc(MTN)}" data-ph="What to do overall…"></div></div></div><i class="mtb-ar"></i>`;document.body.appendChild(b);const ta=b.querySelectorAll('.mtnote');mtInit(ta);mtSet(ta[0],x.nl);mtSet(ta[1],x.nlt);mtSet(ta[2],x.n);mtSet(ta[3],x.nt||x.gp);setTimeout(()=>{const t=document.getElementById('mtnote');if(t&&!b.contains(document.activeElement))t.focus()},60)}
   else if(b.dataset.k!==MTN){b.dataset.k=MTN;const ta=b.querySelectorAll('.mtnote');ta.forEach(t=>t.dataset.k=MTN);mtPkClose();mtSet(ta[0],x.nl);mtSet(ta[1],x.nlt);mtSet(ta[2],x.n);mtSet(ta[3],x.nt||x.gp);setTimeout(()=>ta[0].focus(),60)}
   b.querySelector('.mtb-h').innerHTML=head;
   const r=card.closest('.mu-k').getBoundingClientRect(),W=330,bh=b.offsetHeight;
