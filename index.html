@@ -958,6 +958,21 @@ header{display:block;padding:0}
 .ptabs .pt.fol:not(.lbi){color:#e8bd45;background:linear-gradient(180deg,rgba(240,192,64,.13),rgba(240,192,64,.04));border-color:rgba(240,192,64,.3)}
 .ptabs .pt.fol:not(.lbi) svg{filter:drop-shadow(0 0 5px rgba(240,192,64,.55))}
 .ptabs .pt.fol:not(.lbi):hover{color:#ffd45e;border-color:rgba(240,192,64,.6);box-shadow:0 0 14px rgba(240,192,64,.3)}
+/* Favourites + Leaderboard popups */
+#folmenu,#lbpanel,#favpick{background:linear-gradient(180deg,rgba(139,124,246,.12),rgba(139,124,246,.03)),#1a1a23;border:1px solid var(--cd-bd);border-top-color:var(--cd-top);border-radius:var(--hr);box-shadow:0 18px 44px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06)}
+#folmenu .lb-ico{color:#e8bd45;filter:drop-shadow(0 0 7px rgba(240,192,64,.55))}
+#lbpanel .lb-ico{color:#b4a8ff;filter:drop-shadow(0 0 7px rgba(139,124,246,.6))}
+#folmenu .lb-top b,#lbpanel .lb-top b{background:linear-gradient(90deg,#fff,#c9c3ff);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.5px}
+#fvq,#lbq{background:rgba(255,255,255,.03);border:1px solid rgba(139,124,246,.2);border-radius:10px;transition:.2s}
+#fvq:focus,#lbq:focus{outline:none;border-color:rgba(139,124,246,.6);box-shadow:0 0 0 3px rgba(139,124,246,.14)}
+.fv-h{background:linear-gradient(90deg,rgba(139,124,246,.16),rgba(139,124,246,.03));border-left:2px solid rgba(139,124,246,.6);border-radius:8px}
+.fv-h i{background:rgba(139,124,246,.18);color:#c9c3ff}
+.fv-r:hover,.lb-r:hover{background:rgba(139,124,246,.09)}
+.lb-r.own{background:rgba(139,124,246,.1);box-shadow:inset 2px 0 0 rgba(139,124,246,.75)}.lb-r.own:hover{background:rgba(139,124,246,.16)}
+.lb-badge{background:rgba(139,124,246,.14);border:1px solid rgba(139,124,246,.3);color:#c9c3ff;border-radius:999px;padding:4px 10px}
+#folmenu .lpbtn,#lbpanel .lpbtn{border-radius:999px;background:var(--sel2-bg);border:1px solid var(--sel2-bd);color:#fff}
+#folmenu .lpbtn:hover,#lbpanel .lpbtn:hover{box-shadow:0 0 12px rgba(139,124,246,.35)}
+.lb-h{border-bottom-color:rgba(139,124,246,.2)}
 </style>
 </head>
 <body>
@@ -984,7 +999,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.158</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.159</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
