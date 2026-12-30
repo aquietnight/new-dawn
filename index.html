@@ -388,7 +388,8 @@ svg text{fill:var(--dim);font-size:10px}
 #bnpanel{position:fixed;z-index:320;left:50%;top:10vh;transform:translateX(-50%);width:660px;max-width:calc(100vw - 16px);max-height:80vh;overflow:auto;background:#17171d;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
 .phead.hasbn{position:relative;isolation:isolate;overflow:hidden;border:0}.phead.hasbn+.pnav{margin-top:0}.phead.hasbn>*{position:relative;z-index:1}
 .phead.hasbn::before,.bn-pv::before{content:'';position:absolute;inset:0;background-image:var(--bn-img);background-size:var(--bn-size);background-position:var(--bn-pos);background-repeat:no-repeat;transform:var(--bn-tf);z-index:-1}
-.bn-v{display:none}.phead.hasbn>.bn-v{display:block;position:absolute;inset:0;z-index:0;pointer-events:none;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:rgba(10,10,14,.6);-webkit-mask-image:linear-gradient(90deg,#000 0%,transparent 40%,transparent 60%,#000 100%);mask-image:linear-gradient(90deg,#000 0%,transparent 40%,transparent 60%,#000 100%)}
+.bn-v{display:none}.phead.hasbn>.bn-v,.bn-pv>.bn-v{display:block;position:absolute;inset:0;z-index:0;pointer-events:none;backdrop-filter:blur(var(--bn-blur,16px));-webkit-backdrop-filter:blur(var(--bn-blur,16px));background:rgba(10,10,14,var(--bn-dark,.6));-webkit-mask-image:var(--bn-mask);mask-image:var(--bn-mask)}
+.bn-fx{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)}.bn-fx b{font-size:12px;color:var(--text-main)}.bn-fx label{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:11px;color:var(--mut)}.bn-fx label span{width:62px}.bn-fx input[type=range]{flex:1;max-width:300px}.bn-fx em{font-style:normal;color:var(--text-main);min-width:90px}
 .phead.hasbn::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(14,14,19,.45) 0%,rgba(14,14,19,0) 35%)}
 .bn-z .pbtn.on{border-color:#a78bfa;color:#a78bfa}
 .bn-pv{position:relative;overflow:hidden;isolation:isolate;width:100%;border-radius:8px;cursor:grab;touch-action:none;border:1px solid rgba(255,255,255,.14);box-sizing:border-box}.bn-pv:active{cursor:grabbing}.bn-z{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:11px;color:var(--mut)}.bn-z input{flex:1;max-width:260px}
@@ -918,7 +919,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.131</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.132</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1415,13 +1416,23 @@ const BNAUTO={};
 function bnAuto(){const pu=ctx.puuid;if(cache.get('bn_'+pu)||BNAUTO[pu]||!isOwnAcct()||!Object.keys(DATA.champ).length)return;BNAUTO[pu]=1;
   const h=x=>{let v=5381;for(const ch of x)v=(v*33^ch.charCodeAt(0))>>>0;return v},L=Object.values(DATA.champ).map(c=>c.id).sort(),id=L[h(pu)%L.length];
   bnSkinList(id).then(sk=>{if(cache.get('bn_'+pu))return;const k=sk[h(pu+'s')%sk.length];cache.set('bn_'+pu,{c:id,n:k.n,x:50,y:30,z:1,at:1,auto:1},true);if(ctx&&ctx.puuid===pu)bnApply()})}
-function bnVars(el,bn){const d=bnDims(bn,el.clientWidth||1200,el.clientHeight||300);el.style.setProperty('--bn-img',bnURL(bn));el.style.setProperty('--bn-size',`${d.w}px ${d.h}px`);el.style.setProperty('--bn-pos',`${bn.x??50}% ${bn.y??30}%`);el.style.setProperty('--bn-tf',`scale(${bn.fx?-1:1},${bn.fy?-1:1})`)}
+const BNFXD={bl:16,vd:60,vr:40,vc:'lin'};
+const bnFx=bn=>({...BNFXD,...Object.fromEntries(Object.entries(bn).filter(([k,v])=>k in BNFXD&&v!=null))});
+const BNCV={lin:t=>1-t,edge:t=>1-t*t,soft:t=>(1-t)*(1-t),smooth:t=>1-t*t*(3-2*t)};
+const BNCN=[['lin','Linear'],['edge','Strong near edge'],['soft','Soft near edge'],['smooth','Smooth (S-curve)']];
+function bnMask(f){const r=f.vr,c=BNCV[f.vc]||BNCV.lin,L=[],R=[];for(let i=0;i<=10;i++){const t=i/10,a=c(t).toFixed(3);L.push(`rgba(0,0,0,${a}) ${(r*t).toFixed(1)}%`);R.unshift(`rgba(0,0,0,${a}) ${(100-r*t).toFixed(1)}%`)}return `linear-gradient(90deg,${L.join(',')},${R.join(',')})`}
+function bnVars(el,bn,sc){const f=bnFx(bn);el.style.setProperty('--bn-blur',`${(f.bl*(sc||1)).toFixed(1)}px`);el.style.setProperty('--bn-dark',f.vd/100);el.style.setProperty('--bn-mask',bnMask(f));const d=bnDims(bn,el.clientWidth||1200,el.clientHeight||300);el.style.setProperty('--bn-img',bnURL(bn));el.style.setProperty('--bn-size',`${d.w}px ${d.h}px`);el.style.setProperty('--bn-pos',`${bn.x??50}% ${bn.y??30}%`);el.style.setProperty('--bn-tf',`scale(${bn.fx?-1:1},${bn.fy?-1:1})`)}
 function bnApply(bn){bn=bn||cache.get('bn_'+ctx.puuid)||{};if(!bn.c)bnAuto();const P=$('#profile');
   if(!bn.c){P.classList.remove('hasbn');return}
   P.classList.add('hasbn');bnVars(P,bn)}
-function bnPvApply(bn){const el=$('#bn-pv');if(!el)return;bnVars(el,bn||bnCur())}
-function bnCropHTML(){const bn=bnCur();if(!bn.c)return '<p class="sp-n">Pick a champion and a skin, then drag the picture to choose the visible area.</p>';const B=$('#profile');
-  return `<div class="bn-pv" id="bn-pv" style="aspect-ratio:${B.clientWidth||1200}/${B.clientHeight||300}"></div><div class="bn-z"><span>Zoom</span><input type="range" min="1" max="3" step="0.01" value="${bn.z||1}" data-bz><span class="sp-n" style="margin:0">Drag the picture to move it</span></div><div class="bn-z"><button class="pbtn ${bn.fx?'on':''}" data-act="bnfx" title="Mirror left to right">Mirror</button><button class="pbtn ${bn.fy?'on':''}" data-act="bnfy" title="Flip upside down">Flip</button></div>`}
+function bnPvApply(bn){const el=$('#bn-pv');if(!el)return;const B=$('#profile');bnVars(el,bn||bnCur(),el.clientWidth/(B.clientWidth||1108))}
+function bnCropHTML(){const bn=bnCur(),f=bnFx(bn);if(!bn.c)return '<p class="sp-n">Pick a champion and a skin, then drag the picture to choose the visible area.</p>';const B=$('#profile');
+  return `<div class="bn-pv" id="bn-pv" style="aspect-ratio:${B.clientWidth||1200}/${B.clientHeight||300}"><i class="bn-v"></i></div><div class="bn-z"><span>Zoom</span><input type="range" min="1" max="3" step="0.01" value="${bn.z||1}" data-bz><span class="sp-n" style="margin:0">Drag the picture to move it</span></div><div class="bn-z"><button class="pbtn ${bn.fx?'on':''}" data-act="bnfx" title="Mirror left to right">Mirror</button><button class="pbtn ${bn.fy?'on':''}" data-act="bnfy" title="Flip upside down">Flip</button></div>
+  <div class="bn-fx"><b>Side effect (darkening + blur on the left and right)</b>
+   ${[['bl','Blur','px',0,40],['vd','Darkness','%',0,100],['vr','Reach','% from each edge',0,50]].map(([k,l,u,mn,mx])=>`<label><span>${l}</span><input type="range" min="${mn}" max="${mx}" step="1" value="${f[k]}" data-bfx="${k}"><em id="bfx-${k}">${f[k]}${u==='px'?' px':'%'}</em></label>`).join('')}
+   <label><span>Curve</span><select class="fselect" data-bfc style="width:auto">${BNCN.map(([v,n])=>`<option value="${v}" ${f.vc===v?'selected':''}>${n}</option>`).join('')}</select><button class="pbtn" data-act="bnfxr" style="margin-left:auto">Reset to default</button></label></div>`}
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.bfx;if(!k)return;const v=+e.target.value,w={...bnCur(),[k]:v},lb=$('#bfx-'+k);if(lb)lb.textContent=v+(k==='bl'?' px':'%');bnApply(w);bnPvApply(w)});
+document.addEventListener('change',e=>{const t=e.target,k=t.dataset&&t.dataset.bfx;if(k){bnSet({[k]:+t.value});return}if(t.dataset&&t.dataset.bfc!==undefined)bnSet({vc:t.value})});
 let BNW=null,BNG=null;
 document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('#bn-pv');if(!el||e.button!==0)return;e.preventDefault();el.setPointerCapture(e.pointerId);BNW={...bnCur()};BNG={x:e.clientX,y:e.clientY,x0:BNW.x??50,y0:BNW.y??30}});
 document.addEventListener('pointermove',e=>{if(!BNG)return;const el=$('#bn-pv');if(!el)return;const d=bnDims(BNW,el.clientWidth,el.clientHeight),ox=d.w-el.clientWidth,oy=d.h-el.clientHeight,cl=v=>Math.max(0,Math.min(100,v));
@@ -2474,6 +2485,7 @@ document.addEventListener('click',e=>{
   if(a==='sesel'){$('#semenu').hidden=true;const v=t.dataset.v;if(v==='__mng'){$('#sepanel').hidden=false;seasonPanel();return}SELS=v;cache.set('seasel',v,true);renderProfile();renderView();return}
   if(a==='bnopen'){const c=bnCur();BNC=c.c||null;BNQ='';$('#bnpanel').hidden=false;bnPanel();return}
   if(a==='bnx'){$('#bnpanel').hidden=true;return}
+  if(a==='bnfxr'){bnSet({...BNFXD});return}
   if(a==='bnfx'){bnSet({fx:!bnCur().fx});return}
   if(a==='bnfy'){bnSet({fy:!bnCur().fy});return}
   if(a==='bnrm'){bnSet({c:'',n:0,x:50,y:30,z:1});return}
