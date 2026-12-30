@@ -1052,6 +1052,8 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 #mtbub .mtnote{line-height:26px!important}
 #mtbub .mtb-s .mtnote:not(.mtn-s){height:98px!important;min-height:98px!important}
 #mtbub .mtb-s .mtnote.mtn-s{height:72px!important;min-height:72px!important}
+#mtpk .pk-row{display:flex;gap:14px}#mtpk .pk-row .pk-r{gap:6px}
+#mtpk .pk-i.sel{border-color:#8b7cf6;background:rgba(139,124,246,.28);box-shadow:0 0 0 1px #8b7cf6 inset}
 </style>
 </head>
 <body>
@@ -1078,7 +1080,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.197</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.198</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1402,7 +1404,7 @@ function mtBubble(){
   if(!card){if(b)b.remove();MTN=null;return}
   const parts=MTN.split('|'),syn=parts[0]==='S',mine=parts[1],opp=parts.slice(2).join('|'),x=mtAll()[MTN]||{};
   const head=`<img src="${cimg(mine)}" alt="" title="${esc(cdisp2(mine))}"><span>${syn?'WITH':'VS'}</span><img src="${cimg(opp)}" alt="" title="${esc(cdisp2(opp))}">`;
-  if(!b){b=document.createElement('div');b.id='mtbub';b.dataset.k=MTN;b.innerHTML=`<span class="mtb-i"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span class="mtb-it"><i>spell</i><i>boots</i><i>summs</i><i>item</i></span></span><div class="mtb-h"></div><div class="mtb-s"><label class="mtb-l">Laning phase</label><div class="mtnote" id="mtnote" role="textbox" spellcheck="false" data-nf="nl" data-k="${esc(MTN)}" data-ph="How the lane plays out…"></div><div class="mtb-sub"><label class="mtb-l2">What I have to do</label><div class="mtnote mtn-s" role="textbox" spellcheck="false" data-nf="nlt" data-k="${esc(MTN)}" data-ph="What to do in lane…"></div></div></div><div class="mtb-s"><label class="mtb-l">General</label><div class="mtnote" role="textbox" spellcheck="false" data-nf="n" data-k="${esc(MTN)}" data-ph="Your own notes on this matchup…"></div><div class="mtb-sub"><label class="mtb-l2">What I have to do</label><div class="mtnote mtn-s" role="textbox" spellcheck="false" data-nf="nt" data-k="${esc(MTN)}" data-ph="What to do overall…"></div></div></div><i class="mtb-ar"></i>`;document.body.appendChild(b);const ta=b.querySelectorAll('.mtnote');mtInit(ta);mtSet(ta[0],x.nl);mtSet(ta[1],x.nlt);mtSet(ta[2],x.n);mtSet(ta[3],x.nt||x.gp);setTimeout(()=>{const t=document.getElementById('mtnote');if(t&&!b.contains(document.activeElement))t.focus()},60)}
+  if(!b){b=document.createElement('div');b.id='mtbub';b.dataset.k=MTN;b.innerHTML=`<span class="mtb-i"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span class="mtb-it"><i>boots</i><i>item</i><i>q · w · e · r</i><i>flash · heal · barrier · ghost</i><i>ignite · exhaust · teleport</i><i>cleanse · smite · mark</i></span></span><div class="mtb-h"></div><div class="mtb-s"><label class="mtb-l">Laning phase</label><div class="mtnote" id="mtnote" role="textbox" spellcheck="false" data-nf="nl" data-k="${esc(MTN)}" data-ph="How the lane plays out…"></div><div class="mtb-sub"><label class="mtb-l2">What I have to do</label><div class="mtnote mtn-s" role="textbox" spellcheck="false" data-nf="nlt" data-k="${esc(MTN)}" data-ph="What to do in lane…"></div></div></div><div class="mtb-s"><label class="mtb-l">General</label><div class="mtnote" role="textbox" spellcheck="false" data-nf="n" data-k="${esc(MTN)}" data-ph="Your own notes on this matchup…"></div><div class="mtb-sub"><label class="mtb-l2">What I have to do</label><div class="mtnote mtn-s" role="textbox" spellcheck="false" data-nf="nt" data-k="${esc(MTN)}" data-ph="What to do overall…"></div></div></div><i class="mtb-ar"></i>`;document.body.appendChild(b);const ta=b.querySelectorAll('.mtnote');mtInit(ta);mtSet(ta[0],x.nl);mtSet(ta[1],x.nlt);mtSet(ta[2],x.n);mtSet(ta[3],x.nt||x.gp);setTimeout(()=>{const t=document.getElementById('mtnote');if(t&&!b.contains(document.activeElement))t.focus()},60)}
   else if(b.dataset.k!==MTN){b.dataset.k=MTN;const ta=b.querySelectorAll('.mtnote');ta.forEach(t=>t.dataset.k=MTN);mtPkClose();mtSet(ta[0],x.nl);mtSet(ta[1],x.nlt);mtSet(ta[2],x.n);mtSet(ta[3],x.nt||x.gp);setTimeout(()=>ta[0].focus(),60)}
   b.querySelector('.mtb-h').innerHTML=head;
   const r=card.closest('.mu-k').getBoundingClientRect(),W=330,bh=b.offsetHeight;
@@ -1432,30 +1434,39 @@ function mtInit(list){list.forEach(el=>{el.contentEditable='plaintext-only';cons
 let MTPK=null;
 const mtStore=()=>Object.entries(DATA.item).filter(([id,i])=>i&&i.name&&i.gold&&i.gold.purchasable&&i.maps&&i.maps['11']&&!i.requiredChampion&&!i.requiredAlly&&i.inStore!==false);
 function mtPkClose(){if(MTPK){MTPK.d.remove();MTPK=null}}
+const SSK=()=>{const m={};Object.entries(DATA.spell).sort((a,b)=>((b[1].modes||[]).includes('CLASSIC')?1:0)-((a[1].modes||[]).includes('CLASSIC')?1:0)).forEach(([k,q])=>{const w=(q.name||'').toLowerCase().replace(/[^a-z ]/g,'').trim().split(/\s+/)[0];if(w&&!m[w])m[w]=k});if(m.teleport)m.tp=m.teleport;return m};
+function mtPkSel(L,i){L.forEach((x,j)=>x.classList.toggle('sel',j===i));if(L[i])L[i].scrollIntoView({block:'nearest'})}
+function mtPkMove(dx,dy){const p=MTPK;if(!p)return;const L=[...p.d.querySelectorAll('.pk-i')];if(!L.length)return;let i=Math.max(0,L.findIndex(x=>x.classList.contains('sel')));
+  if(dy){const c=L[i].getBoundingClientRect(),cx=c.left+c.width/2;let best=-1,bd=1e9;L.forEach((x,j)=>{const r=x.getBoundingClientRect();if((dy>0&&r.top>c.top+4)||(dy<0&&r.top<c.top-4)){const d=Math.abs(r.top-c.top)*1000+Math.abs(r.left+r.width/2-cx);if(d<bd){bd=d;best=j}}});if(best>=0)i=best}
+  else i=Math.max(0,Math.min(L.length-1,i+dx));mtPkSel(L,i)}
 function mtTrig(el){const s=getSelection();if(!s.rangeCount||!s.isCollapsed){mtPkClose();return}
   const r=s.getRangeAt(0),n=r.startContainer;if(n.nodeType!==3||!el.contains(n)){mtPkClose();return}
-  const m=/(^|[\s.,;:!?(])(spell|boots|summs|item)$/i.exec(n.nodeValue.slice(0,r.startOffset));if(!m){mtPkClose();return}
+  const ss=SSK(),m=new RegExp('(^|[\\s.,;:!?(])(boots|item|[qwer]|'+Object.keys(ss).join('|')+')$','i').exec(n.nodeValue.slice(0,r.startOffset));if(!m){mtPkClose();return}
   const kw=m[2].toLowerCase(),rg=document.createRange();rg.setStart(n,r.startOffset-kw.length);rg.setEnd(n,r.startOffset);mtPkOpen(el,kw,rg)}
 async function mtPkOpen(el,kw,rg){mtPkClose();
   const d=document.createElement('div');d.id='mtpk';d.className='pop-box';document.body.appendChild(d);MTPK={d,el,rg,kw};
   const ib=(tk,src,name)=>`<button type="button" class="pk-i" data-tk="${esc(tk)}" title="${esc(name)}"><img src="${src}" alt=""></button>`;
   const place=()=>{const b=rg.getBoundingClientRect(),h=d.offsetHeight,w=d.offsetWidth;let top=b.bottom+8;if(top+h>innerHeight-8)top=Math.max(8,b.top-h-8);d.style.top=top+'px';d.style.left=Math.max(8,Math.min(b.left,innerWidth-w-8))+'px'};
   const grid=list=>`<div class="pk-g">${list.join('')}</div>`;
-  if(kw==='spell'){
-    const p=MTN.split('|'),cs=[p[1],p.slice(2).join('|')];d.innerHTML='<div class="pk-t">Loading abilities…</div>';place();
-    await Promise.all(cs.map(chjGet));if(MTPK&&MTPK.d!==d)return;
-    d.innerHTML=cs.map(c=>{const cj=CHJ[c];if(!cj)return '';const a=['P','Q','W','E','R'].map(k=>{const x=tkInfo(`sp:${c}:${k}`);return x?ib(`sp:${c}:${k}`,x.src,k+' · '+x.name):''}).join('');return `<div class="pk-r"><img class="pk-f" src="${cimg(c)}" alt="" title="${esc(cdisp2(c))}"><div class="pk-a">${a}</div></div>`}).join('')||'<div class="pk-t">Could not load abilities</div>'}
+  if(/^[qwer]$/.test(kw)){const K=kw.toUpperCase(),p=MTN.split('|'),cs=[p[1],p.slice(2).join('|')];d.innerHTML='<div class="pk-t">Loading…</div>';place();
+    await Promise.all(cs.map(chjGet));if(!MTPK||MTPK.d!==d)return;
+    d.innerHTML='<div class="pk-t">'+K+' · ← → to choose, Enter to insert</div><div class="pk-row">'+cs.map(c=>{const x=tkInfo(`sp:${c}:${K}`);return x?`<div class="pk-r"><img class="pk-f" src="${cimg(c)}" alt="" title="${esc(cdisp2(c))}">${ib(`sp:${c}:${K}`,x.src,esc(cdisp2(c))+' · '+K+' · '+x.name)}</div>`:''}).join('')+'</div>'}
   else if(kw==='boots'){d.innerHTML='<div class="pk-t">Boots</div>'+grid(mtStore().filter(([id,i])=>(i.tags||[]).includes('Boots')).sort((a,b)=>a[1].gold.total-b[1].gold.total).map(([id,i])=>ib('it:'+id,iimg(id),i.name)))}
-  else if(kw==='summs'){d.innerHTML='<div class="pk-t">Summoner spells</div>'+grid(Object.entries(DATA.spell).filter(([k,q])=>(q.modes||[]).includes('CLASSIC')).map(([k,q])=>ib('ss:'+k,`${CDN}${DD}/img/spell/${q.img}`,q.name)))}
-  else{const all=mtStore().sort((a,b)=>a[1].gold.total-b[1].gold.total);
+  else if(kw==='item'){const all=mtStore().sort((a,b)=>a[1].gold.total-b[1].gold.total);
     const draw=q=>all.filter(([id,i])=>!q||i.name.toLowerCase().includes(q)).map(([id,i])=>ib('it:'+id,iimg(id),i.name));
     d.innerHTML='<input class="pk-q" placeholder="Search item…" autocomplete="off" spellcheck="false"><div class="pk-g pk-big">'+draw('').join('')+'</div>';
-    d.querySelector('.pk-q').addEventListener('input',e=>{d.querySelector('.pk-g').innerHTML=draw(e.target.value.trim().toLowerCase()).join('')||'<div class="pk-t">No item</div>'})}
+    d.querySelector('.pk-q').addEventListener('input',e=>{d.querySelector('.pk-g').innerHTML=draw(e.target.value.trim().toLowerCase()).join('')||'<div class="pk-t">No item</div>';mtPkSel([...d.querySelectorAll('.pk-i')],0)})}
+  else{const k=SSK()[kw],q=DATA.spell[k];if(!q){mtPkClose();return}d.innerHTML='<div class="pk-t">'+esc(q.name)+' · Enter to insert</div>'+grid([ib('ss:'+k,`${CDN}${DD}/img/spell/${q.img}`,q.name)])}
+  mtPkSel([...d.querySelectorAll('.pk-i')],0);
   place();
   d.addEventListener('mousedown',e=>{const b=e.target.closest('.pk-i');if(b){e.preventDefault();mtPkPick(b.dataset.tk)}})}
 function mtPkPick(tk){const p=MTPK;if(!p)return;const {el,rg}=p;rg.deleteContents();const im=tkImg(tk),sp=document.createTextNode(' ');rg.insertNode(sp);rg.insertNode(im);
   const s=getSelection(),r2=document.createRange();r2.setStartAfter(sp);r2.collapse(true);el.focus();s.removeAllRanges();s.addRange(r2);mtPkClose();el.dispatchEvent(new Event('input',{bubbles:true}))}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MTPK){e.stopImmediatePropagation();e.preventDefault();mtPkClose()}},true);
+document.addEventListener('keydown',e=>{if(!MTPK)return;const inq=e.target.classList&&e.target.classList.contains('pk-q');
+  if(e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();mtPkClose();return}
+  const mv={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(mv&&!(inq&&mv[1]===0)){e.preventDefault();e.stopPropagation();mtPkMove(mv[0],mv[1]);return}
+  if(e.key==='Enter'){const b=MTPK.d.querySelector('.pk-i.sel');if(b){e.preventDefault();e.stopPropagation();mtPkPick(b.dataset.tk)}}},true);
 document.addEventListener('mousedown',e=>{if(MTPK&&!e.target.closest('#mtpk')&&!MTPK.el.contains(e.target))mtPkClose()});
 let MTRAF=0;const mtPos=()=>{if(!MTN)return;cancelAnimationFrame(MTRAF);MTRAF=requestAnimationFrame(mtBubble)};
 window.addEventListener('scroll',mtPos,true);window.addEventListener('resize',mtPos);
