@@ -610,7 +610,7 @@ header{display:block;padding:0}
 .m2-st{display:flex;flex-direction:column;align-items:center;line-height:1.05;min-width:26px}.m2-st b{font-size:18px;font-weight:800;font-family:'Rajdhani',sans-serif}.m2-st small{font-size:10px;color:var(--text-muted);font-weight:700}
 .m2-x{align-self:stretch;display:flex;flex-direction:column;align-items:stretch;border-left:1px solid rgba(255,255,255,.08)}.m2-x>span{flex:1;display:flex;align-items:center;justify-content:center}.m2-ai{border-bottom:1px solid rgba(255,255,255,.08);color:#a5a8f5;cursor:pointer;transition:background .15s}.m2-ai:hover,.m2-ai.on{background:rgba(165,168,245,.18);color:#d6d0ff}
 .m2-x .mc-chev{display:flex;color:var(--text-muted)}
-.ai-p{margin:-2px 0 8px;padding:14px 16px;border-radius:12px;background:#1a1a24;border:1px solid rgba(165,168,245,.3)}.ai-h{font-size:12px;font-weight:800;letter-spacing:.06em;color:#a5a8f5}.ai-h small{font-weight:500;letter-spacing:0;color:var(--text-muted);margin-left:8px}.ai-l{padding:10px 0;color:var(--text-muted);font-size:13px}.ai-s{margin:8px 0 2px;font-size:13px;font-weight:700;color:#d6d0ff}.ai-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:10px}.ai-c{background:rgba(255,255,255,.04);border-radius:10px;padding:10px 12px}.ai-ct{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.ai-ct b{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:#cfd0dc}.ai-v{font-style:normal;font-size:10px;font-weight:800;padding:2px 8px;border-radius:9px}.ai-v.g{background:rgba(111,201,141,.18);color:#6FC98D}.ai-v.o{background:rgba(240,136,62,.18);color:#f0883e}.ai-v.b{background:rgba(255,107,107,.18);color:#ff6b6b}.ai-v.n{background:rgba(255,255,255,.08);color:#8e90a6}.ai-c ul{margin:0;padding-left:16px;font-size:12px;line-height:1.55;color:#cfd0dc}
+.ai-p{margin:-2px 0 8px;padding:14px 16px}.ai-l{padding:10px 0;color:var(--text-muted);font-size:13px}.ai-hd{display:flex;gap:10px;align-items:center}.ai-hd img{width:44px;height:44px;border-radius:10px}.ai-hd b{font-size:15px}.ai-hd b.g{color:#6FC98D}.ai-hd b.b{color:#ff6b6b}.ai-hd small{color:var(--text-muted);margin-left:4px}.ai-kda{font-size:20px;font-weight:800}.ai-vs{margin-top:12px;font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:6px}.ai-vs img{width:22px;height:22px;border-radius:6px}.ai-vs b{color:#cfd0dc}.ai-gps{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:8px;font-size:12px;font-weight:600;color:#cfd0dc}.ai-gp b{font-weight:800}.ai-gp.g b{color:#6FC98D}.ai-gp.b b{color:#ff6b6b}.ai-rs{margin-top:10px;border-top:1px solid rgba(255,255,255,.06)}.ai-r{display:grid;grid-template-columns:70px 1fr 70px;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px}.ai-n{font-weight:700;text-align:left}.ai-o{text-align:right;color:#ff8c8c}.ai-m{text-align:center}.ai-m small{display:block;font-size:11px;color:var(--text-muted);margin-bottom:3px}.ai-bar{height:5px;border-radius:3px;background:#e0485a;overflow:hidden}.ai-bar i{display:block;height:100%;background:#4f8cff}.ai-ob{margin-top:10px;font-size:12px;color:var(--text-muted)}.ai-t{margin:14px 0 6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#a5a8f5}.ai-mv{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid rgba(255,255,255,.06);font-size:13px;line-height:1.45}.ai-mv>b{min-width:42px;font-variant-numeric:tabular-nums}.ai-tg{font-style:normal;font-size:10px;font-weight:800;padding:2px 8px;border-radius:9px;min-width:62px;text-align:center}.ai-tg.b{background:rgba(255,107,107,.18);color:#ff6b6b}.ai-tg.o{background:rgba(240,136,62,.18);color:#f0883e}
 @media(max-width:900px){.m2{grid-template-columns:70px 66px 80px 1fr 56px 34px}.m2-s,.m2-r,.m2-i{display:none}}
 .cpf-l{padding:2px 14px 12px}
 .cpf{display:flex;align-items:center;gap:12px;padding:5px 4px}
@@ -1113,7 +1113,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.208</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.209</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -2257,86 +2257,88 @@ function cardHTML(m){
   </div>${AIO.has(m.id)?aiHTML(m):''}${open?detailHTML(m):''}</div>`;
 }
 const rowHTML=cardHTML;
-/* ---------- game review (rule-based, from the match timeline; written for the signed-in player's side) ---------- */
+/* ---------- game review (rule-based, from the match timeline; stats + the moves that lost the game, no prose) ---------- */
 const AIO=new Set(),AIS=new Map();
 const aiT=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function aiAnalyze(m,tl){
-  const p=me(m),fr=tl.info.frames,ev=fr.flatMap(f=>f.events||[]),mins=m.dur/60,pid=p.pid,sup=p.r==='UTILITY';
+  const p=me(m),fr=tl.info.frames,ev=fr.flatMap(f=>f.events||[]),mn=m.dur/60,pid=p.pid,sup=p.r==='UTILITY';
   const opp=p.r&&p.r!=='NONE'?m.parts.find(x=>x.t!==p.t&&x.r===p.r):null;
   const fi=i=>fr[Math.min(i,fr.length-1)],F=(q,i)=>fi(i).participantFrames[q]||{};
   const cs=(q,i)=>(F(q,i).minionsKilled||0)+(F(q,i).jungleMinionsKilled||0);
+  const eT=m.parts.find(x=>x.t!==p.t).t;
   const tg=(t,i)=>m.parts.filter(x=>x.t===t).reduce((a,x)=>a+(F(x.pid,i).totalGold||0),0);
   const sg=n=>(n>0?'+':n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString('en-US');
+  const sgk=n=>(n>0?'+':n<0?'−':'')+(Math.abs(n)/1000).toFixed(1)+'k';
+  const byP=q=>m.parts.find(x=>x.pid===q),team=q=>byP(q)?.t;
+  const nm=q=>{const x=byP(q);return x?esc(x.c):'?'};
   const mine=m.teams.find(t=>t.id===p.t)||{},theirs=m.teams.find(t=>t.id!==p.t)||{};
-  const out=[];
-  // Laning
-  {const b=[];let v='n';
-    if(opp){const g15=F(pid,15).totalGold-F(opp.pid,15).totalGold,x15=F(pid,15).xp-F(opp.pid,15).xp;
-      if(!sup)b.push(`CS @10: ${cs(pid,10)} vs ${cs(opp.pid,10)} (${sg(cs(pid,10)-cs(opp.pid,10))})`,`CS @15: ${cs(pid,15)} vs ${cs(opp.pid,15)} (${sg(cs(pid,15)-cs(opp.pid,15))})`);
-      b.push(`Gold @15: ${sg(g15)} vs ${esc(opp.c)}`,`XP @15: ${sg(x15)}`);
-      const ek=ev.filter(e=>e.type==='CHAMPION_KILL'&&e.timestamp<9e5);const k=ek.filter(e=>e.killerId===pid).length,d=ek.filter(e=>e.victimId===pid).length,a=ek.filter(e=>(e.assistingParticipantIds||[]).includes(pid)).length;
-      b.push(`Before 15:00: ${k} kills, ${a} assists, ${d} deaths`);
-      v=g15>=350?'g':g15<=-350?'b':'o'}
-    else b.push('No direct lane opponent for this role, lane comparison skipped');
-    const fb=ev.find(e=>e.type==='CHAMPION_KILL');if(fb)b.push(`First blood ${aiT(fb.timestamp)}: ${fb.killerId===pid?'you got it':fb.victimId===pid?'you gave it':(fb.assistingParticipantIds||[]).includes(pid)?'you assisted':m.parts.find(x=>x.pid===fb.killerId)?.t===p.t?'your team':'enemy team'}`);
-    out.push({k:'Laning',v,b})}
-  // Gold / XP
-  {const b=[];let peak=-1e9,pk=0,low=1e9,lk=0;for(let i=1;i<fr.length;i++){const d=tg(p.t,i)-tg(m.parts.find(x=>x.t!==p.t).t,i);if(d>peak){peak=d;pk=i}if(d<low){low=d;lk=i}}
-    const d15=tg(p.t,15)-tg(m.parts.find(x=>x.t!==p.t).t,15);
-    b.push(`Team gold @15: ${sg(d15)}`,`Biggest lead ${sg(peak)} at ${pk}:00, biggest deficit ${sg(low)} at ${lk}:00`);
-    const mt=m.parts.filter(x=>x.t===p.t).reduce((a,x)=>a+x.g,0);b.push(`Your share of team gold: ${Math.round(p.g/mt*100)}%`);
-    if(p.w&&low<=-2500)b.push('Comeback win, you were far behind at some point');else if(!p.w&&peak>=2500)b.push('Lead thrown, you were far ahead at some point');
-    out.push({k:'Gold & XP',v:d15>=800?'g':d15<=-800?'b':'o',b})}
+  const MON={DRAGON:'Dragon',BARON_NASHOR:'Baron',RIFTHERALD:'Herald',HORDE:'Grubs',ATAKHAN:'Atakhan',ELDER_DRAGON:'Elder Dragon'};
+  const kills=ev.filter(e=>e.type==='CHAMPION_KILL');
+  const enemyObj=ev.filter(e=>(e.type==='ELITE_MONSTER_KILL'&&e.killerTeamId===eT&&e.monsterType!=='HORDE')||(e.type==='BUILDING_KILL'&&e.teamId===p.t&&(e.buildingType==='INHIBITOR_BUILDING'||e.buildingType==='TOWER_BUILDING')&&e.killerId!==undefined));
+  const objName=e=>e.type==='ELITE_MONSTER_KILL'?(MON[e.monsterType]||'objective'):e.buildingType==='INHIBITOR_BUILDING'?'an inhibitor':'a tower';
+  const lost=[];
   // Deaths
-  {const b=[],dt=ev.filter(e=>e.type==='CHAMPION_KILL'&&e.victimId===pid).map(e=>e.timestamp),rate=p.d/(mins/10);
-    b.push(`${p.d} death${p.d===1?'':'s'} (${rate.toFixed(1)} per 10 min)`);
-    const early=dt.filter(t=>t<9e5).length;if(early)b.push(`${early} before 15:00`);
-    let best=0,at=0;dt.forEach(t=>{const n=dt.filter(x=>x>=t&&x<t+15e4).length;if(n>best){best=n;at=t}});if(best>=3)b.push(`${best} deaths within 2:30, around ${aiT(at)}`);
-    const eo=ev.filter(e=>e.type==='ELITE_MONSTER_KILL'&&e.killerTeamId!==p.t),pre=eo.filter(e=>dt.some(t=>t<=e.timestamp&&e.timestamp-t<=6e4));
-    if(pre.length)b.push(`Died right before the enemy took: ${pre.slice(0,3).map(e=>`${({DRAGON:'Dragon',BARON_NASHOR:'Baron',RIFTHERALD:'Herald',HORDE:'Grubs',ATAKHAN:'Atakhan',ELDER_DRAGON:'Elder'})[e.monsterType]||'objective'} ${aiT(e.timestamp)}`).join(', ')}`);
-    if(dt.length)b.push('Times: '+dt.slice(0,8).map(aiT).join(', ')+(dt.length>8?'…':''));
-    out.push({k:'Deaths',v:rate<=1.5?'g':rate>=3?'b':'o',b})}
-  // Vision
-  {const b=[],vpm=p.v/mins,need=sup?2:p.r==='JUNGLE'?1.2:.9;
-    b.push(`Vision score ${p.v} (${vpm.toFixed(1)}/min)`);
-    if(opp)b.push(`${esc(opp.c)}: ${opp.v}`);
-    const tm=m.parts.filter(x=>x.t===p.t).reduce((a,x)=>a+x.v,0);b.push(`Your share of team vision: ${Math.round(p.v/tm*100)}%`);
-    b.push(`Control wards ${p.x&&p.x.cw!=null?p.x.cw:'?'}, wards placed ${p.x&&p.x.sw!=null?p.x.sw:p.wp}, wards cleared ${p.wk}`);
-    out.push({k:'Vision',v:vpm>=need?'g':vpm<need*.6?'b':'o',b})}
-  // Objectives
-  {const b=[],em=ev.filter(e=>e.type==='ELITE_MONSTER_KILL'&&e.killerTeamId===p.t),tw=ev.filter(e=>e.type==='BUILDING_KILL'&&e.buildingType==='TOWER_BUILDING'&&e.teamId!==p.t);
-    const inv=e=>e.killerId===pid||(e.assistingParticipantIds||[]).includes(pid);
-    b.push(`Dragons ${mine.dr||0}–${theirs.dr||0}, Barons ${mine.ba||0}–${theirs.ba||0}, Heralds ${mine.hr||0}–${theirs.hr||0}, Towers ${mine.tw||0}–${theirs.tw||0}`);
-    const ie=em.filter(inv).length;if(em.length)b.push(`Present at ${ie} of ${em.length} team monster kills`);
-    const it=tw.filter(inv).length;if(tw.length)b.push(`Present at ${it} of ${tw.length} towers taken`);
-    const ft=tw[0];if(ft)b.push(`First tower of your team: ${aiT(ft.timestamp)}`);
-    b.push(`Damage to objectives: ${(p.ob||0).toLocaleString('en-US')}`);
-    const tot=em.length+tw.length,pr=tot?(ie+it)/tot:null;
-    out.push({k:'Objectives',v:pr==null?'n':pr>=.6?'g':pr<.35?'b':'o',b})}
-  // Items
-  {const b=[],pu=[];for(const e of ev){if(e.participantId!==pid)continue;if(e.type==='ITEM_PURCHASED')pu.push([e.timestamp,e.itemId]);else if(e.type==='ITEM_UNDO'){for(let k=pu.length-1;k>=0;k--)if(pu[k][1]===e.beforeId){pu.splice(k,1);break}}}
-    const boots=pu.find(([t,id])=>isBoots(id)),big=pu.find(([t,id])=>DATA.item[id]&&DATA.item[id].gold&&DATA.item[id].gold.total>=2300&&!isBoots(id));
-    b.push(boots?`Boots at ${aiT(boots[0])}`:'No boots bought');
-    if(big)b.push(`First 2300g+ item: ${esc(DATA.item[big[1]].name)} at ${aiT(big[0])}`);
-    const fin=(p.it||[]).slice(0,6).filter(Boolean);b.push(`End of game: ${fin.length}/6 item slots used`);
-    out.push({k:'Items',v:'n',b})}
-  const g=out.filter(x=>x.v==='g').map(x=>x.k),bd=out.filter(x=>x.v==='b').map(x=>x.k);
-  return {sum:[g.length?'Good: '+g.join(', '):'',bd.length?'Work on: '+bd.join(', '):''].filter(Boolean),sec:out,champ:p.c,res:p.w?'Win':'Loss'};
+  const dts=kills.filter(e=>e.victimId===pid);
+  dts.forEach(e=>{
+    const t=e.timestamp,pos=e.position,k=byP(e.killerId),as=(e.assistingParticipantIds||[]).length;
+    let sc=1,tag='Death',bits=[];
+    const deep=pos&&(p.t===100?pos.x+pos.y>17000:pos.x+pos.y<13000);
+    bits.push(`killed by ${nm(e.killerId)}${as?` + ${as} ally`:' (1v1)'}`);
+    if(deep){bits.push('in the enemy half of the map');sc+=1.5}
+    const ob=enemyObj.find(o=>o.timestamp>t&&o.timestamp-t<=9e4);
+    if(ob){bits.push(`enemy took ${objName(ob)} ${Math.round((ob.timestamp-t)/1000)}s later`);sc+=2.5}
+    if(e.shutdownBounty>0){bits.push(`gave a ${e.shutdownBounty}g shutdown`);sc+=2}
+    if(t<9e5){bits.push('early death');sc+=1}
+    const near=dts.filter(x=>x!==e&&Math.abs(x.timestamp-t)<=45e3).length;if(near){bits.push('died again within 45s');sc+=1}
+    // team fight context: my team deaths in 20s
+    const mt=kills.filter(x=>team(x.victimId)===p.t&&Math.abs(x.timestamp-t)<=15e3).length,et=kills.filter(x=>team(x.victimId)===eT&&Math.abs(x.timestamp-t)<=15e3).length;
+    if(mt>=3&&et<mt-1){bits.push(`team lost the fight ${et}–${mt}`);sc+=2}
+    lost.push({t,tag,sc,txt:bits.join(', ')})});
+  // Lost fights without you dying
+  const seen=new Set(dts.map(e=>e.timestamp));
+  for(const e of kills){if(team(e.victimId)!==p.t||e.victimId===pid)continue;
+    if(lost.some(l=>Math.abs(l.t-e.timestamp)<=2e4))continue;
+    const mt=kills.filter(x=>team(x.victimId)===p.t&&Math.abs(x.timestamp-e.timestamp)<=15e3),et=kills.filter(x=>team(x.victimId)===eT&&Math.abs(x.timestamp-e.timestamp)<=15e3);
+    if(mt.length>=3&&et.length<=mt.length-2){const inv=kills.some(x=>Math.abs(x.timestamp-e.timestamp)<=15e3&&(x.killerId===pid||(x.assistingParticipantIds||[]).includes(pid)));
+      lost.push({t:e.timestamp,tag:'Fight',sc:2.5+(inv?0:1),txt:`team lost a fight ${et.length}–${mt.length}${inv?'':', you were not in it'}`})}}
+  // Objectives conceded
+  enemyObj.forEach(e=>{
+    const t=e.timestamp,alive=!dts.some(d=>d.timestamp<=t&&t-d.timestamp<=4e4);
+    const w=e.type==='ELITE_MONSTER_KILL'&&(e.monsterType==='BARON_NASHOR'||e.monsterType==='ELDER_DRAGON')?4:e.type==='ELITE_MONSTER_KILL'?2:e.buildingType==='INHIBITOR_BUILDING'?3:.5;
+    if(w>=2)lost.push({t,tag:'Objective',sc:w+(alive?0:.5),txt:`enemy took ${objName(e)}${alive?'':', you were dead or just respawned'}`})});
+  // Gold swings (3 min windows)
+  {let best=null;for(let i=3;i<fr.length;i++){const a=tg(p.t,i-3)-tg(eT,i-3),b=tg(p.t,i)-tg(eT,i),d=b-a;if(!best||d<best.d)best={d,i,a,b}}
+    if(best&&best.d<=-2000)lost.push({t:(best.i-3)*6e4,tag:'Swing',sc:3,txt:`team gold went from ${sgk(best.a)} to ${sgk(best.b)} by ${best.i}:00 (${sgk(best.d)} in 3 min)`})}
+  // Pick top moves, then chronological
+  const moves=lost.sort((a,b)=>b.sc-a.sc).slice(0,6).sort((a,b)=>a.t-b.t).map(x=>({t:aiT(x.t),tag:x.tag,txt:x.txt,sc:x.sc}));
+  // Lane / stats
+  const row=(k,a,b,f)=>({k,a:f(a),b:b==null?null:f(b),pa:b==null?100:a/(a+b||1)*100});
+  const kda=x=>x.d?(x.k+x.a)/x.d:x.k+x.a;
+  const f1=v=>v.toFixed(1),f2=v=>v.toFixed(2),f0=v=>Math.round(v).toLocaleString('en-US');
+  const rows=[row('KDA',kda(p),opp?kda(opp):null,f2),row('Gold/min',p.g/mn,opp?opp.g/mn:null,f0),row('DMG/min',p.dm/mn,opp?opp.dm/mn:null,f0),row('Vision/min',p.v/mn,opp?opp.v/mn:null,f1)];
+  if(!sup)rows.splice(1,0,row('CS/min',p.cs/mn,opp?opp.cs/mn:null,f1));
+  const gaps=[];
+  if(opp){if(!sup)gaps.push(['CS @10',cs(pid,10)-cs(opp.pid,10)],['CS @15',cs(pid,15)-cs(opp.pid,15)]);gaps.push(['Gold @15',F(pid,15).totalGold-F(opp.pid,15).totalGold],['XP @15',F(pid,15).xp-F(opp.pid,15).xp])}
+  const tl2=[`Dragons ${mine.dr||0}–${theirs.dr||0}`,`Barons ${mine.ba||0}–${theirs.ba||0}`,`Towers ${mine.tw||0}–${theirs.tw||0}`,`Team gold @15 ${sg(tg(p.t,15)-tg(eT,15))}`];
+  return {v:2,res:p.w?'Victory':'Defeat',w:p.w,c:p.c,role:p.r,dur:Math.round(mn),k:p.k,d:p.d,a:p.a,opp:opp?{c:opp.c}:null,rows,gaps:gaps.map(([k,v])=>({k,v,s:sg(v)})),obj:tl2,moves};
 }
 function aiHTML(m){
   const st=AIS.get(m.id);if(!st)return '';
-  if(st==='loading')return '<div class="ai-p"><div class="ai-h">GAME REVIEW</div><div class="ai-l">Analysing the game timeline…</div></div>';
-  if(st==='err')return '<div class="ai-p"><div class="ai-h">GAME REVIEW</div><div class="ai-l">Could not load the match timeline. Try again in a minute.</div></div>';
-  const chip={g:'Good',o:'OK',b:'Weak',n:'Info'};
-  return `<div class="ai-p"><div class="ai-h">GAME REVIEW <small>your side · rule-based test, no AI writing</small></div>${st.sum.length?`<div class="ai-s">${st.sum.map(esc).join(' · ')}</div>`:''}<div class="ai-g">${st.sec.map(x=>`<div class="ai-c"><div class="ai-ct"><b>${x.k}</b><i class="ai-v ${x.v}">${chip[x.v]}</i></div><ul>${x.b.map(t=>`<li>${t}</li>`).join('')}</ul></div>`).join('')}</div></div>`;
+  if(st==='loading')return '<div class="ai-p pop-box"><div class="ai-l">Analysing the game timeline…</div></div>';
+  if(st==='err')return '<div class="ai-p pop-box"><div class="ai-l">Could not load the match timeline. Try again in a minute.</div></div>';
+  const RL={TOP:'Top',JUNGLE:'Jungle',MIDDLE:'Mid',BOTTOM:'Bot',UTILITY:'Support'};
+  const gap=g=>`<span class="ai-gp ${g.v>0?'g':g.v<0?'b':''}">${g.k} <b>${g.s}</b></span>`;
+  const bar=r=>`<div class="ai-r"><span class="ai-n">${r.a}</span><div class="ai-m"><small>${r.k}</small>${r.b==null?'':`<div class="ai-bar"><i style="width:${r.pa.toFixed(0)}%"></i></div>`}</div><span class="ai-n ai-o">${r.b==null?'':r.b}</span></div>`;
+  const mv=st.moves.length?st.moves.map(x=>`<div class="ai-mv"><b>${x.t}</b><i class="ai-tg ${x.sc>=4?'b':'o'}">${x.tag}</i><span>${x.txt}</span></div>`).join(''):'<div class="ai-l">No major mistake found in the timeline.</div>';
+  return `<div class="ai-p pop-box"><div class="ai-hd"><img src="${cimg(st.c)}" alt=""><div><b class="${st.w?'g':'b'}">${st.res}</b> <b>${esc(st.c)}</b> <small>${RL[st.role]||''} · ${st.dur} min</small><div class="ai-kda">${st.k}/${st.d}/${st.a}</div></div></div>${st.opp?`<div class="ai-vs">vs lane opponent <img src="${cimg(st.opp.c)}" alt=""><b>${esc(st.opp.c)}</b></div>`:''}${st.gaps.length?`<div class="ai-gps">${st.gaps.map(gap).join('')}</div>`:''}<div class="ai-rs">${st.rows.map(bar).join('')}</div><div class="ai-ob">${st.obj.map(esc).join(' · ')}</div><div class="ai-t">${st.w?'Costly moments':'What lost the game'}</div>${mv}</div>`;
 }
 async function aiToggle(id){
   if(AIO.has(id)){AIO.delete(id);const y=scrollY;renderView();scrollTo(0,y);return}
   AIO.add(id);const m=M.get(id);if(!m)return;
   if(!AIS.get(id)||AIS.get(id)==='err'){
-    const c=cache.get('ai_'+id);if(c&&c.sec)AIS.set(id,c);
+    const c=cache.get('ai2_'+id);if(c&&c.v===2)AIS.set(id,c);
     else{AIS.set(id,'loading');renderView();
-      try{const tl=TL.get(id)||await api(`/${ctx.cl}/lol/match/v5/matches/${id}/timeline`);TL.set(id,tl);const r=aiAnalyze(m,tl);AIS.set(id,r);cache.set('ai_'+id,r,true)}catch(e){AIS.set(id,'err')}}}
+      try{const tl=TL.get(id)||await api(`/${ctx.cl}/lol/match/v5/matches/${id}/timeline`);TL.set(id,tl);const r=aiAnalyze(m,tl);AIS.set(id,r);cache.set('ai2_'+id,r,true)}catch(e){AIS.set(id,'err')}}}
   const y=scrollY;renderView();scrollTo(0,y);
 }
 const SHARD={5008:['Adaptive Force','+9 Adaptive Force (5.4 Attack Damage or 9 Ability Power, depending on your bonus stats)','statmodsadaptiveforceicon'],5005:['Attack Speed','+10% Attack Speed','statmodsattackspeedicon'],5007:['Ability Haste','+8 Ability Haste','statmodscdrscalingicon'],5010:['Move Speed','+2% Movement Speed','statmodsmovementspeedicon'],5001:['Scaling Health','+10-180 Health (based on level)','statmodshealthscalingicon'],5011:['Health','+65 Health','statmodshealthplusicon'],5002:['Armor','+6 Armor','statmodsarmoricon'],5003:['Magic Resist','+8 Magic Resist','statmodsmagicresicon'],5013:['Tenacity and Slow Resist','+10% Tenacity and Slow Resist','statmodstenacityicon']};
