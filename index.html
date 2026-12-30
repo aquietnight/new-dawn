@@ -936,6 +936,7 @@ header{display:block;padding:0}
 .mu-t.nt{opacity:1;background:transparent!important;border:1px dashed rgba(255,255,255,.1)!important;color:rgba(255,255,255,.28)!important;font-weight:500!important}
 .mu-t.nt:hover{border-color:rgba(139,124,246,.45)!important;color:#a9aef2!important;box-shadow:none}
 .ch-fl .msr{margin-left:auto}
+.mu-xh{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center}.mu-xh .mu-l.b{justify-self:end}.mu-xh .mu-col{justify-self:center;padding:4px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03)}.mu-xh .mu-col:hover{color:#fff;border-color:rgba(139,124,246,.45)}
 </style>
 </head>
 <body>
@@ -962,7 +963,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.147</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.148</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -2407,8 +2408,8 @@ function vMatchBody(sel){
   const rbtn=r=>`<button class="${effR===r?'on':''}" data-act="mur" data-r="${r}" title="${r==='all'?'All roles':ROLES[r]}">${RICO(r)}</button>`;
   const allSorted=all.slice().sort((x,y)=>y.dl-x.dl||y.n-x.n);
   return `<div class="card mu-p"><div class="mu-hd"><b>${RICO(auto==='all'?'UTILITY':auto)}${syn?'SYNERGIES':'MATCHUPS'} AS ${esc(cdisp2(sel)).toUpperCase()}<span class="mu-i" title="Based on your own ${n0} game${n0===1?'':'s'} as ${esc(cdisp2(sel))} (${Math.round(base)}% win rate). The % is your win rate ${syn?'with':'against'} that champion minus your overall win rate. 2+ games needed.${syn?'':' Lane tag from average gold difference at 15 min, when the timeline is cached.'}">ⓘ</span></b><div class="mu-tg"><button class="${!syn?'on':''}" data-act="mutab" data-m="m">MATCHUPS</button><button class="${syn?'on':''}" data-act="mutab" data-m="s">SYNERGIES</button></div>
-    <div class="mu-r2"><div class="ch-ri">${['all',...ROLE_ORDER].map(rbtn).join('')}</div><input id="muq" class="mu-s" placeholder="Search champion..." value="${esc(MUQ)}" autocomplete="off" spellcheck="false"></div></div>
-   ${MUFULL?`<div class="mu-x"><div class="mu-xh"><span class="mu-l g">${syn?'GOOD WITH':'GOOD AGAINST'}</span><span class="mu-xr2"><span class="mu-l b">${syn?'BAD WITH':'BAD AGAINST'}</span><button class="mu-col" data-act="mufull">Collapse ▴</button></span></div><div class="mu-xr">${allSorted.map(e=>card(e,e.dl>=0)).join('')||'<div class="empty">Not enough games (2+ needed per champion).</div>'}</div></div>`:`<div class="mu-g"><div><div class="mu-l g">${syn?'GOOD WITH':'GOOD AGAINST'}</div><div class="mu-row">${slots(good,true)}</div></div>
+    <div class="mu-r2"><div class="ch-ri">${['all',...ROLE_ORDER].map(rbtn).join('')}</div></div></div>
+   ${MUFULL?`<div class="mu-x"><div class="mu-xh"><span class="mu-l g">${syn?'GOOD WITH':'GOOD AGAINST'}</span><button class="mu-col" data-act="mufull">Collapse ▴</button><span class="mu-l b">${syn?'BAD WITH':'BAD AGAINST'}</span></div><div class="mu-xr">${allSorted.map(e=>card(e,e.dl>=0)).join('')||'<div class="empty">Not enough games (2+ needed per champion).</div>'}</div></div>`:`<div class="mu-g"><div><div class="mu-l g">${syn?'GOOD WITH':'GOOD AGAINST'}</div><div class="mu-row">${slots(good,true)}</div></div>
    <button class="mu-fl" data-act="mufull"><span>+</span>Full List</button>
    <div><div class="mu-l b">${syn?'BAD WITH':'BAD AGAINST'}</div><div class="mu-row">${slots(bad,false)}</div></div></div>`}
 </div>`;
