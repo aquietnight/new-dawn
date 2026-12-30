@@ -382,7 +382,12 @@ svg text{fill:var(--dim);font-size:10px}
 .pname span{font-size:13px;color:var(--text-muted);font-weight:500;margin-top:4px}
 .preg{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:11px;font-weight:600;color:var(--text-main);background:rgba(255,255,255,.07);border-radius:5px;padding:3px 8px;margin-left:2px}
 .preg svg{width:12px;height:12px}
-.spick{margin-left:auto;align-self:flex-start}
+.sbtn svg{flex:none;width:14px;height:14px}.sbtn{display:inline-flex;align-items:center;justify-content:center;width:26px;height:24px;padding:0;margin:0;border-radius:6px;background:#2a2a33;border:0;color:var(--mut);vertical-align:middle;cursor:pointer}.sbtn:hover{color:#fff}.sbtn.on{color:#a78bfa}
+#semenu{position:fixed;z-index:330;min-width:170px;background:#17171d;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:4px;box-shadow:0 10px 30px rgba(0,0,0,.6)}#semenu button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:5px;padding:7px 10px;font-size:12px;color:var(--text-main)}#semenu button:hover{background:#25252d}#semenu button.on{color:#a78bfa}#semenu hr{border:0;border-top:1px solid rgba(255,255,255,.1);margin:4px 0}
+.spick{margin-left:auto;align-self:flex-start;display:flex;align-items:center;gap:8px}.phead.hasbn{min-height:190px;background-size:cover;background-position:center 20%;align-items:flex-end}.phead.hasbn .spick{align-self:flex-start}
+#bnpanel{position:fixed;z-index:320;left:50%;top:10vh;transform:translateX(-50%);width:660px;max-width:calc(100vw - 16px);max-height:80vh;overflow:auto;background:#17171d;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.bn-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin:10px 0;max-height:210px;overflow:auto}.bn-g button{padding:0;border:2px solid transparent;border-radius:6px;background:none;line-height:0}.bn-g button.on{border-color:#a78bfa}.bn-g img{width:100%;border-radius:4px}
+.bn-s{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}.bn-s button{flex:none;width:92px;background:none;border:2px solid transparent;border-radius:6px;padding:0;color:var(--mut);font-size:10px;text-align:left}.bn-s button.on{border-color:#a78bfa}.bn-s img{width:100%;height:150px;object-fit:cover;border-radius:4px;display:block}.bn-s span{display:block;padding:3px 2px}
 .msr{display:flex;align-items:center;gap:6px;flex:none}.msr select{width:auto!important}.msr input[type=date]{flex:none;width:118px}.spick select{width:auto}.msr input[type=date],.sp-i{background:#1d1d24;border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:4px 8px;font-size:11px;color:var(--text-main);color-scheme:dark;outline:none}
 #sepanel{position:fixed;z-index:320;left:50%;top:16vh;transform:translateX(-50%);width:460px;max-width:calc(100vw - 16px);background:#17171d;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
 .sp-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.sp-n{font-size:11px;color:var(--mut);margin:6px 0 12px}.sp-r{display:flex;gap:8px;margin-bottom:8px}.sp-r .sp-i:first-child{flex:1}
@@ -894,10 +899,10 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.112</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.113</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
-<div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div>
+<div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
 <input type="file" id="minfile" accept=".json,application/json" style="display:none">
 <script>
 const WORKER='https://dawn-limit-5e1c.dvssekhai.workers.dev'; // the Riot key lives inside the Worker, never here
@@ -1366,8 +1371,17 @@ function msrRange(){if(MSR.m==='all')return [0,Infinity];if(MSR.m==='custom')ret
 const inR=(m,[a,b])=>m.end>=a&&m.end<b;
 const slist=()=>{const r=seasonRange(selSeason());return r[0]===0&&r[1]===Infinity?list():list().filter(m=>inR(m,r))};
 const seasonOpts=(cur,extra)=>[['all',extra||'All games'],...seasons().reverse().map(x=>[x.id,x.n])].map(([v,l])=>`<option value="${v}" ${cur===v?'selected':''}>${esc(l)}</option>`).join('');
-function seasonPick(){return `<div class="spick"><select class="fselect" data-sx="main" title="Season">${seasonOpts(selSeason())}<option value="__mng">Manage seasons…</option></select></div>`}
+const seasonName=()=>{const c=selSeason();return c==='all'?'All games':((seasons().find(x=>x.id===c)||{}).n||'All games')};
+function seasonIcon(){const c=selSeason();return `<button class="sbtn ${c!=='all'?'on':''}" data-act="semenu" title="Season: ${esc(seasonName())}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>`}
+function seasonPick(){return `<div class="spick"><button class="pbtn" data-act="bnopen" title="Choose a header background from League art">Banner</button></div>`}
 function msrBar(){return `<div class="msr"><select class="fselect" data-sx="msr" title="Games range">${seasonOpts(MSR.m,'All time')}<option value="custom" ${MSR.m==='custom'?'selected':''}>Custom dates…</option><option value="__mng">Manage seasons…</option></select>${MSR.m==='custom'?`<input type="date" data-sxd="a" value="${MSR.a}" title="From"><input type="date" data-sxd="b" value="${MSR.b}" title="To">`:''}</div>`}
+let BNQ='',BNC=null;const BNSK={};
+const bnCur=()=>cache.get('bn_'+ctx.puuid)||{};
+const bnGrid=()=>{const cur=bnCur(),q=BNQ.trim().toLowerCase();return Object.values(DATA.champ).filter(c=>!q||c.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<button data-act="bnc" data-id="${c.id}" title="${esc(c.name)}" class="${(BNC||cur.c)===c.id?'on':''}"><img src="${CDN}${DD}/img/champion/${c.id}.png" loading="lazy" alt=""></button>`).join('')||'<span class="sp-n">No champion found.</span>'};
+async function bnSkins(id){if(!BNSK[id]){try{const j=await (await fetch(`${CDN}${DD}/data/en_US/champion/${id}.json`)).json();BNSK[id]=j.data[id].skins.map(k=>({n:k.num,t:k.name==='default'?j.data[id].name:k.name}))}catch(e){BNSK[id]=[{n:0,t:'Default'}]}}
+  if(BNC!==id)return;const cur=bnCur(),el=$('#bn-s');if(el)el.innerHTML=BNSK[id].map(k=>`<button data-act="bns" data-c="${id}" data-n="${k.n}" class="${cur.c===id&&(cur.n||0)===k.n?'on':''}" title="${esc(k.t)}"><img src="${CDN}img/champion/loading/${id}_${k.n}.jpg" loading="lazy" alt=""><span>${esc(k.t)}</span></button>`).join('')}
+function bnPanel(){$('#bnpanel').innerHTML=`<div class="sp-h"><b>Header background</b><span><button class="pbtn" data-act="bnrm">Remove</button> <button class="pbtn" data-act="bnx">Close</button></span></div><input class="sp-i" data-bq style="width:100%;box-sizing:border-box" placeholder="Search a champion…" value="${esc(BNQ)}" spellcheck="false" autocomplete="off"><div class="bn-g" id="bn-g">${bnGrid()}</div><div class="bn-s" id="bn-s">${BNC?'<span class="sp-n">Loading skins…</span>':'<span class="sp-n">Pick a champion, then a skin.</span>'}</div>`;if(BNC)bnSkins(BNC)}
+function bnSet(o){cache.set('bn_'+ctx.puuid,{...o,at:Date.now()});renderProfile();if(!$('#bnpanel').hidden){const g=$('#bn-g');if(g)g.innerHTML=bnGrid();if(BNC)bnSkins(BNC)}}
 function seasonPanel(){const L=seasons();$('#sepanel').innerHTML=`<div class="sp-h"><b>Seasons</b><button class="pbtn" data-act="sepx">Close</button></div><p class="sp-n">A season is a start date; it ends when the next one starts. No game is ever deleted, seasons only filter what you see.</p>${L.map(x=>`<div class="sp-r"><input class="sp-i" data-sn="${x.id}" value="${esc(x.n)}" spellcheck="false" autocomplete="off" maxlength="30"><input type="date" class="sp-i" data-sd="${x.id}" value="${dstr(x.s)}"><button class="pbtn" data-act="sedel" data-id="${x.id}" title="Remove this season (games are kept)">✕</button></div>`).join('')||'<p class="sp-n">No season yet.</p>'}<button class="pbtn" data-act="senew">+ New season (starts today)</button>`}
 function filtered(){
   return slist().filter(m=>{const p=me(m);if(!p)return false;
@@ -1449,8 +1463,10 @@ function topChamp(){const o={};slist().forEach(m=>{const p=me(m);if(p)o[p.c]=(o[
 function renderProfile(){
   const a=ctx.acc,s=ctx.sum,rg=regName(ctx.plat);
   $('#profile').innerHTML=`<div class="pic"><img src="${CDN}${DD}/img/profileicon/${s.profileIconId}.png" alt=""><span class="lvl">${s.summonerLevel}</span></div>
-   <div class="pmain"><div class="pname"><b>${esc(a.gameName)}</b><span>#${esc(a.tagLine)}</span><em class="preg"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l9 9M20 4l-9 9M14 14l6 6M10 14l-6 6M3 7l4-4M21 7l-4-4"/></svg>${rg}</em></div>
+   <div class="pmain"><div class="pname"><b>${esc(a.gameName)}</b><span>#${esc(a.tagLine)}</span><em class="preg"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l9 9M20 4l-9 9M14 14l6 6M10 14l-6 6M3 7l4-4M21 7l-4-4"/></svg>${rg}</em>${seasonIcon()}</div>
     <div class="pbtns"><button class="pbtn" data-act="refresh"><i class="dot"></i>Update now</button>${isOwnAcct()?'':`<button class="pbtn" data-act="favpick">${isFol()?'★ Favourite':'☆ Favourite'}</button>`}<span class="pinfo" title="Games loaded from Riot (limit: 100 requests / 2 min)">${M.size}/${ids.length} games · ${ago(ctx.fetched)}</span></div></div>${seasonPick()}`;
+  const bn=cache.get('bn_'+ctx.puuid),P=$('#profile');
+  if(bn&&bn.c){P.classList.add('hasbn');P.style.backgroundImage=`linear-gradient(90deg,rgba(14,14,19,.94) 0%,rgba(14,14,19,.6) 42%,rgba(14,14,19,.12) 100%),linear-gradient(0deg,rgba(14,14,19,.8) 0%,rgba(14,14,19,0) 45%),url(${CDN}img/champion/splash/${bn.c}_${bn.n||0}.jpg)`}else{P.classList.remove('hasbn');P.style.backgroundImage=''}
   renderAccts();
 }
 const TABS=[['overview','Overview'],['champions','Matchup'],['mastery','Mastery']];
@@ -2400,6 +2416,13 @@ document.addEventListener('click',e=>{
     return}
   if(a==='mnote'){e.stopPropagation();MTN=MTN===t.dataset.k?null:t.dataset.k;keepSc(renderView);if(!MTN)mtBubble();return}
   if(a==='bedit'){BEDIT=!BEDIT;const y=scrollY;renderView();scrollTo(0,y);return}
+  if(a==='semenu'){const m=$('#semenu');if(!m.hidden){m.hidden=true;return}const r=t.getBoundingClientRect(),cur=selSeason();m.innerHTML=[['all','All games'],...seasons().reverse().map(x=>[x.id,x.n])].map(([v,l])=>`<button data-act="sesel" data-v="${v}" class="${cur===v?'on':''}">${esc(l)}</button>`).join('')+'<hr><button data-act="sesel" data-v="__mng">Manage seasons…</button>';m.style.left=Math.min(r.left,innerWidth-190)+'px';m.style.top=(r.bottom+6)+'px';m.hidden=false;return}
+  if(a==='sesel'){$('#semenu').hidden=true;const v=t.dataset.v;if(v==='__mng'){$('#sepanel').hidden=false;seasonPanel();return}SELS=v;cache.set('seasel',v,true);renderProfile();renderView();return}
+  if(a==='bnopen'){const c=bnCur();BNC=c.c||null;BNQ='';$('#bnpanel').hidden=false;bnPanel();return}
+  if(a==='bnx'){$('#bnpanel').hidden=true;return}
+  if(a==='bnrm'){bnSet({c:'',n:0});return}
+  if(a==='bnc'){BNC=t.dataset.id;const g=$('#bn-g');if(g)g.innerHTML=bnGrid();const el=$('#bn-s');if(el)el.innerHTML='<span class="sp-n">Loading skins…</span>';bnSkins(BNC);return}
+  if(a==='bns'){bnSet({c:t.dataset.c,n:+t.dataset.n});return}
   if(a==='senew'){const L=seasons(),id='s'+Date.now().toString(36),d=new Date();d.setHours(0,0,0,0);L.push({id,n:'Season '+(L.length+1),s:d.getTime()});seasonsSave(L);SELS=id;cache.set('seasel',id,true);seasonPanel();renderProfile();renderView();return}
   if(a==='sedel'){seasonsSave(seasons().filter(x=>x.id!==t.dataset.id));if(SELS===t.dataset.id)SELS='all';if(MSR.m===t.dataset.id)MSR.m='all';seasonPanel();renderProfile();renderView();return}
   if(a==='sepx'){$('#sepanel').hidden=true;return}
@@ -2486,7 +2509,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
 document.addEventListener('change',e=>{if(e.target.id==='minfile'&&e.target.files[0]){importMinary(e.target.files[0]);e.target.value=''}});
 document.addEventListener('input',e=>{if(e.target.id==='muq'){MUQ=e.target.value;renderView();const i=document.getElementById('muq');if(i){i.focus();i.setSelectionRange(MUQ.length,MUQ.length)}}});
 document.addEventListener('change',e=>{if(e.target.id==='sumn'){SUMF={mode:'last',n:Math.max(1,+e.target.value||40)};renderView()}});
-document.addEventListener('mousedown',e=>{if(!$('#sepanel').hidden&&!e.target.closest('#sepanel,[data-sx]'))$('#sepanel').hidden=true});
+document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.bq!==undefined){BNQ=e.target.value;const g=$('#bn-g');if(g)g.innerHTML=bnGrid()}});
+document.addEventListener('mousedown',e=>{if(!$('#semenu').hidden&&!e.target.closest('#semenu,[data-act=semenu]'))$('#semenu').hidden=true;if(!$('#bnpanel').hidden&&!e.target.closest('#bnpanel,[data-act=bnopen]'))$('#bnpanel').hidden=true;if(!$('#sepanel').hidden&&!e.target.closest('#sepanel,[data-sx]'))$('#sepanel').hidden=true});
 document.addEventListener('change',e=>{const t=e.target,k=t.dataset&&t.dataset.sx,d=t.dataset&&t.dataset.sxd,sn=t.dataset&&t.dataset.sn,sd=t.dataset&&t.dataset.sd;
  if(k){const v=t.value;if(v==='__mng'){t.value=k==='main'?selSeason():MSR.m;$('#sepanel').hidden=false;seasonPanel();return}
   if(k==='main'){SELS=v;cache.set('seasel',v,true);renderProfile();renderView()}else{MSR.m=v;renderView()}}
@@ -2513,7 +2537,7 @@ import {getFirestore,collection,doc,getDocs,setDoc,deleteDoc} from "https://www.
 const app=initializeApp({apiKey:"AIzaSyBiLTZjhti-S_04MWQAfEo-1uV_mcDuElk",authDomain:"new-dawn-f152e.firebaseapp.com",projectId:"new-dawn-f152e",storageBucket:"new-dawn-f152e.firebasestorage.app",messagingSenderId:"656933616043",appId:"1:656933616043:web:d5063bbb2f0b158e6bbaee"});
 const auth=getAuth(app),db=getFirestore(app),btn=document.querySelector('#auth');
 let user=null,ready=false;const timers={};
-const synced=k=>/^(lp_|auto_|autof_|min_|rks$|mutag$|mubuild$|mutagdef$|seasons$|accounts$|favcats$)/.test(k);
+const synced=k=>/^(lp_|auto_|autof_|min_|bn_|rks$|mutag$|mubuild$|mutagdef$|seasons$|accounts$|favcats$)/.test(k);
 const ref=k=>doc(db,'users',user.uid,'data',k);
 const rd=k=>{try{return JSON.parse(localStorage.getItem('aya2_'+k))}catch{return null}};
 function mergeRks(a,b){const o=JSON.parse(JSON.stringify(a));for(const id in b){const s=o[id]??(o[id]={});for(const pu in b[id])if(!s[pu]||(b[id][pu][2]||0)<(s[pu][2]||0))s[pu]=b[id][pu]}return o}
