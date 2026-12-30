@@ -1023,7 +1023,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.176</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.177</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1070,7 +1070,18 @@ async function apiRaw(path,tries=3){
   }
   throw new Error('Rate limited, retry in a minute');
 }
-const cache={get:k=>{try{return JSON.parse(localStorage.getItem('aya2_'+k))}catch{return null}},set:(k,v,noSync)=>{try{localStorage.setItem('aya2_'+k,JSON.stringify(v))}catch{}if(!noSync&&window.cloudPush)window.cloudPush(k,v)}};
+/* played games live in IndexedDB (big quota) with an in-memory copy; localStorage (5 MB) filled up and dropped other accounts' games */
+let IDBOK=false,IDB=null;const MCX=new Map();
+const IDBP=new Promise(res=>{try{const rq=indexedDB.open('aya2',1);rq.onupgradeneeded=()=>rq.result.createObjectStore('m');rq.onerror=rq.onblocked=()=>res();
+  rq.onsuccess=()=>{IDB=rq.result;const tx=IDB.transaction('m','readonly'),cur=tx.objectStore('m').openCursor();
+    cur.onsuccess=()=>{const c=cur.result;if(c){MCX.set(c.key,c.value);c.continue()}};
+    tx.oncomplete=()=>{const old=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('aya2_m_'))old.push(k)}
+      if(!old.length){IDBOK=true;return res()}
+      const t2=IDB.transaction('m','readwrite'),s2=t2.objectStore('m');
+      old.forEach(k=>{try{const id=k.slice(7),v=JSON.parse(localStorage.getItem(k));if(v&&v.parts&&!MCX.has(id)){MCX.set(id,v);s2.put(v,id)}}catch{}});
+      t2.oncomplete=()=>{old.forEach(k=>localStorage.removeItem(k));IDBOK=true;res()};t2.onerror=t2.onabort=()=>res()};
+    tx.onerror=tx.onabort=()=>res()}}catch{res()}});
+const cache={get:k=>{if(k.startsWith('m_')){const x=MCX.get(k.slice(2));if(x)return x}try{return JSON.parse(localStorage.getItem('aya2_'+k))}catch{return null}},set:(k,v,noSync)=>{if(IDBOK&&k.startsWith('m_')){const id=k.slice(2);MCX.set(id,v);try{IDB.transaction('m','readwrite').objectStore('m').put(v,id)}catch{}try{localStorage.removeItem('aya2_'+k)}catch{}return}try{localStorage.setItem('aya2_'+k,JSON.stringify(v))}catch{}if(!noSync&&window.cloudPush)window.cloudPush(k,v)}};
 
 /* ---------- accounts ---------- */
 const DEF_ACCTS=[{id:'Aya#nZk',reg:'euw1|europe',own:1,u:0},{id:'Sawano#NKO',reg:'euw1|europe',own:1,u:0},{id:'zutomayo#NKO',reg:'euw1|europe',own:1,u:0},{id:'a quiet night#NKO',reg:'euw1|europe',own:1,u:0},{id:'veraemoro#EUW',reg:'euw1|europe',own:1,u:0},{id:'sad tomato#NKO',reg:'euw1|europe',own:1,u:0}];
@@ -1388,12 +1399,12 @@ async function load(riotId,regSel){
   loading=false;ids=[];GONE=new Set();RESTTOK++;RESTON=false;M=new Map();CPM=new Map();CPX={};CPBUSY='';OPEN=new Set();TL=new Map();liveData=null;mastData=null;SIS=null;Object.assign(F,{q:'solo',role:'all',res:'all',champ:'all'});tab='overview';
   if(!snap){$('#status').className='';$('#status').hidden=false;$('#status').textContent='Loading…';barOnly()}
   try{
-    await loadDD();
+    await IDBP;await loadDD();
     { // own accounts + favourites: take the saved profile and games from the cloud (no Riot requests)
-      const have=snap&&snap.ids?snap.ids.slice(0,20).filter(i=>localStorage.getItem('aya2_m_'+i)).length:0;
+      const have=snap&&snap.ids?snap.ids.slice(0,20).filter(i=>cache.get('m_'+i)).length:0;
       if((!snap||have<10)&&window.csFetch){const d=await window.csFetch(snapKey);if(tok!==LOADTOK)return;
         if(d&&d.snap&&d.snap.acc){if(!snap||(d.snap.fetched||0)>(snap.fetched||0))cache.set(snapKey,d.snap,true);
-          d.ms.forEach(m=>{if(m&&m.id&&!localStorage.getItem('aya2_m_'+m.id))saveMatch(m.id,m)});snap=cache.get(snapKey)}}
+          d.ms.forEach(m=>{if(m&&m.id&&!cache.get('m_'+m.id))saveMatch(m.id,m)});snap=cache.get(snapKey)}}
     }
     let acc,sum,ranks,stale=false;
     if(snap){acc=snap.acc;sum=snap.sum;ranks=snap.ranks;ids=snap.ids||[];ctx={plat,cl,puuid:acc.puuid,acc,sum,ranks,fetched:snap.fetched};stale=Date.now()-snap.fetched>45e3}
@@ -1468,7 +1479,8 @@ async function getMatch(id,low){
   let m=cache.get('m_'+id);if(m&&m.parts)return m;
   m=compact(await api(`/${ctx.cl}/lol/match/v5/matches/${id}`,3,low));saveMatch(id,m);return m;
 }
-function saveMatch(id,m){ // keep the match on this device; if storage is full, drop the oldest saved games that are not in the current list
+function saveMatch(id,m){ // keep the match on this device (IndexedDB); fallback: localStorage, dropping the oldest games not in the current list when full
+  if(IDBOK){cache.set('m_'+id,m,true);return}
   const k='aya2_m_'+id,v=JSON.stringify(m);
   for(let t=0;t<40;t++){try{localStorage.setItem(k,v);break}catch{
     const keep=new Set(ids.map(i=>'aya2_m_'+i));let del=null;
