@@ -1078,7 +1078,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.196</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.197</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1459,7 +1459,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MTPK){e.stopImmedia
 document.addEventListener('mousedown',e=>{if(MTPK&&!e.target.closest('#mtpk')&&!MTPK.el.contains(e.target))mtPkClose()});
 let MTRAF=0;const mtPos=()=>{if(!MTN)return;cancelAnimationFrame(MTRAF);MTRAF=requestAnimationFrame(mtBubble)};
 window.addEventListener('scroll',mtPos,true);window.addEventListener('resize',mtPos);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MTN){MTN=null;mtBubble();const y=scrollY;renderView();scrollTo(0,y)}});
+const keepMu=fn=>{const r=document.querySelector('.mu-xr'),sc=r?r.scrollLeft:0;fn();const r2=document.querySelector('.mu-xr');if(r2)r2.scrollLeft=sc};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MTN){MTN=null;mtBubble();const y=scrollY;keepMu(renderView);scrollTo(0,y)}});
 const MTK=(syn,sel,opp)=>(syn?'S':'M')+'|'+sel+'|'+opp;
 const mtAll=()=>cache.get('mutag')||{};
 function mtSave(k,patch){const o=mtAll();o[k]={...(o[k]||{}),...patch,at:Date.now()};cache.set('mutag',o)}
@@ -2721,7 +2722,7 @@ function vLive(){
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
-  if(MTN&&!e.target.closest('#mtbub')&&!e.target.closest('#mtpk')&&!e.target.closest('.mu-cv[data-act=mnote]')&&!e.target.closest('#mtmenu')&&!e.target.closest('.mu-t[data-act=mtag]')){MTN=null;mtBubble();const y0=scrollY;renderView();scrollTo(0,y0)}
+  if(MTN&&!e.target.closest('#mtbub')&&!e.target.closest('#mtpk')&&!e.target.closest('.mu-cv[data-act=mnote]')&&!e.target.closest('#mtmenu')&&!e.target.closest('.mu-t[data-act=mtag]')){MTN=null;mtBubble();const y0=scrollY;keepMu(renderView);scrollTo(0,y0)}
   if(e.target.id==='bpk'){e.target.remove();BPK=null;return}
   const mm0=document.getElementById('mtmenu');if(mm0&&!e.target.closest('#mtmenu'))mm0.remove();
   const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
