@@ -388,6 +388,7 @@ svg text{fill:var(--dim);font-size:10px}
 #bnpanel{position:fixed;z-index:320;left:50%;top:10vh;transform:translateX(-50%);width:660px;max-width:calc(100vw - 16px);max-height:80vh;overflow:auto;background:#17171d;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
 .phead.hasbn{position:relative;isolation:isolate;overflow:hidden;border:0}.phead.hasbn+.pnav{margin-top:0}.phead.hasbn>*{position:relative;z-index:1}
 .phead.hasbn::before,.bn-pv::before{content:'';position:absolute;inset:0;background-image:var(--bn-img);background-size:var(--bn-size);background-position:var(--bn-pos);background-repeat:no-repeat;transform:var(--bn-tf);z-index:-1}
+.bn-v{display:none}.phead.hasbn>.bn-v{display:block;position:absolute;inset:0;z-index:0;pointer-events:none;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);background:linear-gradient(90deg,rgba(10,10,14,.6) 0%,rgba(10,10,14,.22) 14%,rgba(10,10,14,0) 30%,rgba(10,10,14,0) 70%,rgba(10,10,14,.22) 86%,rgba(10,10,14,.6) 100%);-webkit-mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.65) 10%,transparent 30%,transparent 70%,rgba(0,0,0,.65) 90%,#000 100%);mask-image:linear-gradient(90deg,#000 0%,rgba(0,0,0,.65) 10%,transparent 30%,transparent 70%,rgba(0,0,0,.65) 90%,#000 100%)}
 .phead.hasbn::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(14,14,19,.5) 0%,rgba(14,14,19,.2) 40%,rgba(14,14,19,0) 100%),linear-gradient(0deg,rgba(14,14,19,.45) 0%,rgba(14,14,19,0) 35%)}
 .bn-z .pbtn.on{border-color:#a78bfa;color:#a78bfa}
 .bn-pv{position:relative;overflow:hidden;isolation:isolate;width:100%;border-radius:8px;cursor:grab;touch-action:none;border:1px solid rgba(255,255,255,.14);box-sizing:border-box}.bn-pv:active{cursor:grabbing}.bn-z{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:11px;color:var(--mut)}.bn-z input{flex:1;max-width:260px}
@@ -917,7 +918,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.128</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.129</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1516,7 +1517,7 @@ const rankEmblem=(tier,sz)=>tier?`<img src="${rankImg(tier)}" style="width:${sz}
 function topChamp(){const o={};slist().forEach(m=>{const p=me(m);if(p)o[p.c]=(o[p.c]||0)+1});const e=Object.entries(o).sort((a,b)=>b[1]-a[1])[0];return e?e[0]:'Ahri'}
 function renderProfile(){
   const a=ctx.acc,s=ctx.sum,rg=regName(ctx.plat);
-  $('#profile').innerHTML=`<div class="pic"><img src="${CDN}${DD}/img/profileicon/${s.profileIconId}.png" alt=""><span class="lvl">${s.summonerLevel}</span></div>
+  $('#profile').innerHTML=`<i class="bn-v"></i><div class="pic"><img src="${CDN}${DD}/img/profileicon/${s.profileIconId}.png" alt=""><span class="lvl">${s.summonerLevel}</span></div>
    <div class="pmain"><div class="pname"><b>${esc(a.gameName)}</b><span>#${esc(a.tagLine)}</span><em class="preg"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l9 9M20 4l-9 9M14 14l6 6M10 14l-6 6M3 7l4-4M21 7l-4-4"/></svg>${rg}</em></div>
     <div class="pbtns"><button class="pbtn" data-act="refresh"><i class="dot"></i>Update now</button>${seasonIcon()}${isOwnAcct()?'':`<button class="pbtn" data-act="favpick">${isFol()?'★ Favourite':'☆ Favourite'}</button>`}</div></div>${seasonPick()}`;
   bnApply();
