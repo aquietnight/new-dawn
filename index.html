@@ -912,6 +912,22 @@ header{display:block;padding:0}
 /* subtle shared card style (weaker than the selected style) */
 :root{--cd-bg:linear-gradient(180deg,rgba(139,124,246,.11),rgba(139,124,246,.03)),rgba(28,28,38,.22);--cd-bd:rgba(255,255,255,.07);--cd-top:rgba(139,124,246,.24);--cd-sh:0 6px 20px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.06)}
 .card,.card.flush,.st2,.ms-top,.ms-grid{background:var(--cd-bg)!important;border:1px solid var(--cd-bd)!important;border-top-color:var(--cd-top)!important;border-radius:var(--hr)!important;box-shadow:var(--cd-sh)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+
+/* Mastery polish */
+.ms-top{padding:18px 10px!important}
+.ms-s{position:relative;gap:4px}
+.ms-s+.ms-s::before{content:'';position:absolute;left:0;top:8%;bottom:8%;width:1px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.1),transparent)}
+.ms-s svg{color:#9a8cf7;filter:drop-shadow(0 0 6px rgba(139,124,246,.35))}
+.ms-s b{font-size:26px;font-weight:800;letter-spacing:-.3px;line-height:1.15;color:#fff}
+.ms-s span{font-size:11px;text-transform:uppercase;letter-spacing:.6px;font-weight:600;color:var(--text-muted)}
+.ms-note{margin:10px 6px 12px;color:var(--text-dark,#8b8ea3)}
+.ms-grid{gap:8px 6px!important;padding:14px 12px!important}
+.ms-c{padding:12px 2px 10px;border-radius:12px;border:1px solid transparent;transition:background .15s,border-color .15s}
+.ms-c:hover{background:rgba(139,124,246,.08);border-color:rgba(139,124,246,.28)}
+.ms-i{box-shadow:0 0 0 1px rgba(255,255,255,.1),0 4px 12px rgba(0,0,0,.4)}
+.ms-n{font-weight:700;color:#e9eaf5}
+.ms-pt{font-weight:600;color:#a9aef2;font-variant-numeric:tabular-nums}
+.ms-c.dim .ms-pt{color:#8b8ea3}
 </style>
 </head>
 <body>
@@ -938,7 +954,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.142</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.143</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
