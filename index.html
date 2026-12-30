@@ -913,7 +913,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.121</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.122</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1404,7 +1404,11 @@ function msrBar(){return `<div class="msr"><select class="fselect" data-sx="msr"
 const BNR=1215/717;
 function bnDims(bn,cw,ch){const z=bn.z||1;let w,h;if(cw/ch>BNR){w=cw*z;h=w/BNR}else{h=ch*z;w=h*BNR}return {w,h}}
 const bnURL=bn=>`url(${CDN}img/champion/splash/${bn.c}_${bn.n||0}.jpg)`;
-function bnApply(bn){bn=bn||cache.get('bn_'+ctx.puuid)||{};const P=$('#profile'),B=P;
+const BNAUTO={};
+function bnAuto(){const pu=ctx.puuid;if(cache.get('bn_'+pu)||BNAUTO[pu]||!isOwnAcct()||!Object.keys(DATA.champ).length)return;BNAUTO[pu]=1;
+  const h=x=>{let v=5381;for(const ch of x)v=(v*33^ch.charCodeAt(0))>>>0;return v},L=Object.values(DATA.champ).map(c=>c.id).sort(),id=L[h(pu)%L.length];
+  bnSkinList(id).then(sk=>{if(cache.get('bn_'+pu))return;const k=sk[h(pu+'s')%sk.length];cache.set('bn_'+pu,{c:id,n:k.n,x:50,y:30,z:1,at:1,auto:1},true);if(ctx&&ctx.puuid===pu)bnApply()})}
+function bnApply(bn){bn=bn||cache.get('bn_'+ctx.puuid)||{};if(!bn.c)bnAuto();const P=$('#profile'),B=P;
   if(!bn.c){P.classList.remove('hasbn');B.style.backgroundImage='';B.style.backgroundSize='';B.style.backgroundPosition='';return}
   P.classList.add('hasbn');const d=bnDims(bn,B.clientWidth||1200,B.clientHeight||300);
   B.style.backgroundImage=`linear-gradient(90deg,rgba(14,14,19,.5) 0%,rgba(14,14,19,.2) 40%,rgba(14,14,19,0) 100%),linear-gradient(0deg,rgba(14,14,19,.45) 0%,rgba(14,14,19,0) 35%),${bnURL(bn)}`;
@@ -1423,8 +1427,8 @@ window.addEventListener('resize',()=>{if(ctx)bnApply()});
 let BNQ='',BNC=null;const BNSK={};
 const bnCur=()=>cache.get('bn_'+ctx.puuid)||{};
 const bnGrid=()=>{const cur=bnCur(),q=BNQ.trim().toLowerCase();return Object.values(DATA.champ).filter(c=>!q||c.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<button data-act="bnc" data-id="${c.id}" title="${esc(c.name)}" class="${(BNC||cur.c)===c.id?'on':''}"><img src="${CDN}${DD}/img/champion/${c.id}.png" loading="lazy" alt=""></button>`).join('')||'<span class="sp-n">No champion found.</span>'};
-async function bnSkins(id){if(!BNSK[id]){try{const j=await (await fetch(`${CDN}${DD}/data/en_US/champion/${id}.json`)).json();{const sk=j.data[id].skins,names=new Set(sk.map(k=>k.name));BNSK[id]=sk.filter(k=>{const m=/^(.*) \([^)]+\)$/.exec(k.name);return !(m&&names.has(m[1]))&&!k.parentSkin}).map(k=>({n:k.num,t:k.name==='default'?j.data[id].name:k.name}))}}catch(e){BNSK[id]=[{n:0,t:'Default'}]}}
-  if(BNC!==id)return;const cur=bnCur(),el=$('#bn-s');if(el)el.innerHTML=BNSK[id].map(k=>`<button data-act="bns" data-c="${id}" data-n="${k.n}" class="${cur.c===id&&(cur.n||0)===k.n?'on':''}" title="${esc(k.t)}"><img src="${CDN}img/champion/loading/${id}_${k.n}.jpg" loading="lazy" alt="" onerror="this.closest('button').remove()"><span>${esc(k.t)}</span></button>`).join('')}
+async function bnSkinList(id){if(!BNSK[id]){try{const j=await (await fetch(`${CDN}${DD}/data/en_US/champion/${id}.json`)).json();{const sk=j.data[id].skins,names=new Set(sk.map(k=>k.name));BNSK[id]=sk.filter(k=>{const m=/^(.*) \([^)]+\)$/.exec(k.name);return !(m&&names.has(m[1]))&&!k.parentSkin}).map(k=>({n:k.num,t:k.name==='default'?j.data[id].name:k.name}))}}catch(e){BNSK[id]=[{n:0,t:'Default'}]}}return BNSK[id]}
+async function bnSkins(id){await bnSkinList(id);if(BNC!==id)return;const cur=bnCur(),el=$('#bn-s');if(el)el.innerHTML=BNSK[id].map(k=>`<button data-act="bns" data-c="${id}" data-n="${k.n}" class="${cur.c===id&&(cur.n||0)===k.n?'on':''}" title="${esc(k.t)}"><img src="${CDN}img/champion/loading/${id}_${k.n}.jpg" loading="lazy" alt="" onerror="this.closest('button').remove()"><span>${esc(k.t)}</span></button>`).join('')}
 function bnPanel(){$('#bnpanel').innerHTML=`<div class="sp-h"><b>Header background</b><span><button class="pbtn" data-act="bnrm">Remove</button> <button class="pbtn" data-act="bnx">Close</button></span></div><div id="bn-crop">${bnCropHTML()}</div><input class="sp-i" data-bq style="width:100%;box-sizing:border-box;margin-top:10px" placeholder="Search a champion…" value="${esc(BNQ)}" spellcheck="false" autocomplete="off"><div class="bn-g" id="bn-g">${bnGrid()}</div><div class="bn-s" id="bn-s">${BNC?'<span class="sp-n">Loading skins…</span>':'<span class="sp-n">Pick a champion, then a skin.</span>'}</div>`;bnPvApply();if(BNC)bnSkins(BNC)}
 function bnSet(o){cache.set('bn_'+ctx.puuid,{...bnCur(),...o,at:Date.now()});bnApply();const cr=$('#bn-crop');if(cr){cr.innerHTML=bnCropHTML();bnPvApply()}if(!$('#bnpanel').hidden){const g=$('#bn-g');if(g)g.innerHTML=bnGrid();if(BNC)bnSkins(BNC)}}
 function seasonPanel(){const L=seasons();$('#sepanel').innerHTML=`<div class="sp-h"><b>Seasons</b><button class="pbtn" data-act="sepx">Close</button></div><p class="sp-n">A season is a start date; it ends when the next one starts. No game is ever deleted, seasons only filter what you see.</p>${L.map(x=>`<div class="sp-r"><input class="sp-i" data-sn="${x.id}" value="${esc(x.n)}" spellcheck="false" autocomplete="off" maxlength="30"><input type="date" class="sp-i" data-sd="${x.id}" value="${dstr(x.s)}"><button class="pbtn" data-act="sedel" data-id="${x.id}" title="Remove this season (games are kept)">✕</button></div>`).join('')||'<p class="sp-n">No season yet.</p>'}<button class="pbtn" data-act="senew">+ New season (starts today)</button>`}
