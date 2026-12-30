@@ -825,9 +825,9 @@ header{display:block;padding:0}
 .mu-k.sel .mu-cv{outline:2px solid #a5a8f5}
 #mtbub{position:fixed;z-index:55;width:330px;box-sizing:border-box;background:#23232e;border:1px solid rgba(165,168,245,.5);border-radius:12px;padding:12px;box-shadow:0 14px 36px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:8px}
 #mtbub .mtb-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:800;letter-spacing:.04em;color:#b9bccf}#mtbub .mtb-h img{width:26px;height:26px;border-radius:6px}
-#mtbub textarea:focus,#mtbub textarea:focus-visible{outline:none!important;border-color:rgba(165,168,245,.65);box-shadow:none}
+#mtbub .mtnote:focus,#mtbub .mtnote:focus-visible{outline:none!important;border-color:rgba(165,168,245,.65);box-shadow:none}
 #mtbub .mtb-l{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8e90a6;margin-top:2px}
-#mtbub textarea{width:100%;min-height:70px;resize:vertical;background:#15151c;border:1px solid rgba(255,255,255,.1);border-radius:8px;color:var(--text-main);font:inherit;font-size:13px;padding:9px;box-sizing:border-box}
+#mtbub .mtnote{width:100%;min-height:70px;resize:vertical;background:#15151c;border:1px solid rgba(255,255,255,.1);border-radius:8px;color:var(--text-main);font:inherit;font-size:13px;padding:9px;box-sizing:border-box}
 #mtbub .mtb-ar{position:absolute;bottom:-7px;width:12px;height:12px;background:#23232e;border-right:1px solid rgba(165,168,245,.5);border-bottom:1px solid rgba(165,168,245,.5);transform:rotate(45deg)}#mtbub.dn .mtb-ar{bottom:auto;top:-7px;transform:rotate(225deg)}
 .mu-nt{margin-top:16px;border-top:1px solid rgba(255,255,255,.08);padding-top:14px}.mu-nh{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12px;font-weight:800;letter-spacing:.04em;color:#b9bccf}.mu-nh img{width:28px;height:28px;border-radius:6px}.mu-nh button{margin-left:auto}.mu-nt textarea{width:100%;min-height:96px;resize:vertical;background:#15151c;border:1px solid rgba(255,255,255,.1);border-radius:8px;color:var(--text-main);font:inherit;font-size:13px;padding:10px;box-sizing:border-box}
 
@@ -999,33 +999,53 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 .bd-h button.bd-ib{width:28px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:8px}
 #mtbub{background:linear-gradient(180deg,rgba(139,124,246,.05),rgba(139,124,246,.015)),linear-gradient(rgba(28,28,38,.08),rgba(28,28,38,.08)),var(--bg)!important;border:1px solid var(--cd-bd)!important;border-top-color:var(--cd-top)!important;box-shadow:var(--cd-sh),0 14px 36px rgba(0,0,0,.45)!important}
 #mtbub .mtb-ar,#mtbub.dn .mtb-ar{background:#17171e!important;border-right-color:var(--cd-bd)!important;border-bottom-color:var(--cd-bd)!important}
-#mtbub textarea{background:rgba(255,255,255,.03)!important;border:1px solid var(--cd-bd)!important}
-#mtbub textarea:focus,#mtbub textarea:focus-visible{border-color:rgba(139,124,246,.45)!important}
+#mtbub .mtnote{background:rgba(255,255,255,.03)!important;border:1px solid var(--cd-bd)!important}
+#mtbub .mtnote:focus,#mtbub .mtnote:focus-visible{border-color:rgba(139,124,246,.45)!important}
 .icw{position:relative;display:inline-block;width:28px;height:28px;flex:none}.icw img,.icw .noic{width:28px;height:28px;border-radius:50%;display:block}
 .icw .lv{position:absolute;right:-3px;bottom:-3px;margin:0;width:12px;height:12px;box-sizing:border-box;border:2px solid #17171e;box-shadow:0 0 5px #3ddc84}
 .lb-s>.icw{overflow:visible}.lb-s{padding:9px 6px 9px 0;margin:-9px -6px -9px 0}
 #mtbub .mtb-h{justify-content:center}
-#mtbub textarea{line-height:1.4!important;height:calc(5.6em + 20px)!important;min-height:calc(5.6em + 20px)!important}
+#mtbub .mtnote{line-height:1.4!important;height:calc(5.6em + 20px)!important;min-height:calc(5.6em + 20px)!important}
 /* ONE box style for every floating box (popups, menus, dialogs, tooltips): add class "pop-box" to any new one */
 :root{--pop-bg:linear-gradient(180deg,rgba(139,124,246,.05),rgba(139,124,246,.015)),linear-gradient(rgba(28,28,38,.08),rgba(28,28,38,.08)),var(--bg);--pop-sh:var(--cd-sh),0 14px 36px rgba(0,0,0,.45)}
 #amenu,#semenu,#bnpanel,#sepanel,#favpick,#folmenu,#lbpanel,#mtbub,.mtm,.fpop,.fdd-l,.bpk-b,.sc-box,.pop-box,#ddtip,#wrtip,.lptip,#note{background:var(--pop-bg)!important;border:1px solid var(--cd-bd)!important;border-top-color:var(--cd-top)!important;box-shadow:var(--pop-sh)!important}
 #amenu,#semenu,#bnpanel,#sepanel,#favpick,#folmenu,#lbpanel,#mtbub,.mtm,.fpop,.fdd-l,.bpk-b,.sc-box,.pop-box{border-radius:var(--hr)!important}
 #ddtip,#wrtip,.lptip,#note,#semenu,.mtm,.fdd-l{border-radius:10px!important}
 #mtbub .mtb-l2{font-size:10px;font-weight:700;letter-spacing:.04em;color:#8e90a6;margin:-2px 0 -2px 2px}
-#mtbub textarea.mtn-s{height:calc(2.8em + 20px)!important;min-height:calc(2.8em + 20px)!important}
+#mtbub .mtnote.mtn-s{height:calc(2.8em + 20px)!important;min-height:calc(2.8em + 20px)!important}
 #mtbub{gap:10px!important}
 #mtbub .mtb-s{display:flex;flex-direction:column;gap:6px;padding:10px 10px 10px;border:1px solid var(--cd-bd);border-top-color:rgba(139,124,246,.16);border-radius:11px;background:rgba(255,255,255,.022)}
 #mtbub .mtb-s .mtb-l{margin:0 0 2px;display:flex;align-items:center;gap:7px;color:#b7b9cf}
 #mtbub .mtb-s .mtb-l::before{content:'';width:3px;height:12px;border-radius:2px;background:linear-gradient(180deg,#a99cf8,#7b6cf6)}
 #mtbub .mtb-s .mtb-l2{margin:4px 0 0 2px;font-size:10px;font-weight:700;letter-spacing:.05em;color:#a99cf8;text-transform:uppercase}
-#mtbub .mtb-s textarea.mtn-s{background:rgba(139,124,246,.06)!important;border-color:rgba(139,124,246,.28)!important;border-left:3px solid rgba(139,124,246,.7)!important;border-radius:8px}
-#mtbub .mtb-s textarea.mtn-s:focus{border-color:rgba(139,124,246,.55)!important;border-left-color:#8b7cf6!important}
-#mtbub .mtb-s textarea.mtnote:not(.mtn-s){height:calc(4.2em + 20px)!important;min-height:calc(4.2em + 20px)!important}
+#mtbub .mtb-s .mtnote.mtn-s{background:rgba(139,124,246,.06)!important;border-color:rgba(139,124,246,.28)!important;border-left:3px solid rgba(139,124,246,.7)!important;border-radius:8px}
+#mtbub .mtb-s .mtnote.mtn-s:focus{border-color:rgba(139,124,246,.55)!important;border-left-color:#8b7cf6!important}
+#mtbub .mtb-s .mtnote:not(.mtn-s){height:calc(4.2em + 20px)!important;min-height:calc(4.2em + 20px)!important}
 #mtbub .mtb-sub{position:relative;display:flex;flex-direction:column;gap:4px;margin:6px 0 0 20px}
 #mtbub .mtb-sub::before{content:'';position:absolute;left:-12px;top:-12px;bottom:28px;width:12px;border-left:2px solid rgba(139,124,246,.5);border-bottom:2px solid rgba(139,124,246,.5);border-bottom-left-radius:8px;pointer-events:none}
 #mtbub .mtb-s .mtb-sub .mtb-l2{margin:0 0 0 2px;font-size:10px;font-weight:600;letter-spacing:.02em;text-transform:none;color:#a99cf8}
-#mtbub .mtb-s textarea.mtn-s{border-left:1px solid rgba(139,124,246,.28)!important;font-size:12px}
-#mtbub .mtb-s textarea.mtn-s:focus{border-left-color:rgba(139,124,246,.55)!important}
+#mtbub .mtb-s .mtnote.mtn-s{border-left:1px solid rgba(139,124,246,.28)!important;font-size:12px}
+#mtbub .mtb-s .mtnote.mtn-s:focus{border-left-color:rgba(139,124,246,.55)!important}
+#mtbub .mtnote{overflow-y:auto;white-space:pre-wrap;word-break:break-word;outline:none;cursor:text;line-height:1.4;text-align:left}
+#mtbub .mtnote:empty::before{content:attr(data-ph);color:#6f7186;pointer-events:none}
+#mtbub .mtk{width:22px;height:22px;border-radius:5px;vertical-align:middle;margin:0 1px;object-fit:cover;display:inline-block;user-select:none}
+#mtbub .mtb-l,#mtbub .mtb-l2{display:flex;align-items:center}
+#mtbub .mtb-i{position:relative;margin-left:auto;display:inline-flex;color:#7f8199;cursor:help}
+#mtbub .mtb-i:hover{color:#b7b9cf}
+#mtbub .mtb-it{display:none;position:absolute;right:-4px;top:calc(100% + 6px);z-index:5;width:210px;padding:9px 11px;border-radius:10px;background:var(--pop-bg);border:1px solid var(--cd-bd);border-top-color:var(--cd-top);box-shadow:var(--pop-sh);font-size:11px;font-weight:500;letter-spacing:0;text-transform:none;color:#b7b9cf;flex-direction:column;gap:4px;text-align:left}
+#mtbub .mtb-i:hover .mtb-it{display:flex}
+#mtbub .mtb-it b{font-weight:700;color:var(--text-main);margin-bottom:2px}
+#mtbub .mtb-it i{font-style:normal;font-weight:700;color:#a99cf8;display:inline-block;min-width:44px}
+#mtpk{position:fixed;z-index:340;width:300px;max-height:320px;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+#mtpk .pk-t{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#8e90a6}
+#mtpk .pk-r{display:flex;align-items:center;gap:10px}#mtpk .pk-f{width:34px;height:34px;border-radius:8px;flex:none}
+#mtpk .pk-a{display:flex;gap:6px;flex-wrap:wrap}
+#mtpk .pk-g{display:flex;flex-wrap:wrap;gap:6px}
+#mtpk .pk-i{width:34px;height:34px;padding:0;border:1px solid var(--cd-bd);border-radius:8px;background:rgba(255,255,255,.03);cursor:pointer;overflow:hidden;flex:none}
+#mtpk .pk-i:hover{border-color:rgba(139,124,246,.7);background:rgba(139,124,246,.14)}
+#mtpk .pk-i img{width:100%;height:100%;display:block}
+#mtpk .pk-q{width:100%;box-sizing:border-box;padding:7px 9px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--cd-bd);color:var(--text-main);font:inherit;font-size:12px;outline:none}
+#mtpk .pk-q:focus{border-color:rgba(139,124,246,.55)}
 </style>
 </head>
 <body>
@@ -1052,7 +1072,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.193</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.194</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1376,8 +1396,8 @@ function mtBubble(){
   if(!card){if(b)b.remove();MTN=null;return}
   const parts=MTN.split('|'),syn=parts[0]==='S',mine=parts[1],opp=parts.slice(2).join('|'),x=mtAll()[MTN]||{};
   const head=`<img src="${cimg(mine)}" alt="" title="${esc(cdisp2(mine))}"><span>${syn?'WITH':'VS'}</span><img src="${cimg(opp)}" alt="" title="${esc(cdisp2(opp))}">`;
-  if(!b){b=document.createElement('div');b.id='mtbub';b.dataset.k=MTN;b.innerHTML=`<div class="mtb-h"></div><div class="mtb-s"><label class="mtb-l">Laning phase</label><textarea class="mtnote" id="mtnote" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" data-nf="nl" data-k="${esc(MTN)}" placeholder="How the lane plays out…"></textarea><div class="mtb-sub"><label class="mtb-l2">What I have to do</label><textarea class="mtnote mtn-s" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" data-nf="nlt" data-k="${esc(MTN)}" placeholder="What to do in lane…"></textarea></div></div><div class="mtb-s"><label class="mtb-l">General</label><textarea class="mtnote" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" data-nf="n" data-k="${esc(MTN)}" placeholder="Your own notes on this matchup…"></textarea><div class="mtb-sub"><label class="mtb-l2">What I have to do</label><textarea class="mtnote mtn-s" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" data-nf="nt" data-k="${esc(MTN)}" placeholder="What to do overall…"></textarea></div></div><i class="mtb-ar"></i>`;document.body.appendChild(b);const ta=b.querySelectorAll('textarea');ta[0].value=x.nl||'';ta[1].value=x.nlt||'';ta[2].value=x.n||'';ta[3].value=x.nt||x.gp||'';setTimeout(()=>{const t=document.getElementById('mtnote');if(t&&!b.contains(document.activeElement))t.focus()},60)}
-  else if(b.dataset.k!==MTN){b.dataset.k=MTN;const ta=b.querySelectorAll('textarea');ta.forEach(t=>t.dataset.k=MTN);ta[0].value=x.nl||'';ta[1].value=x.nlt||'';ta[2].value=x.n||'';ta[3].value=x.nt||x.gp||'';setTimeout(()=>ta[0].focus(),60)}
+  if(!b){b=document.createElement('div');b.id='mtbub';b.dataset.k=MTN;b.innerHTML=`<div class="mtb-h"></div><div class="mtb-s"><label class="mtb-l">Laning phase<span class="mtb-i"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span class="mtb-it"><b>Type a keyword, then pick an icon</b><span><i>spell</i> abilities of both champions</span><span><i>boots</i> boots</span><span><i>summs</i> summoner spells</span><span><i>item</i> every item</span></span></span></label><div class="mtnote" id="mtnote" role="textbox" spellcheck="false" data-nf="nl" data-k="${esc(MTN)}" data-ph="How the lane plays out…"></div><div class="mtb-sub"><label class="mtb-l2">What I have to do<span class="mtb-i"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span class="mtb-it"><b>Type a keyword, then pick an icon</b><span><i>spell</i> abilities of both champions</span><span><i>boots</i> boots</span><span><i>summs</i> summoner spells</span><span><i>item</i> every item</span></span></span></label><div class="mtnote mtn-s" role="textbox" spellcheck="false" data-nf="nlt" data-k="${esc(MTN)}" data-ph="What to do in lane…"></div></div></div><div class="mtb-s"><label class="mtb-l">General<span class="mtb-i"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span class="mtb-it"><b>Type a keyword, then pick an icon</b><span><i>spell</i> abilities of both champions</span><span><i>boots</i> boots</span><span><i>summs</i> summoner spells</span><span><i>item</i> every item</span></span></span></label><div class="mtnote" role="textbox" spellcheck="false" data-nf="n" data-k="${esc(MTN)}" data-ph="Your own notes on this matchup…"></div><div class="mtb-sub"><label class="mtb-l2">What I have to do<span class="mtb-i"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span class="mtb-it"><b>Type a keyword, then pick an icon</b><span><i>spell</i> abilities of both champions</span><span><i>boots</i> boots</span><span><i>summs</i> summoner spells</span><span><i>item</i> every item</span></span></span></label><div class="mtnote mtn-s" role="textbox" spellcheck="false" data-nf="nt" data-k="${esc(MTN)}" data-ph="What to do overall…"></div></div></div><i class="mtb-ar"></i>`;document.body.appendChild(b);const ta=b.querySelectorAll('.mtnote');mtInit(ta);mtSet(ta[0],x.nl);mtSet(ta[1],x.nlt);mtSet(ta[2],x.n);mtSet(ta[3],x.nt||x.gp);setTimeout(()=>{const t=document.getElementById('mtnote');if(t&&!b.contains(document.activeElement))t.focus()},60)}
+  else if(b.dataset.k!==MTN){b.dataset.k=MTN;const ta=b.querySelectorAll('.mtnote');ta.forEach(t=>t.dataset.k=MTN);mtPkClose();mtSet(ta[0],x.nl);mtSet(ta[1],x.nlt);mtSet(ta[2],x.n);mtSet(ta[3],x.nt||x.gp);setTimeout(()=>ta[0].focus(),60)}
   b.querySelector('.mtb-h').innerHTML=head;
   const r=card.closest('.mu-k').getBoundingClientRect(),W=330,bh=b.offsetHeight;
   let left=Math.max(8,Math.min(r.left+r.width/2-W/2,innerWidth-W-8)),top=r.top-bh-12,below=false;
@@ -1385,6 +1405,52 @@ function mtBubble(){
   b.style.left=left+'px';b.style.top=top+'px';b.classList.toggle('dn',below);
   b.querySelector('.mtb-ar').style.left=Math.max(14,Math.min(W-30,r.left+r.width/2-left-8))+'px';
 }
+
+/* rich note boxes: a note stays plain text. An icon is stored inside the text as a token {{sp:Champ:Q}} {{it:3158}} {{ss:4}} and drawn inline,
+   so old notes keep working and the saved value is still one string (it syncs like before) */
+const CHJP={};
+const chjGet=c=>{if(CHJ[c])return Promise.resolve(CHJ[c]);return CHJP[c]||(CHJP[c]=fetch(`${CDN}${DD}/data/en_US/champion/${c}.json`).then(r=>r.json()).then(j=>CHJ[c]=j.data[c]).catch(()=>{delete CHJP[c];return null}))};
+function tkInfo(tk){const [t,a,b]=tk.split(':');
+  if(t==='it'){const i=DATA.item[a];return i?{src:iimg(a),name:i.name}:null}
+  if(t==='ss'){const q=DATA.spell[a];return q?{src:`${CDN}${DD}/img/spell/${q.img}`,name:q.name}:null}
+  if(t==='sp'){const cj=CHJ[a];if(!cj)return null;if(b==='P')return cj.passive?{src:`${CDN}${DD}/img/passive/${cj.passive.image.full}`,name:cj.passive.name}:null;const sp=cj.spells&&cj.spells['QWER'.indexOf(b)];return sp?{src:`${CDN}${DD}/img/spell/${sp.image.full}`,name:sp.name}:null}
+  return null}
+function tkFill(im){const tk=im.dataset.tk,x=tkInfo(tk);if(x){im.src=x.src;im.title=x.name;return}const p=tk.split(':');if(p[0]==='sp')chjGet(p[1]).then(()=>{const y=tkInfo(tk);if(y){im.src=y.src;im.title=y.name}})}
+function tkImg(tk){const im=document.createElement('img');im.className='mtk';im.dataset.tk=tk;im.contentEditable='false';im.alt='';im.draggable=false;tkFill(im);return im}
+function mtSet(el,str){el.textContent='';String(str||'').split(/(\{\{(?:sp|it|ss):[^}]+\}\})/).forEach(p=>{const m=/^\{\{((?:sp|it|ss):[^}]+)\}\}$/.exec(p);if(m)el.appendChild(tkImg(m[1]));else if(p)el.appendChild(document.createTextNode(p))})}
+function mtVal(el){let o='';const w=n=>{n.childNodes.forEach(c=>{if(c.nodeType===3)o+=c.nodeValue;else if(c.nodeName==='IMG'&&c.dataset.tk)o+='{{'+c.dataset.tk+'}}';else if(c.nodeName==='BR')o+='\n';else if(c.nodeType===1){if(/^(DIV|P)$/.test(c.nodeName)&&o&&!o.endsWith('\n'))o+='\n';w(c)}})};w(el);return o}
+function mtInit(list){list.forEach(el=>{el.contentEditable='plaintext-only';const pt=el.contentEditable==='plaintext-only';if(!pt)el.contentEditable='true';
+  if(!pt)el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();document.execCommand('insertLineBreak')}});
+  el.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'))})})}
+/* keyword picker */
+let MTPK=null;
+const mtStore=()=>Object.entries(DATA.item).filter(([id,i])=>i&&i.name&&i.gold&&i.gold.purchasable&&i.maps&&i.maps['11']&&!i.requiredChampion&&!i.requiredAlly&&i.inStore!==false);
+function mtPkClose(){if(MTPK){MTPK.d.remove();MTPK=null}}
+function mtTrig(el){const s=getSelection();if(!s.rangeCount||!s.isCollapsed){mtPkClose();return}
+  const r=s.getRangeAt(0),n=r.startContainer;if(n.nodeType!==3||!el.contains(n)){mtPkClose();return}
+  const m=/(^|[\s.,;:!?(])(spell|boots|summs|item)$/i.exec(n.nodeValue.slice(0,r.startOffset));if(!m){mtPkClose();return}
+  const kw=m[2].toLowerCase(),rg=document.createRange();rg.setStart(n,r.startOffset-kw.length);rg.setEnd(n,r.startOffset);mtPkOpen(el,kw,rg)}
+async function mtPkOpen(el,kw,rg){mtPkClose();
+  const d=document.createElement('div');d.id='mtpk';d.className='pop-box';document.body.appendChild(d);MTPK={d,el,rg,kw};
+  const ib=(tk,src,name)=>`<button type="button" class="pk-i" data-tk="${esc(tk)}" title="${esc(name)}"><img src="${src}" alt=""></button>`;
+  const place=()=>{const b=rg.getBoundingClientRect(),h=d.offsetHeight,w=d.offsetWidth;let top=b.bottom+8;if(top+h>innerHeight-8)top=Math.max(8,b.top-h-8);d.style.top=top+'px';d.style.left=Math.max(8,Math.min(b.left,innerWidth-w-8))+'px'};
+  const grid=list=>`<div class="pk-g">${list.join('')}</div>`;
+  if(kw==='spell'){
+    const p=MTN.split('|'),cs=[p[1],p.slice(2).join('|')];d.innerHTML='<div class="pk-t">Loading abilities…</div>';place();
+    await Promise.all(cs.map(chjGet));if(MTPK&&MTPK.d!==d)return;
+    d.innerHTML=cs.map(c=>{const cj=CHJ[c];if(!cj)return '';const a=['P','Q','W','E','R'].map(k=>{const x=tkInfo(`sp:${c}:${k}`);return x?ib(`sp:${c}:${k}`,x.src,k+' · '+x.name):''}).join('');return `<div class="pk-r"><img class="pk-f" src="${cimg(c)}" alt="" title="${esc(cdisp2(c))}"><div class="pk-a">${a}</div></div>`}).join('')||'<div class="pk-t">Could not load abilities</div>'}
+  else if(kw==='boots'){d.innerHTML='<div class="pk-t">Boots</div>'+grid(mtStore().filter(([id,i])=>(i.tags||[]).includes('Boots')).sort((a,b)=>a[1].gold.total-b[1].gold.total).map(([id,i])=>ib('it:'+id,iimg(id),i.name)))}
+  else if(kw==='summs'){d.innerHTML='<div class="pk-t">Summoner spells</div>'+grid(Object.entries(DATA.spell).filter(([k,q])=>(q.modes||[]).includes('CLASSIC')).map(([k,q])=>ib('ss:'+k,`${CDN}${DD}/img/spell/${q.img}`,q.name)))}
+  else{const all=mtStore().sort((a,b)=>a[1].gold.total-b[1].gold.total);
+    const draw=q=>all.filter(([id,i])=>!q||i.name.toLowerCase().includes(q)).map(([id,i])=>ib('it:'+id,iimg(id),i.name));
+    d.innerHTML='<input class="pk-q" placeholder="Search item…" autocomplete="off" spellcheck="false"><div class="pk-g pk-big">'+draw('').join('')+'</div>';
+    d.querySelector('.pk-q').addEventListener('input',e=>{d.querySelector('.pk-g').innerHTML=draw(e.target.value.trim().toLowerCase()).join('')||'<div class="pk-t">No item</div>'})}
+  place();
+  d.addEventListener('mousedown',e=>{const b=e.target.closest('.pk-i');if(b){e.preventDefault();mtPkPick(b.dataset.tk)}})}
+function mtPkPick(tk){const p=MTPK;if(!p)return;const {el,rg}=p;rg.deleteContents();const im=tkImg(tk),sp=document.createTextNode(' ');rg.insertNode(sp);rg.insertNode(im);
+  const s=getSelection(),r2=document.createRange();r2.setStartAfter(sp);r2.collapse(true);el.focus();s.removeAllRanges();s.addRange(r2);mtPkClose();el.dispatchEvent(new Event('input',{bubbles:true}))}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MTPK){e.stopImmediatePropagation();e.preventDefault();mtPkClose()}},true);
+document.addEventListener('mousedown',e=>{if(MTPK&&!e.target.closest('#mtpk')&&!MTPK.el.contains(e.target))mtPkClose()});
 let MTRAF=0;const mtPos=()=>{if(!MTN)return;cancelAnimationFrame(MTRAF);MTRAF=requestAnimationFrame(mtBubble)};
 window.addEventListener('scroll',mtPos,true);window.addEventListener('resize',mtPos);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MTN){MTN=null;mtBubble();const y=scrollY;renderView();scrollTo(0,y)}});
@@ -1399,8 +1465,8 @@ const mtCol=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#a5a8f5';
 const mtSty=c=>{c=mtCol(c);return `color:${c};background:linear-gradient(180deg,${c}1f,${c}0a);border-color:${c}52;box-shadow:0 0 8px ${c}12`};
 const mtFind=id=>mtDefs().find(x=>x.id===id);
 const mtIds=x=>x?(Array.isArray(x.ts)?x.ts:(x.t?[x.t]:[])).filter(id=>mtFind(id)):[];
-document.addEventListener('input',e=>{const n=e.target;if(n&&n.classList&&n.classList.contains('bd-ti')){clearTimeout(n._t);n._t=setTimeout(()=>btSave(n),250);return}if(n&&n.id==='bpq'&&BPK){BPK.q=n.value;bpkGrid();return}if(n&&n.classList&&n.classList.contains('mtnote')){clearTimeout(n._t);n._t=setTimeout(()=>mtSave(n.dataset.k,{[n.dataset.nf]:n.value}),250)}});
-document.addEventListener('focusout',e=>{const n=e.target;if(n&&n.classList&&n.classList.contains('bd-ti')){clearTimeout(n._t);btSave(n);return}if(n&&n.classList&&n.classList.contains('mtnote')){clearTimeout(n._t);mtSave(n.dataset.k,{[n.dataset.nf]:n.value})}});
+document.addEventListener('input',e=>{const n=e.target;if(n&&n.classList&&n.classList.contains('bd-ti')){clearTimeout(n._t);n._t=setTimeout(()=>btSave(n),250);return}if(n&&n.id==='bpq'&&BPK){BPK.q=n.value;bpkGrid();return}if(n&&n.classList&&n.classList.contains('mtnote')){clearTimeout(n._t);n._t=setTimeout(()=>mtSave(n.dataset.k,{[n.dataset.nf]:mtVal(n)}),250);mtTrig(n)}});
+document.addEventListener('focusout',e=>{const n=e.target;if(n&&n.classList&&n.classList.contains('bd-ti')){clearTimeout(n._t);btSave(n);return}if(n&&n.classList&&n.classList.contains('mtnote')){clearTimeout(n._t);mtSave(n.dataset.k,{[n.dataset.nf]:mtVal(n)})}});
 /* Whole site: any element that scrolls only sideways scrolls with the mouse wheel; middle-button drag too */
 (()=>{const ov=(el,ax)=>{const v=getComputedStyle(el)['overflow'+ax];return v==='auto'||v==='scroll'};
   const hs=el=>{for(;el&&el!==document.body&&el.nodeType===1;el=el.parentElement){if(ov(el,'X')&&el.scrollWidth>el.clientWidth+1&&!(ov(el,'Y')&&el.scrollHeight>el.clientHeight+1))return el}return null};
@@ -2649,7 +2715,7 @@ function vLive(){
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
-  if(MTN&&!e.target.closest('#mtbub')&&!e.target.closest('.mu-cv[data-act=mnote]')&&!e.target.closest('#mtmenu')&&!e.target.closest('.mu-t[data-act=mtag]')){MTN=null;mtBubble();const y0=scrollY;renderView();scrollTo(0,y0)}
+  if(MTN&&!e.target.closest('#mtbub')&&!e.target.closest('#mtpk')&&!e.target.closest('.mu-cv[data-act=mnote]')&&!e.target.closest('#mtmenu')&&!e.target.closest('.mu-t[data-act=mtag]')){MTN=null;mtBubble();const y0=scrollY;renderView();scrollTo(0,y0)}
   if(e.target.id==='bpk'){e.target.remove();BPK=null;return}
   const mm0=document.getElementById('mtmenu');if(mm0&&!e.target.closest('#mtmenu'))mm0.remove();
   const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
