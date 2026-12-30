@@ -973,6 +973,8 @@ header{display:block;padding:0}
 #folmenu .lpbtn,#lbpanel .lpbtn{border-radius:999px;background:var(--sel2-bg);border:1px solid var(--sel2-bd);color:#fff}
 #folmenu .lpbtn:hover,#lbpanel .lpbtn:hover{box-shadow:0 0 12px rgba(139,124,246,.35)}
 .lb-h{border-bottom-color:rgba(139,124,246,.2)}
+.mu-hd{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center}.mu-hd .mu-tg{margin:0;justify-self:center}.mu-hd .mu-r2{justify-self:end}
+@media(max-width:900px){.mu-hd{grid-template-columns:1fr}.mu-hd .mu-tg,.mu-hd .mu-r2{justify-self:start}}
 </style>
 </head>
 <body>
@@ -999,7 +1001,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.159</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.160</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
