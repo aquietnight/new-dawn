@@ -387,7 +387,7 @@ svg text{fill:var(--dim);font-size:10px}
 .spick{margin-left:auto;align-self:flex-start;display:flex;align-items:center;gap:8px}.pcard.hasbn{background-size:cover;background-position:center 25%}.phead.hasbn{min-height:190px;align-items:flex-end}.phead.hasbn .spick{align-self:flex-start}
 #bnpanel{position:fixed;z-index:320;left:50%;top:10vh;transform:translateX(-50%);width:660px;max-width:calc(100vw - 16px);max-height:80vh;overflow:auto;background:#17171d;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
 .bn-pv{width:100%;border-radius:8px;background-repeat:no-repeat;cursor:grab;touch-action:none;border:1px solid rgba(255,255,255,.14);box-sizing:border-box}.bn-pv:active{cursor:grabbing}.bn-z{display:flex;align-items:center;gap:12px;margin-top:8px;font-size:11px;color:var(--mut)}.bn-z input{flex:1;max-width:260px}
-.pcard.hasbn .pname b,.pcard.hasbn .pinfo{text-shadow:0 1px 6px rgba(0,0,0,.75)}
+.phead.hasbn .pname b,.phead.hasbn .pinfo{text-shadow:0 1px 6px rgba(0,0,0,.75)}
 .bn-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin:10px 0;max-height:210px;overflow:auto}.bn-g button{padding:0;border:2px solid transparent;border-radius:6px;background:none;line-height:0}.bn-g button.on{border-color:#a78bfa}.bn-g img{width:100%;border-radius:4px}
 .bn-s{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}.bn-s button{flex:none;width:92px;background:none;border:2px solid transparent;border-radius:6px;padding:0;color:var(--mut);font-size:10px;text-align:left}.bn-s button.on{border-color:#a78bfa}.bn-s img{width:100%;height:150px;object-fit:cover;border-radius:4px;display:block}.bn-s span{display:block;padding:3px 2px}
 .msr{display:flex;align-items:center;gap:6px;flex:none}.msr select{width:auto!important}.msr input[type=date]{flex:none;width:118px}.spick select{width:auto}.msr input[type=date],.sp-i{background:#1d1d24;border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:4px 8px;font-size:11px;color:var(--text-main);color-scheme:dark;outline:none}
@@ -876,13 +876,17 @@ header{display:block;padding:0}
 .ch-more{width:100%;background:none;border:0;border-top:1px solid rgba(255,255,255,.06);color:var(--text-muted);font-size:11px;font-weight:700;letter-spacing:.5px;padding:10px;cursor:pointer;font-family:inherit}
 @media(max-width:900px){.ch-cards{grid-template-columns:1fr 1fr}.ch-cols{grid-template-columns:1fr 1fr}}
 
-/* tabs as individual buttons, no full-width bands */
-.ptabs{background:none;border-bottom:0;padding:10px 14px 0;gap:6px;align-items:center}
-.ptabs .pt{height:30px;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:rgba(20,20,26,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.ptabs .pt.on{background:rgba(42,42,52,.9);border-color:rgba(255,255,255,.3)}
-.pnav{border-top:0;padding:0 14px 12px;gap:6px}
-.pnav .pn{padding:7px 14px;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:rgba(20,20,26,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:none}
-.pnav .pn.on{background:rgba(42,42,52,.9);border-color:#8b7cf6;color:#fff}
+/* header: banner card with account tabs on its top edge and page tabs hanging off its bottom edge, nothing else */
+.pcard{background:none;border:0;border-radius:0;overflow:visible}
+.phead{background:#17171d;border:1px solid rgba(255,255,255,.1);border-radius:0 10px 10px 0}
+.ptabs{background:none;border:0;padding:0;gap:2px;align-items:flex-end;overflow:visible;flex-wrap:nowrap;position:relative;z-index:1;margin-bottom:-1px}
+.ptabs .pt{height:32px;border:1px solid rgba(255,255,255,.1);border-bottom:0;border-radius:8px 8px 0 0;background:#131318;backdrop-filter:none}
+.ptabs .pt.on{background:#17171d;color:#fff}
+.ptabs .pt.fol{border:1px solid rgba(255,255,255,.1);border-bottom:0}
+.ptabs .pt.fol:not(.lbi){margin-left:2px}
+.pnav{border:0;background:none;padding:0;gap:2px;overflow:visible;position:relative;z-index:1;margin-top:-1px}
+.pnav .pn{padding:9px 16px;border:1px solid rgba(255,255,255,.1);border-top:0;border-radius:0 0 8px 8px;background:#17171d;backdrop-filter:none}
+.pnav .pn.on{color:#fff;border-bottom-color:rgba(255,255,255,.1);box-shadow:inset 0 -2px 0 #8b7cf6}
 </style>
 </head>
 <body>
@@ -909,7 +913,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.118</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.119</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1399,13 +1403,13 @@ function msrBar(){return `<div class="msr"><select class="fselect" data-sx="msr"
 const BNR=1215/717;
 function bnDims(bn,cw,ch){const z=bn.z||1;let w,h;if(cw/ch>BNR){w=cw*z;h=w/BNR}else{h=ch*z;w=h*BNR}return {w,h}}
 const bnURL=bn=>`url(${CDN}img/champion/splash/${bn.c}_${bn.n||0}.jpg)`;
-function bnApply(bn){bn=bn||cache.get('bn_'+ctx.puuid)||{};const P=$('#profile'),B=$('#banner');
-  if(!bn.c){P.classList.remove('hasbn');B.classList.remove('hasbn');B.style.backgroundImage='';B.style.backgroundSize='';B.style.backgroundPosition='';return}
-  P.classList.add('hasbn');B.classList.add('hasbn');const d=bnDims(bn,B.clientWidth||1200,B.clientHeight||300);
+function bnApply(bn){bn=bn||cache.get('bn_'+ctx.puuid)||{};const P=$('#profile'),B=P;
+  if(!bn.c){P.classList.remove('hasbn');B.style.backgroundImage='';B.style.backgroundSize='';B.style.backgroundPosition='';return}
+  P.classList.add('hasbn');const d=bnDims(bn,B.clientWidth||1200,B.clientHeight||300);
   B.style.backgroundImage=`linear-gradient(90deg,rgba(14,14,19,.5) 0%,rgba(14,14,19,.2) 40%,rgba(14,14,19,0) 100%),linear-gradient(0deg,rgba(14,14,19,.45) 0%,rgba(14,14,19,0) 35%),${bnURL(bn)}`;
   B.style.backgroundSize=`100% 100%,100% 100%,${d.w}px ${d.h}px`;B.style.backgroundPosition=`0 0,0 0,${bn.x??50}% ${bn.y??30}%`;B.style.backgroundRepeat='no-repeat'}
 function bnPvApply(bn){const el=$('#bn-pv');if(!el)return;bn=bn||bnCur();const d=bnDims(bn,el.clientWidth,el.clientHeight);el.style.backgroundImage=bnURL(bn);el.style.backgroundSize=`${d.w}px ${d.h}px`;el.style.backgroundPosition=`${bn.x??50}% ${bn.y??30}%`}
-function bnCropHTML(){const bn=bnCur();if(!bn.c)return '<p class="sp-n">Pick a champion and a skin, then drag the picture to choose the visible area.</p>';const B=$('#banner');
+function bnCropHTML(){const bn=bnCur();if(!bn.c)return '<p class="sp-n">Pick a champion and a skin, then drag the picture to choose the visible area.</p>';const B=$('#profile');
   return `<div class="bn-pv" id="bn-pv" style="aspect-ratio:${B.clientWidth||1200}/${B.clientHeight||300}"></div><div class="bn-z"><span>Zoom</span><input type="range" min="1" max="3" step="0.01" value="${bn.z||1}" data-bz><span class="sp-n" style="margin:0">Drag the picture to move it</span></div>`}
 let BNW=null,BNG=null;
 document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('#bn-pv');if(!el||e.button!==0)return;e.preventDefault();el.setPointerCapture(e.pointerId);BNW={...bnCur()};BNG={x:e.clientX,y:e.clientY,x0:BNW.x??50,y0:BNW.y??30}});
