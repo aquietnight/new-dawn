@@ -516,7 +516,7 @@ header{display:block;padding:0}
 *::-webkit-scrollbar-button{display:none;width:0;height:0}
 *::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);background-clip:content-box;border:2px solid transparent;border-radius:11px;min-height:34px;min-width:34px}
 *::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.38);background-clip:content-box}
-@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}}
+@supports not selector(::-webkit-scrollbar){html:not(.sbx) *{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}}
 
 .st2{margin-bottom:0;padding:14px 18px 16px}
 .st2-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
@@ -990,6 +990,12 @@ header{display:block;padding:0}
 .ms-chip span{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted)}
 .ms-note{margin:-10px 4px 14px!important}
 .ms-bar.ms-bar-l{justify-content:flex-start!important;gap:8px}
+
+html.sbx,html.sbx *{scrollbar-width:none!important}
+html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+.sbx-t{position:fixed;display:none;pointer-events:none}
+.sbx-t i{position:absolute;border-radius:7px;background:rgba(255,255,255,.2);cursor:grab;pointer-events:auto;transition:background .15s}
+.sbx-t i:hover,.sbx-t.drag i{background:rgba(255,255,255,.38)}
 </style>
 </head>
 <body>
@@ -1016,7 +1022,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.171</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.173</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1988,7 +1994,7 @@ function vOverview(){
      ${rkBlock('flex')}</details>
    </div>
    <div class="card flush">
-    <div class="card-header"><div>Win rate by time</div><div style="display:flex;gap:4px"><button class="lpbtn hmb ${HMODE==='wr'?'on':''}" data-act="hmode" data-m="wr">Hour</button><button class="lpbtn hmb ${HMODE==='day'?'on':''}" data-act="hmode" data-m="day">Day</button><button class="lpbtn hmb ${HMODE==='ses'?'on':''}" data-act="hmode" data-m="ses" title="Winrate by number of games played in one session (sessions = games less than 2h apart)">Session</button></div></div>
+    <div class="card-header"><div>Win rate</div><div style="display:flex;gap:4px"><button class="lpbtn hmb ${HMODE==='wr'?'on':''}" data-act="hmode" data-m="wr">Hour</button><button class="lpbtn hmb ${HMODE==='day'?'on':''}" data-act="hmode" data-m="day">Day</button><button class="lpbtn hmb ${HMODE==='ses'?'on':''}" data-act="hmode" data-m="ses" title="Winrate by number of games played in one session (sessions = games less than 2h apart)">Session</button></div></div>
     ${hourChart(ms)}
     <div style="height:1px;background:var(--border);margin:0 12px"></div>
     <div class="card-header"><div>Role performance</div></div><div style="padding:0 8px 8px">${roleList}</div>
@@ -2723,6 +2729,56 @@ window.addEventListener('hashchange',()=>{if(location.hash===CURH)return;CURH=lo
 renderAccts();
 (()=>{const h=decodeURIComponent(location.hash.slice(1));const i=h.indexOf('/');
  if(i>0&&h.slice(i+1).includes('#'))load(h.slice(i+1).trim(),h.slice(0,i));else load(DEF_ACCTS[0].id,DEF_ACCTS[0].reg)})();
+
+/* Pill scrollbars for browsers without ::-webkit-scrollbar (Firefox): same look as the popup pill, every scroller + the page */
+try{(()=>{
+ const forced=/[?&]sbx=1/.test(location.search);
+ const FX=forced||/firefox/i.test(navigator.userAgent)||!(window.CSS&&CSS.supports&&CSS.supports('selector(::-webkit-scrollbar)'));
+ if(!FX)return;
+ document.documentElement.classList.add('sbx');
+ const TH=34,T=7,reg=new Map();let raf=0,scanT=0;
+ const mk=(ax,el)=>{const t=document.createElement('div');t.className='sbx-t';const i=document.createElement('i');t.appendChild(i);document.body.appendChild(t);
+  let p0=0,s0=0;
+  i.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();i.setPointerCapture(e.pointerId);t.classList.add('drag');p0=ax==='y'?e.clientY:e.clientX;s0=ax==='y'?sc(el).scrollTop:sc(el).scrollLeft});
+  i.addEventListener('pointermove',e=>{if(!t.classList.contains('drag'))return;const o=sc(el),m=ax==='y'?o.scrollHeight-vh(el):o.scrollWidth-vw(el),r=(ax==='y'?vh(el):vw(el))-i._th;if(r<=0)return;const d=((ax==='y'?e.clientY:e.clientX)-p0)*(m/r);if(ax==='y')o.scrollTop=s0+d;else o.scrollLeft=s0+d});
+  const end=()=>t.classList.remove('drag');i.addEventListener('pointerup',end);i.addEventListener('pointercancel',end);
+  return t};
+ const isP=el=>el===document.documentElement;
+ const sc=el=>isP(el)?document.scrollingElement||document.documentElement:el;
+ const vh=el=>isP(el)?window.innerHeight:el.clientHeight, vw=el=>isP(el)?document.documentElement.clientWidth:el.clientWidth;
+ const zOf=el=>{let z=5,n=el;while(n&&n!==document.body&&n!==document.documentElement){const c=getComputedStyle(n);if(c.position==='fixed'){const q=parseInt(c.zIndex);z=Math.max(z,(isNaN(q)?0:q)+1)}n=n.parentElement}return z};
+ const add=el=>{if(reg.has(el))return;reg.set(el,{y:mk('y',el),x:mk('x',el),z:isP(el)?60:zOf(el)})};
+ const drop=el=>{const r=reg.get(el);if(!r)return;r.y.remove();r.x.remove();reg.delete(el)};
+ const sync=()=>{raf=0;
+  reg.forEach((r,el)=>{
+   if(!el.isConnected){drop(el);return}
+   const P=isP(el),o=sc(el);let rc,bl=0,bt=0,br=0,bb=0,show=true;
+   if(P){rc={left:0,top:0,right:document.documentElement.clientWidth,bottom:window.innerHeight}}
+   else{if(!el.getClientRects().length){show=false;rc={left:0,top:0,right:0,bottom:0}}else{rc=el.getBoundingClientRect();const c=getComputedStyle(el);bl=parseFloat(c.borderLeftWidth)||0;bt=parseFloat(c.borderTopWidth)||0;br=parseFloat(c.borderRightWidth)||0;bb=parseFloat(c.borderBottomWidth)||0;
+     if(c.visibility==='hidden')show=false}}
+   const H=vh(el),W=vw(el);
+   [['y',r.y],['x',r.x]].forEach(([ax,t])=>{
+    const sz=ax==='y'?o.scrollHeight:o.scrollWidth,vs=ax==='y'?H:W;
+    if(!show||sz<=vs+1){t.style.display='none';return}
+    const th=Math.max(TH,vs*vs/sz),mx=sz-vs,pos=ax==='y'?o.scrollTop:o.scrollLeft,i=t.firstChild;i._th=th;
+    t.style.display='block';t.style.zIndex=r.z;
+    if(ax==='y'){t.style.left=(rc.right-br-T-2)+'px';t.style.top=(rc.top+bt)+'px';t.style.width=T+'px';t.style.height=vs+'px';i.style.width=T+'px';i.style.height=th+'px';i.style.left='0';i.style.top=(mx>0?pos/mx*(vs-th):0)+'px'}
+    else{t.style.left=(rc.left+bl)+'px';t.style.top=(rc.bottom-bb-T-2)+'px';t.style.width=vs+'px';t.style.height=T+'px';i.style.height=T+'px';i.style.width=th+'px';i.style.top='0';i.style.left=(mx>0?pos/mx*(vs-th):0)+'px'}
+   })})};
+ const req=()=>{if(!raf)raf=requestAnimationFrame(sync)};
+ const scan=()=>{scanT=0;
+  add(document.documentElement);
+  document.querySelectorAll('body *:not(.sbx-t):not(.sbx-t *):not(#lbbody):not(#fvbody)').forEach(el=>{
+   if(reg.has(el))return;
+   if(el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1)return;
+   const c=getComputedStyle(el);if(/(auto|scroll)/.test(c.overflowX+c.overflowY))add(el)});
+  req()};
+ const reqScan=()=>{if(!scanT)scanT=setTimeout(scan,250);req()};
+ window.addEventListener('scroll',req,true);window.addEventListener('resize',reqScan);
+ new MutationObserver(reqScan).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']});
+ if(window.ResizeObserver)new ResizeObserver(req).observe(document.body);
+ scan();
+})()}catch(e){}
 </script>
 <script type="module">
 // Cloud sync: Google sign-in + Firestore. Web config is public by design; access is locked by Firestore security rules.
@@ -2769,9 +2825,12 @@ onAuthStateChanged(auth,async u=>{
   user=u;ready=false;paintAuth('sync',u);
   if(!u)return;
   try{await pull();ready=true;paintAuth('ok',u);
-    if(window.rksReload)window.rksReload();if(typeof ctx!=='undefined'&&ctx&&typeof renderView==='function')renderView()}
+    if(window.rksReload)window.rksReload();if(typeof renderAccts==='function')renderAccts();if(typeof ctx!=='undefined'&&ctx&&typeof renderView==='function')renderView()}
   catch(e){console.warn(e);paintAuth('bad',u);note('Cloud sync refused: '+(e.code||e.message),6000)}
 });
+/* pick up favourites/accounts changed on another device when this tab is shown again */
+let lastPull=Date.now();
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||!user||!ready||Date.now()-lastPull<30000)return;lastPull=Date.now();try{await pull();if(typeof renderAccts==='function')renderAccts();if(typeof ctx!=='undefined'&&ctx&&typeof renderView==='function')renderView()}catch(e){console.warn(e)}});
 btn.onclick=()=>{if(user)menu.hidden=!menu.hidden;else signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>note('Sign-in failed: '+(e.code||e.message),6000))};
 document.querySelector('#am-out').onclick=()=>{menu.hidden=true;signOut(auth)};
 document.addEventListener('click',e=>{if(!e.target.closest('.acctw'))menu.hidden=true});
