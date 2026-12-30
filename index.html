@@ -1004,7 +1004,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.165</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.166</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1097,7 +1097,7 @@ function favPanelHTML(){
   return h}
 function favShellHTML(){const n=getAccts().filter(x=>!x.own).length,c=favCats().length;
   return `<div class="lb-top"><svg class="lb-ico" width="34" height="34" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><div><b>Favourites</b><small>${n} player${n===1?'':'s'} · ${c} categor${c===1?'y':'ies'}</small></div><button class="lpbtn on" data-act="catnew">＋ Category</button></div>
-   <input id="fvq" placeholder="Search favourites…" autocomplete="off" spellcheck="false"><div class="lb-h fv-hd"><span></span><span>Summoner</span><span>Solo/Duo rank</span><span></span></div><div id="fvbody">${favPanelHTML()}</div>`}
+   <div class="lb-h fv-hd"><span></span><span>Summoner</span><span>Solo/Duo rank</span><span></span></div><div id="fvbody">${favPanelHTML()}</div>`}
 function paintFav(){const m=document.getElementById('folmenu');if(!m||m.hidden||m.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')return;const b=document.getElementById('fvbody');if(b)b.innerHTML=favPanelHTML()}
 function showFolMenu(btn){const m=$('#folmenu'),q=(document.getElementById('fvq')||{}).value||'';m.innerHTML=favShellHTML();const fq=document.getElementById('fvq');if(fq)fq.value=q;const r=btn.getBoundingClientRect();m.style.left=Math.max(8,Math.min(r.right-540,innerWidth-550))+'px';m.style.top=(r.bottom+4)+'px'}
 function favPickHTML(){const cats=favCats(),e=acctOf(curId()),cur=e&&!e.own?(e.cat||''):null;
@@ -1237,7 +1237,7 @@ function ttFor(img){
 
 function showLB(btn){const m=$('#lbpanel');
   m.innerHTML=`<div class="lb-top"><svg class="lb-ico" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 21V11h5v10M9.5 21V4h5v17M16 21v-7h5v7M3 21h18"/><path d="M12 7.2l.5 1 1.1.2-.8.8.2 1.1-1-.5-1 .5.2-1.1-.8-.8 1.1-.2z" fill="currentColor" stroke="none"/></svg><div><b>Leaderboard</b><small>Next update: <span id="lbnext">--:--</span></small></div><span class="lb-badge">Ranked Solo/Duo</span><button class="lpbtn" data-act="lbrefresh" title="Refresh now">↻</button></div>
-   <input id="lbq" placeholder="Search…" autocomplete="off" spellcheck="false"><div class="lb-h"><span>#</span><span>Rank</span><span>Summoner</span><span>Wins</span></div><div id="lbbody"></div><div id="lbstat"></div>`;
+   <div class="lb-h"><span>#</span><span>Rank</span><span>Summoner</span><span>Wins</span></div><div id="lbbody"></div><div id="lbstat"></div>`;
   const r=btn.getBoundingClientRect();m.style.left=Math.max(8,Math.min(r.right-520,innerWidth-530))+'px';m.style.top=(r.bottom+4)+'px';m.hidden=false;lbRefresh();
   clearInterval(LBTIMER);const tick=()=>{if(m.hidden){clearInterval(LBTIMER);return}const left=Math.max(0,LBLAST+LBTTL-Date.now()),e=document.getElementById('lbnext');
     if(e)e.textContent=String(Math.floor(left/60000)).padStart(2,'0')+':'+String(Math.floor(left/1000)%60).padStart(2,'0');
