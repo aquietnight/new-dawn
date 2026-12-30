@@ -1054,6 +1054,8 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 #mtbub .mtb-s .mtnote.mtn-s{height:72px!important;min-height:72px!important}
 #mtpk .pk-row{display:flex;gap:14px}#mtpk .pk-row .pk-r{gap:6px}
 #mtpk .pk-i.sel{border-color:#8b7cf6;background:rgba(139,124,246,.28);box-shadow:0 0 0 1px #8b7cf6 inset}
+.m2-v img.m2-op{width:24px!important;height:24px!important;border-radius:6px!important;border:2px solid #1c1c25;right:-6px;top:-4px;position:absolute;object-fit:cover}
+@media (max-width:1100px){.m2-v img.m2-op{width:20px!important;height:20px!important}}
 </style>
 </head>
 <body>
@@ -1080,7 +1082,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.198</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.199</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -2169,6 +2171,7 @@ function cardHTML(m){
   const T=m.parts.filter(x=>x.t===p.t),tk=T.reduce((a,x)=>a+x.k,0),td=T.reduce((a,x)=>a+x.d,0),ta=T.reduce((a,x)=>a+x.a,0),kp=tk?Math.round((p.k+p.a)/tk*100):0;
   const tr=klr(tk,td,ta),tq=tr>=2.6?['Great team','g']:tr>=1.3?['Avg team','a']:tr>=0.85?['Poor team','p']:['Bad team','b'];
   const opp=p.r!=='NONE'?m.parts.find(x=>x.t!==p.t&&x.r===p.r):null;
+  const mateR={BOTTOM:'UTILITY',UTILITY:'BOTTOM'}[p.r],mate=mateR?m.parts.find(x=>x.t===p.t&&x.r===mateR&&x.pid!==p.pid):null,oppMate=mateR?m.parts.find(x=>x.t!==p.t&&x.r===mateR):null; // bot lane = duo: my champion + my duo partner vs their lane opponent + their duo partner
   const imp=impact(m)[p.pid],scv=m._impS[p.pid],col=scCol(scv),C=2*Math.PI*17;
   const open=OPEN.has(m.id),vm=m.dur?(p.v/(m.dur/60)).toFixed(1):'0.0';
   const sp=id=>DATA.spell[id]?`<img src="${CDN}${DD}/img/spell/${DATA.spell[id].img}" title="${esc(DATA.spell[id].name)}" alt="">`:'<img alt="">';
@@ -2178,12 +2181,12 @@ function cardHTML(m){
   const lp=(()=>{const x=LPMAP.get(m.id);return x&&x.lp!=null?`<span class="m2-lp" style="color:${x.lp>=0?'var(--win-color)':'var(--loss-color)'}">${x.lp>0?'+':''}${x.lp} LP</span>`:''})();
   return `<div class="mrow"><div class="m2 ${cls}" data-act="toggle" data-id="${m.id}">
    <div class="m2-t"><div><b>${mmss(m.dur)}</b><small>${agoS(m.end)}</small></div><span>${esc(qnm(m.q))}</span></div>
-   <div class="m2-c"><img class="m2-ch" src="${cimg(p.c)}" alt="" title="${esc(p.c)}">${opp?`<img class="m2-op" src="${cimg(opp.c)}" alt="" title="${esc(opp.c)}">`:''}${rimg}</div>
+   <div class="m2-c"><img class="m2-ch" src="${cimg(p.c)}" alt="" title="${esc(p.c)}">${mate?`<img class="m2-op" src="${cimg(mate.c)}" alt="" title="${esc(mate.c)} (duo partner)">`:''}${rimg}</div>
    <div class="m2-k"><div class="m2-kda">${p.k} <span>/</span> <i>${p.d}</i> <span>/</span> ${p.a}</div><span class="m2-tp ${tq[1]}" title="Team rating from the team's total kills/deaths/assists">${tq[0]}</span></div>
    <div class="m2-s"><b style="color:${kdaTx(r)}">${fmtR(r)} KDA</b><small>${vm} VS/m</small><small>${kp}% KP</small><small class="m2-lob" data-lob="${m.id}">${lobHTML(m)}</small></div>
    <div class="m2-r">${pkImg(p.ks)}${sty}${sp(p.sp[0])}${sp(p.sp[1])}</div>
    <div class="m2-i">${itemsOrd(p.it).map(i=>i?`<img src="${iimg(i)}" title="${itemTitle(i)}" alt="">`:'<i></i>').join('')}</div>
-   <div class="m2-v">${opp?`<span>VS</span><img src="${cimg(opp.c)}" alt="" title="${esc(opp.c)}">${orb(opp)}`:''}</div>
+   <div class="m2-v">${opp?`<span>VS</span><img src="${cimg(opp.c)}" alt="" title="${esc(opp.c)}">${oppMate?`<img class="m2-op" src="${cimg(oppMate.c)}" alt="" title="${esc(oppMate.c)} (their duo partner)">`:''}${orb(opp)}`:''}</div>
    <div class="m2-sc" data-act="score" data-id="${m.id}" data-p="${p.pid}" title="Click for the score breakdown"><div class="m2-st"><b style="color:${col}">${scv}</b><small>${ord(imp)}</small></div><svg viewBox="0 0 44 44" width="40" height="40"><circle cx="22" cy="22" r="17" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/><circle cx="22" cy="22" r="17" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C*scv/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 22 22)"/></svg></div>
    <div class="m2-x"><span class="m2-ai ${AIO.has(m.id)?'on':''}" data-act="ai" data-id="${m.id}" title="Review this game (from your side)"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6z"/><path d="M18 12l.9 2.1L21 15l-2.1.9L18 18l-.9-2.1L15 15l2.1-.9z"/><path d="M17 3l.6 1.4L19 5l-1.4.6L17 7l-.6-1.4L15 5l1.4-.6z"/></svg></span><span class="mc-chev ${open?'open':''}" style="pointer-events:none">${IC.chev}</span></div>
   </div>${AIO.has(m.id)?aiHTML(m):''}${open?detailHTML(m):''}</div>`;
