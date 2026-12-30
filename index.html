@@ -913,7 +913,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.122</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.123</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1402,8 +1402,14 @@ function bnIcon(){return `<button class="sbtn" data-act="bnopen" title="Header b
 function seasonPick(){return `<div class="spick">${bnIcon()}</div>`}
 function msrBar(){return `<div class="msr"><select class="fselect" data-sx="msr" title="Games range">${seasonOpts(MSR.m,'All time')}<option value="custom" ${MSR.m==='custom'?'selected':''}>Custom dates…</option><option value="__mng">Manage seasons…</option></select>${MSR.m==='custom'?`<input type="date" data-sxd="a" value="${MSR.a}" title="From"><input type="date" data-sxd="b" value="${MSR.b}" title="To">`:''}</div>`}
 const BNR=1215/717;
-function bnDims(bn,cw,ch){const z=bn.z||1;let w,h;if(cw/ch>BNR){w=cw*z;h=w/BNR}else{h=ch*z;w=h*BNR}return {w,h}}
-const bnURL=bn=>`url(${CDN}img/champion/splash/${bn.c}_${bn.n||0}.jpg)`;
+const BNHI={}; // CommunityDragon full-size splash: ratio when loaded, 0 when missing; Data Dragon splash is the fallback
+function bnSrc(bn){const dd={url:`${CDN}img/champion/splash/${bn.c}_${bn.n||0}.jpg`,r:BNR},k=Object.entries(DATA.champ).find(([,v])=>v.id===bn.c);if(!k)return dd;
+  const hi=`https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/champion-splashes/${k[0]}/${k[0]*1000+(bn.n||0)}.jpg`;
+  if(BNHI[hi]>0)return {url:hi,r:BNHI[hi]};
+  if(BNHI[hi]===undefined){BNHI[hi]=-1;const im=new Image();im.onload=()=>{BNHI[hi]=im.naturalWidth/im.naturalHeight;if(ctx)bnApply();bnPvApply()};im.onerror=()=>{BNHI[hi]=0};im.src=hi}
+  return dd}
+function bnDims(bn,cw,ch){const z=bn.z||1,R=bnSrc(bn).r;let w,h;if(cw/ch>R){w=cw*z;h=w/R}else{h=ch*z;w=h*R}return {w,h}}
+const bnURL=bn=>`url(${bnSrc(bn).url})`;
 const BNAUTO={};
 function bnAuto(){const pu=ctx.puuid;if(cache.get('bn_'+pu)||BNAUTO[pu]||!isOwnAcct()||!Object.keys(DATA.champ).length)return;BNAUTO[pu]=1;
   const h=x=>{let v=5381;for(const ch of x)v=(v*33^ch.charCodeAt(0))>>>0;return v},L=Object.values(DATA.champ).map(c=>c.id).sort(),id=L[h(pu)%L.length];
