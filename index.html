@@ -954,7 +954,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.144</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.145</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1801,7 +1801,7 @@ function hourChart(ms){
   const W=300,H=132,L=34,B=30,T=6,bw=(W-L-4)/n,ph=H-B-T;
   const lab=day?['Mon','Tue','Wed','Thu','Fri','Sat','Sun']:ses?['1','2','3','4','5','6+']:null;
   const COL=wr=>Math.round(wr)===50?'w':wr>60?'b':wr>=50?'g':wr>=40?'o':'r';
-  const defs=`<defs>${[['b','#5DA3E0'],['g','#6FC98D'],['o','#f0883e'],['r','#ff6b6b'],['w','#ffffff']].map(([k,c])=>`<linearGradient id="hg-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".98"/><stop offset="1" stop-color="${c}" stop-opacity=".5"/></linearGradient>`).join('')}</defs>`;
+  const defs=`<defs>${[['b','#5DA3E0'],['g','#6FC98D'],['o','#f0883e'],['r','#ff6b6b'],['w','#9a9cab']].map(([k,c])=>`<linearGradient id="hg-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".98"/><stop offset="1" stop-color="${c}" stop-opacity=".5"/></linearGradient>`).join('')}</defs>`;
   let g=defs;[0,100].forEach(v=>{const y=T+ph*(1-v/100);g+=`<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.07)"/><text x="${L-4}" y="${y+3}" text-anchor="end">${v}%</text>`});
   const y50=T+ph/2;g+=`<line x1="${L}" x2="${W}" y1="${y50}" y2="${y50}" stroke="rgba(255,255,255,.3)" stroke-dasharray="3 3"/><text x="${L-4}" y="${y50+3}" text-anchor="end" style="fill:#c9c9d3">50%</text>`;
   b.forEach((x,i)=>{const cx=L+i*bw+bw/2,f=ses?.72:.62,w=bw*f,rx=Math.min(4,w/2);
@@ -2231,7 +2231,7 @@ function tlHTML(m,tl){
 /* ---------- champions ---------- */
 let CHT='match',CHQ='solo',CHR='UTILITY',CHS='games',CHK='solo',CHSEL='all',CHSORT={k:'n',dir:-1};const CHMORE={},CHX=new Set();
 const loadArt=c=>`${CDN}img/champion/loading/${c}_0.jpg`;
-const wrC=v=>Math.round(v)===50?'#ffffff':v>60?'#5DA3E0':v>=50?'#6FC98D':v>=40?'#f0883e':'#ff6b6b'; // <40 red, 40-50 orange, 50-60 green, >60 blue
+const wrC=v=>Math.round(v)===50?'#9a9cab':v>60?'#5DA3E0':v>=50?'#6FC98D':v>=40?'#f0883e':'#ff6b6b'; // <40 red, 40-50 orange, 50-60 green, >60 blue
 const RICO=r=>r==='all'?`<span class="chr-a">✱</span>`:`<img src="${roleImg(r)}" alt="">`;
 function chGames(){ // loaded games, remakes out, queue + role filter
   const me=cme,list=clist;
