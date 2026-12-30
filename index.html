@@ -890,7 +890,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.109</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.111</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -956,7 +956,7 @@ const isFol=()=>{const e=ctx&&acctOf(curId());return !!(e&&!e.own)};
 function setAcct(id,reg,patch){const raw=rawAccts();let e=raw.find(x=>x.id.toLowerCase()===id.toLowerCase());if(!e){e={id,reg};raw.push(e)}Object.assign(e,patch,{u:Date.now()});cache.set('accounts',raw)}
 const regName=r=>String(r).split('|')[0].toUpperCase().replace(/\d/g,'');
 const picon=ic=>ic?`<img src="${CDN}${DD}/img/profileicon/${ic}.png" alt="">`:'';
-function renderAccts(){const a=getAccts(),own=a.filter(x=>x.own),fol=a.filter(x=>!x.own),cur=(ctx?curId():DEF_ACCTS[0].id).toLowerCase();
+function renderAccts(){const a=getAccts(),own=a.filter(x=>x.own),fol=a.filter(x=>!x.own),cur=(FAILED?'':PEND?PEND:ctx?curId():DEF_ACCTS[0].id).toLowerCase();
   const tab=(x,on)=>`<div class="pt ${on?'on':''}" data-act="acct" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}" title="${esc(x.id)} · ${regName(x.reg)}">${picon(x.ic)}<span>${esc(x.id)}</span></div>`;
   let h=own.map(x=>tab(x,x.id.toLowerCase()===cur)).join('');
   h+=`<div class="pt fol lbi" data-act="lbopen" title="Leaderboard: my accounts and favourites">${anyLive(a)?'<i class="lv lv-i"></i>':''}<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 21V11h5v10M9.5 21V4h5v17M16 21v-7h5v7M3 21h18"/><path d="M12 7.2l.5 1 1.1.2-.8.8.2 1.1-1-.5-1 .5.2-1.1-.8-.8 1.1-.2z" fill="currentColor" stroke="none"/></svg></div>`;
@@ -1132,7 +1132,7 @@ async function fillAcctIcons(){ // fetch missing profile icons for saved account
       const sm=await api(`/${plat}/lol/summoner/v4/summoners/by-puuid/${ac.puuid}`,2,true);rememberAcct(x.id,x.reg,sm.profileIconId)}catch(e){}}
 }
 function rememberAcct(id,reg,ic){const e=ic&&getAccts().find(x=>x.id.toLowerCase()===id.toLowerCase());if(e&&e.ic!==ic)setAcct(id,e.reg,{ic});renderAccts()}
-function openAcct(id,reg){location.hash=encodeURIComponent(reg+'/'+id);load(id,reg)}
+function openAcct(id,reg){location.hash=encodeURIComponent(reg+'/'+id);CURH=location.hash;load(id,reg)}
 
 /* ---------- static data ---------- */
 let DDOK=false;
@@ -1237,10 +1237,10 @@ let LOADTOK=0;
 async function load(riotId,regSel){
   const [plat,cl]=regSel.split('|');const k=riotId.indexOf('#');const name=riotId.slice(0,k),tag=riotId.slice(k+1);
   if(k<1||!tag)return fail('Format: GameName#TAG');
-  const tok=++LOADTOK;MMRJOB.solo++;MMRJOB.flex++; // cancels background MMR/ladder work of the previous account
+  const tok=++LOADTOK;FAILED=false;PEND=riotId.trim();MMRJOB.solo++;MMRJOB.flex++; // cancels background MMR/ladder work of the previous account
   const snapKey='snap_'+riotId.trim().toLowerCase()+'|'+regSel,snap=cache.get(snapKey);
-  ids=[];GONE=new Set();RESTTOK++;RESTON=false;M=new Map();CPM=new Map();CPX={};CPBUSY='';OPEN=new Set();TL=new Map();liveData=null;mastData=null;SIS=null;Object.assign(F,{q:'solo',role:'all',res:'all',champ:'all'});tab='overview';
-  if(!snap){$('#status').className='';$('#status').hidden=false;$('#status').textContent='Loading…';setHidden(true)}
+  loading=false;ids=[];GONE=new Set();RESTTOK++;RESTON=false;M=new Map();CPM=new Map();CPX={};CPBUSY='';OPEN=new Set();TL=new Map();liveData=null;mastData=null;SIS=null;Object.assign(F,{q:'solo',role:'all',res:'all',champ:'all'});tab='overview';
+  if(!snap){$('#status').className='';$('#status').hidden=false;$('#status').textContent='Loading…';barOnly()}
   try{
     await loadDD();
     let acc,sum,ranks,stale=false;
@@ -1256,7 +1256,7 @@ async function load(riotId,regSel){
       if(tok!==LOADTOK)return;
       cache.set(snapKey,{acc,sum,ranks,ids,fetched:ctx.fetched});
     }
-    $('#status').hidden=true;setHidden(false);
+    $('#status').hidden=true;setHidden(false);PEND='';LASTOK=[riotId,regSel];
     rememberAcct(acc.gameName+'#'+acc.tagLine,regSel,sum.profileIconId);fixMinary();
     renderProfile();renderTabs();renderView();
     await loadBatch(20);if(tok!==LOADTOK)return;trackLP();renderProfile();renderView();loadRest(tok);
@@ -1269,8 +1269,10 @@ async function load(riotId,regSel){
     }
   }catch(e){if(tok!==LOADTOK)return;fail(e.code===404?'Player not found. Check name, tag and region.':e.code===403?'Riot API key rejected (expired or blocked).':e.message)}
 }
+let PEND='',FAILED=false,LASTOK=null,CURH=location.hash;
+function barOnly(){$('#out').hidden=false;$('#viewwrap').hidden=true;$('#profile').innerHTML='';$('#tabs').innerHTML='';renderAccts()}
 function setHidden(h){$('#out').hidden=h;$('#viewwrap').hidden=h}
-function fail(m){$('#status').hidden=false;$('#status').className='err';$('#status').textContent=m;setHidden(true)}
+function fail(m){FAILED=true;PEND='';ctx=null;barOnly();$('#status').hidden=false;$('#status').className='err';$('#status').innerHTML=esc(m)+'<div style="margin-top:14px"><button class="pri" data-act="home">Back to my accounts</button></div>'}
 
 async function refresh(){
   try{note('Refreshing…');
@@ -1324,14 +1326,16 @@ function saveMatch(id,m){ // keep the match on this device; if storage is full, 
 }
 async function loadBatch(n,onlyNew,low){
   if(loading)return;loading=true;
+  const tok=LOADTOK,myM=M,myG=GONE; // this batch belongs to one account; if the user switches account it stops and touches nothing of the new one
   const todo=(onlyNew?ids.slice(0,20):ids).filter(id=>!M.has(id)&&!GONE.has(id));const next=onlyNew?todo:todo.slice(0,n);
   let done=0;const total=next.length;
   const cached=next.filter(id=>cache.get('m_'+id)?.parts).length;
   if(total-cached>5)note(`Loading ${total} games (${total-cached} from Riot)…`);
-  let idx=0;
-  const worker=async()=>{while(idx<next.length){const id=next[idx++];const fresh=!cache.get('m_'+id)?.parts;try{M.set(id,await getMatch(id,low));const mm=M.get(id);if(fresh&&mm&&mm.end&&Date.now()-mm.end<1296e5)snapRanks(mm,true)}catch(e){if(e.code===404){M.set(id,null);GONE.add(id)}}done++;if(done%4===0)updateProgress(done,total)}};
+  let idx=0,lastR=Date.now();
+  const worker=async()=>{while(idx<next.length&&tok===LOADTOK){const id=next[idx++];const fresh=!cache.get('m_'+id)?.parts;try{const mm=await getMatch(id,low);if(tok!==LOADTOK)return;myM.set(id,mm);if(fresh&&mm&&mm.end&&Date.now()-mm.end<1296e5)snapRanks(mm,true)}catch(e){if(tok!==LOADTOK)return;if(e.code===404){myM.set(id,null);myG.add(id)}}done++;if(done%4===0)updateProgress(done,total);if(tok===LOADTOK&&Date.now()-lastR>1500){lastR=Date.now();renderProfile();renderView()}}};
   await Promise.all([worker(),worker(),worker(),worker()]);
-  for(const [k,v] of M)if(!v)M.delete(k);
+  if(tok!==LOADTOK)return; // account was switched: load() already reset the flags for the new account
+  for(const [k,v] of myM)if(!v)myM.delete(k);
   loading=false;note('');migrateRanks();renderProfile();renderView();startRankExtras();
 }
 let RESTTOK=0,RESTON=false;
@@ -2377,6 +2381,7 @@ document.addEventListener('click',e=>{
     return}
   if(a==='mnote'){e.stopPropagation();MTN=MTN===t.dataset.k?null:t.dataset.k;keepSc(renderView);if(!MTN)mtBubble();return}
   if(a==='bedit'){BEDIT=!BEDIT;const y=scrollY;renderView();scrollTo(0,y);return}
+  if(a==='home'){const L=LASTOK||[DEF_ACCTS[0].id,DEF_ACCTS[0].reg];openAcct(L[0],L[1]);return}
   if(a==='ai'){e.stopPropagation();aiToggle(t.dataset.id);return}
   if(a==='bopen'){const d=t.dataset;if(d.kind==='grp'){const g=bGroups(bAll()[BLDC]||{})[+d.gi]||{};bpkOpen({kind:/^\s*boots?\s*$/i.test(g.t||'')?'boots':'item',grp:1,gi:+d.gi,c:BLDC,i:0,j:+d.j||0,q:''})}else bpkOpen({kind:d.kind,c:BLDC,i:+d.i||0,j:+d.j||0,q:''});return}
   if(a==='gadd'){bEdit(BLDC,b=>{b.groups=bGroups(b).map(g=>({t:g.t,it:g.it.slice()}));b.groups.push({t:'',it:[]})});const y=scrollY;renderView();scrollTo(0,y);return}
@@ -2465,7 +2470,9 @@ document.addEventListener('click',e=>{const pth=e.composedPath(),has=sel=>pth.so
 document.addEventListener('input',e=>{if(e.target.id==='lbq')paintLB();if(e.target.id==='fvq')paintFav()});
 document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('fm-mv')){setAcct(e.target.dataset.id,e.target.dataset.reg,{cat:e.target.value});showFolMenu($('.pt.fol:not(.lbi)'))}});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#q').focus();$('#q').select()}});
-$('#f').onsubmit=e=>{e.preventDefault();const v=$('#q').value.trim();if(!v)return;location.hash=encodeURIComponent($('#reg').value+'/'+v);load(v,$('#reg').value);$('#q').value='';$('#q').blur()};
+$('#f').onsubmit=e=>{e.preventDefault();const v=$('#q').value.trim();if(!v)return;location.hash=encodeURIComponent($('#reg').value+'/'+v);CURH=location.hash;load(v,$('#reg').value);$('#q').value='';$('#q').blur()};
+window.addEventListener('hashchange',()=>{if(location.hash===CURH)return;CURH=location.hash;const h=decodeURIComponent(location.hash.slice(1)),i=h.indexOf('/');
+  if(i>0&&h.slice(i+1).includes('#'))load(h.slice(i+1).trim(),h.slice(0,i));else load(DEF_ACCTS[0].id,DEF_ACCTS[0].reg)});
 renderAccts();
 (()=>{const h=decodeURIComponent(location.hash.slice(1));const i=h.indexOf('/');
  if(i>0&&h.slice(i+1).includes('#'))load(h.slice(i+1).trim(),h.slice(0,i));else load(DEF_ACCTS[0].id,DEF_ACCTS[0].reg)})();
