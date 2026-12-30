@@ -384,7 +384,7 @@ svg text{fill:var(--dim);font-size:10px}
 .preg svg{width:12px;height:12px}
 .sbtn svg{flex:none;width:14px;height:14px}.sbtn{display:inline-flex;align-items:center;justify-content:center;width:26px;height:24px;padding:0;margin:0;border-radius:6px;background:#2a2a33;border:0;color:var(--mut);vertical-align:middle;cursor:pointer}.sbtn:hover{color:#fff}.sbtn.on{color:#a78bfa}
 #semenu{position:fixed;z-index:330;min-width:170px;background:#17171d;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:4px;box-shadow:0 10px 30px rgba(0,0,0,.6)}#semenu button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:5px;padding:7px 10px;font-size:12px;color:var(--text-main)}#semenu button:hover{background:#25252d}#semenu button.on{color:#a78bfa}#semenu hr{border:0;border-top:1px solid rgba(255,255,255,.1);margin:4px 0}
-.spick{margin-left:auto;align-self:flex-start;display:flex;align-items:center;gap:8px}.phead.hasbn{min-height:190px;background-size:cover;background-position:center 20%;align-items:flex-end}.phead.hasbn .spick{align-self:flex-start}
+.spick{margin-left:auto;align-self:flex-start;display:flex;align-items:center;gap:8px}.pcard.hasbn{background-size:cover;background-position:center 25%}.phead.hasbn{min-height:190px;align-items:flex-end}.phead.hasbn .spick{align-self:flex-start}
 #bnpanel{position:fixed;z-index:320;left:50%;top:10vh;transform:translateX(-50%);width:660px;max-width:calc(100vw - 16px);max-height:80vh;overflow:auto;background:#17171d;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
 .bn-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin:10px 0;max-height:210px;overflow:auto}.bn-g button{padding:0;border:2px solid transparent;border-radius:6px;background:none;line-height:0}.bn-g button.on{border-color:#a78bfa}.bn-g img{width:100%;border-radius:4px}
 .bn-s{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}.bn-s button{flex:none;width:92px;background:none;border:2px solid transparent;border-radius:6px;padding:0;color:var(--mut);font-size:10px;text-align:left}.bn-s button.on{border-color:#a78bfa}.bn-s img{width:100%;height:150px;object-fit:cover;border-radius:4px;display:block}.bn-s span{display:block;padding:3px 2px}
@@ -873,6 +873,14 @@ header{display:block;padding:0}
 .ch-p{display:flex;align-items:center;gap:8px;padding:5px 12px;font-size:12px}.ch-p img{width:44px;height:26px;border-radius:5px;object-fit:cover;object-position:50% 20%}.ch-p b{flex:1;font-weight:600}.ch-p i{font-style:normal;color:var(--text-muted)}.ch-p em{font-style:normal;font-weight:700;width:38px;text-align:right}.ch-pe{padding:14px;color:var(--text-muted);font-size:12px}
 .ch-more{width:100%;background:none;border:0;border-top:1px solid rgba(255,255,255,.06);color:var(--text-muted);font-size:11px;font-weight:700;letter-spacing:.5px;padding:10px;cursor:pointer;font-family:inherit}
 @media(max-width:900px){.ch-cards{grid-template-columns:1fr 1fr}.ch-cols{grid-template-columns:1fr 1fr}}
+
+/* tabs as individual buttons, no full-width bands */
+.ptabs{background:none;border-bottom:0;padding:10px 14px 0;gap:6px;align-items:center}
+.ptabs .pt{height:30px;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:rgba(20,20,26,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.ptabs .pt.on{background:rgba(42,42,52,.9);border-color:rgba(255,255,255,.3)}
+.pnav{border-top:0;padding:0 14px 12px;gap:6px}
+.pnav .pn{padding:7px 14px;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:rgba(20,20,26,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:none}
+.pnav .pn.on{background:rgba(42,42,52,.9);border-color:#8b7cf6;color:#fff}
 </style>
 </head>
 <body>
@@ -899,7 +907,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.114</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.115</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1476,8 +1484,8 @@ function renderProfile(){
   $('#profile').innerHTML=`<div class="pic"><img src="${CDN}${DD}/img/profileicon/${s.profileIconId}.png" alt=""><span class="lvl">${s.summonerLevel}</span></div>
    <div class="pmain"><div class="pname"><b>${esc(a.gameName)}</b><span>#${esc(a.tagLine)}</span><em class="preg"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l9 9M20 4l-9 9M14 14l6 6M10 14l-6 6M3 7l4-4M21 7l-4-4"/></svg>${rg}</em>${seasonIcon()}</div>
     <div class="pbtns"><button class="pbtn" data-act="refresh"><i class="dot"></i>Update now</button>${isOwnAcct()?'':`<button class="pbtn" data-act="favpick">${isFol()?'★ Favourite':'☆ Favourite'}</button>`}<span class="pinfo" title="Games loaded from Riot (limit: 100 requests / 2 min)">${M.size}/${ids.length} games · ${ago(ctx.fetched)}</span></div></div>${seasonPick()}`;
-  const bn=cache.get('bn_'+ctx.puuid),P=$('#profile');
-  if(bn&&bn.c){P.classList.add('hasbn');P.style.backgroundImage=`linear-gradient(90deg,rgba(14,14,19,.94) 0%,rgba(14,14,19,.6) 42%,rgba(14,14,19,.12) 100%),linear-gradient(0deg,rgba(14,14,19,.8) 0%,rgba(14,14,19,0) 45%),url(${CDN}img/champion/splash/${bn.c}_${bn.n||0}.jpg)`}else{P.classList.remove('hasbn');P.style.backgroundImage=''}
+  const bn=cache.get('bn_'+ctx.puuid),P=$('#profile'),B=$('#banner');
+  if(bn&&bn.c){P.classList.add('hasbn');B.classList.add('hasbn');B.style.backgroundImage=`linear-gradient(90deg,rgba(14,14,19,.94) 0%,rgba(14,14,19,.6) 42%,rgba(14,14,19,.12) 100%),linear-gradient(0deg,rgba(14,14,19,.85) 0%,rgba(14,14,19,0) 40%),url(${CDN}img/champion/splash/${bn.c}_${bn.n||0}.jpg)`}else{P.classList.remove('hasbn');B.classList.remove('hasbn');B.style.backgroundImage=''}
   renderAccts();
 }
 const TABS=[['overview','Overview'],['champions','Matchup'],['mastery','Mastery']];
