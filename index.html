@@ -1023,7 +1023,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.175</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.176</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1384,11 +1384,17 @@ async function load(riotId,regSel){
   const [plat,cl]=regSel.split('|');const k=riotId.indexOf('#');const name=riotId.slice(0,k),tag=riotId.slice(k+1);
   if(k<1||!tag)return fail('Format: GameName#TAG');
   const tok=++LOADTOK;FAILED=false;PEND=riotId.trim();MMRJOB.solo++;MMRJOB.flex++; // cancels background MMR/ladder work of the previous account
-  const snapKey='snap_'+riotId.trim().toLowerCase()+'|'+regSel,snap=cache.get(snapKey);
+  const snapKey='snap_'+riotId.trim().toLowerCase()+'|'+regSel;let snap=cache.get(snapKey);
   loading=false;ids=[];GONE=new Set();RESTTOK++;RESTON=false;M=new Map();CPM=new Map();CPX={};CPBUSY='';OPEN=new Set();TL=new Map();liveData=null;mastData=null;SIS=null;Object.assign(F,{q:'solo',role:'all',res:'all',champ:'all'});tab='overview';
   if(!snap){$('#status').className='';$('#status').hidden=false;$('#status').textContent='Loading…';barOnly()}
   try{
     await loadDD();
+    { // own accounts + favourites: take the saved profile and games from the cloud (no Riot requests)
+      const have=snap&&snap.ids?snap.ids.slice(0,20).filter(i=>localStorage.getItem('aya2_m_'+i)).length:0;
+      if((!snap||have<10)&&window.csFetch){const d=await window.csFetch(snapKey);if(tok!==LOADTOK)return;
+        if(d&&d.snap&&d.snap.acc){if(!snap||(d.snap.fetched||0)>(snap.fetched||0))cache.set(snapKey,d.snap,true);
+          d.ms.forEach(m=>{if(m&&m.id&&!localStorage.getItem('aya2_m_'+m.id))saveMatch(m.id,m)});snap=cache.get(snapKey)}}
+    }
     let acc,sum,ranks,stale=false;
     if(snap){acc=snap.acc;sum=snap.sum;ranks=snap.ranks;ids=snap.ids||[];ctx={plat,cl,puuid:acc.puuid,acc,sum,ranks,fetched:snap.fetched};stale=Date.now()-snap.fetched>45e3}
     else{
@@ -1405,7 +1411,7 @@ async function load(riotId,regSel){
     $('#status').hidden=true;setHidden(false);PEND='';LASTOK=[riotId,regSel];
     rememberAcct(acc.gameName+'#'+acc.tagLine,regSel,sum.profileIconId);fixMinary();
     renderProfile();renderTabs();renderView();
-    await loadBatch(20);if(tok!==LOADTOK)return;trackLP();renderProfile();renderView();loadRest(tok);
+    await loadBatch(20);if(tok!==LOADTOK)return;trackLP();renderProfile();renderView();window.csPush&&window.csPush();loadRest(tok);
     if(snap&&stale){ // refresh in the background: rank + match list + new games only
       try{
         const [rk,nid]=await Promise.all([api(`/${plat}/lol/league/v4/entries/by-puuid/${acc.puuid}`).catch(()=>ctx.ranks),api(`/${cl}/lol/match/v5/matches/by-puuid/${acc.puuid}/ids?start=0&count=100`)]);
@@ -1493,7 +1499,7 @@ async function loadRest(tok){ // after the first 20, quietly load the remaining 
     const before=M.size;await loadBatch(10,false,true);
     if(M.size===before)break;
   }
-  if(my===RESTTOK){RESTON=false;renderView()}
+  if(my===RESTTOK){RESTON=false;renderView();window.csPush&&window.csPush()}
 }
 function updateProgress(d,t){note(`Loading games ${d}/${t}…`)}
 const list=()=>ids.filter(id=>M.has(id)).map(id=>M.get(id));
@@ -2785,10 +2791,10 @@ try{(()=>{
 // Cloud sync: Google sign-in + Firestore. Web config is public by design; access is locked by Firestore security rules.
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import {getFirestore,collection,doc,getDocs,setDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import {getFirestore,collection,doc,getDoc,getDocs,setDoc,deleteDoc,query,where,documentId} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyBiLTZjhti-S_04MWQAfEo-1uV_mcDuElk",authDomain:"new-dawn-f152e.firebaseapp.com",projectId:"new-dawn-f152e",storageBucket:"new-dawn-f152e.firebasestorage.app",messagingSenderId:"656933616043",appId:"1:656933616043:web:d5063bbb2f0b158e6bbaee"});
 const auth=getAuth(app),db=getFirestore(app),btn=document.querySelector('#auth');
-let user=null,ready=false;const timers={};
+let user=null,ready=false;const timers={};let readyRes;const readyP=new Promise(r=>readyRes=r);
 const synced=k=>/^(lp_|auto_|autof_|min_|bn_|rks$|mutag$|mubuild$|mutagdef$|seasons$|accounts$|favcats$)/.test(k);
 const ref=k=>doc(db,'users',user.uid,'data',k);
 const rd=k=>{try{return JSON.parse(localStorage.getItem('aya2_'+k))}catch{return null}};
@@ -2802,7 +2808,8 @@ async function put(k,v){try{await setDoc(ref(k),{v:JSON.stringify(v),u:Date.now(
 window.cloudPush=(k,v)=>{if(!user||!ready||!synced(k))return;clearTimeout(timers[k]);timers[k]=setTimeout(()=>put(k,v),1500)};
 window.cloudDel=k=>{if(user&&ready&&synced(k))deleteDoc(ref(k)).catch(()=>{})};
 async function pull(){
-  const snap=await getDocs(collection(db,'users',user.uid,'data'));const remote={};
+  const col=collection(db,'users',user.uid,'data'); // cloud copies of loaded games (ids cs_…) are fetched per account on click, not here
+  const [s1,s2]=await Promise.all([getDocs(query(col,where(documentId(),'<','cs_'))),getDocs(query(col,where(documentId(),'>=','cs`')))]);const remote={};const snap={forEach:f=>{s1.forEach(f);s2.forEach(f)}};
   snap.forEach(d=>{try{remote[d.id]=JSON.parse(d.data().v)}catch{}});
   const keys=new Set(Object.keys(remote));
   for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(n.startsWith('aya2_')&&synced(n.slice(5)))keys.add(n.slice(5))}
@@ -2812,6 +2819,24 @@ async function pull(){
     if(JSON.stringify(m)!==JSON.stringify(r))await put(k,m);
   }
 }
+
+/* loaded profile + games of own accounts and favourites: saved to the cloud in chunks, read back per account on click */
+const csId=sk=>'cs_'+encodeURIComponent(sk).replace(/%/g,'~'),csLast={},CSN=35;
+let csT=0;
+window.csPush=()=>{clearTimeout(csT);csT=setTimeout(()=>{try{
+  if(!user||!ready||typeof ctx==='undefined'||!ctx||typeof acctOf!=='function'||!acctOf(curId()))return;
+  const sk='snap_'+(ctx.acc.gameName+'#'+ctx.acc.tagLine).toLowerCase()+'|'+ctx.plat+'|'+ctx.cl,sn=cache.get(sk);if(!sn||!sn.ids)return;
+  const ms=[];sn.ids.slice(0,100).forEach(i=>{const m=cache.get('m_'+i);if(m&&m.parts)ms.push(m)});if(ms.length<5)return;
+  for(let n=0;n*CSN<ms.length;n++){const part=ms.slice(n*CSN,(n+1)*CSN),id=csId(sk)+(n?'_'+n:''),sig=part.map(m=>m.id).join(',')+(n?'':'|'+(sn.ids[0]||''));
+    if(csLast[id]===sig)continue;csLast[id]=sig;
+    put(id,n?{ms:part}:{sk,snap:sn,ms:part})}
+}catch(e){console.warn(e)}},3000)};
+window.csFetch=async sk=>{try{
+  await Promise.race([readyP,new Promise(r=>setTimeout(r,6000))]);if(!user||!ready)return null;
+  const id=csId(sk),d0=await getDoc(ref(id));if(!d0.exists())return null;const v0=JSON.parse(d0.data().v),ms=[...(v0.ms||[])];
+  const more=await Promise.all([1,2].map(n=>getDoc(ref(id+'_'+n)).then(d=>d.exists()?(JSON.parse(d.data().v).ms||[]):[]).catch(()=>[])));
+  more.forEach(a=>ms.push(...a));return {snap:v0.snap,ms}
+}catch(e){console.warn(e);return null}};
 const menu=document.querySelector('#amenu'),mail=document.querySelector('#am-mail'),st=document.querySelector('#am-st');
 function paintAuth(state,u){
   btn.hidden=false;
@@ -2824,14 +2849,14 @@ function paintAuth(state,u){
 }
 onAuthStateChanged(auth,async u=>{
   user=u;ready=false;paintAuth('sync',u);
-  if(!u)return;
-  try{await pull();ready=true;paintAuth('ok',u);
+  if(!u){readyRes();return}
+  try{await pull();ready=true;readyRes();paintAuth('ok',u);
     if(window.rksReload)window.rksReload();if(typeof renderAccts==='function')renderAccts();if(typeof ctx!=='undefined'&&ctx&&typeof renderView==='function')renderView()}
-  catch(e){console.warn(e);paintAuth('bad',u);note('Cloud sync refused: '+(e.code||e.message),6000)}
+  catch(e){console.warn(e);readyRes();paintAuth('bad',u);note('Cloud sync refused: '+(e.code||e.message),6000)}
 });
 /* pick up favourites/accounts changed on another device when this tab is shown again */
 let lastPull=Date.now();
-document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||!user||!ready||Date.now()-lastPull<30000)return;lastPull=Date.now();try{await pull();if(typeof renderAccts==='function')renderAccts();if(typeof ctx!=='undefined'&&ctx&&typeof renderView==='function')renderView()}catch(e){console.warn(e)}});
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||!user||!ready||Date.now()-lastPull<120000)return;lastPull=Date.now();try{await pull();if(typeof renderAccts==='function')renderAccts();if(typeof ctx!=='undefined'&&ctx&&typeof renderView==='function')renderView()}catch(e){console.warn(e)}});
 btn.onclick=()=>{if(user)menu.hidden=!menu.hidden;else signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>note('Sign-in failed: '+(e.code||e.message),6000))};
 document.querySelector('#am-out').onclick=()=>{menu.hidden=true;signOut(auth)};
 document.addEventListener('click',e=>{if(!e.target.closest('.acctw'))menu.hidden=true});
