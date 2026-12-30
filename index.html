@@ -928,6 +928,13 @@ header{display:block;padding:0}
 .ms-n{font-weight:700;color:#e9eaf5}
 .ms-pt{font-weight:600;color:#a9aef2;font-variant-numeric:tabular-nums}
 .ms-c.dim .ms-pt{color:#8b8ea3}
+
+/* Matchup tags */
+.mu-t{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:999px!important;padding:5px 10px 5px 9px!important;font-size:11px!important;font-weight:600!important;letter-spacing:.1px;white-space:nowrap;transition:background .15s,border-color .15s,box-shadow .15s}
+.mu-t:not(.nt)::before{content:'';flex:none;width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
+.mu-t[data-act]:hover{border-color:currentColor!important;box-shadow:0 0 10px -2px currentColor}
+.mu-t.nt{opacity:1;background:transparent!important;border:1px dashed rgba(255,255,255,.1)!important;color:rgba(255,255,255,.28)!important;font-weight:500!important}
+.mu-t.nt:hover{border-color:rgba(139,124,246,.45)!important;color:#a9aef2!important;box-shadow:none}
 </style>
 </head>
 <body>
@@ -954,7 +961,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.145</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.146</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1284,7 +1291,7 @@ const mtDefs=()=>{const x=cache.get('mutagdef');return x&&Array.isArray(x.list)?
 const mtDefSave=l=>cache.set('mutagdef',{list:l,at:Date.now()});
 const MTCOL=['#ff6b6b','#f0c040','#6FC98D','#5DA3E0'];
 const mtCol=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#a5a8f5';
-const mtSty=c=>{c=mtCol(c);return `color:${c};background:${c}24;border-color:${c}59`};
+const mtSty=c=>{c=mtCol(c);return `color:${c};background:${c}17;border-color:${c}38`};
 const mtFind=id=>mtDefs().find(x=>x.id===id);
 const mtIds=x=>x?(Array.isArray(x.ts)?x.ts:(x.t?[x.t]:[])).filter(id=>mtFind(id)):[];
 document.addEventListener('input',e=>{const n=e.target;if(n&&n.classList&&n.classList.contains('bd-ti')){clearTimeout(n._t);n._t=setTimeout(()=>btSave(n),250);return}if(n&&n.id==='bpq'&&BPK){BPK.q=n.value;bpkGrid();return}if(n&&n.classList&&n.classList.contains('mtnote')){clearTimeout(n._t);n._t=setTimeout(()=>mtSave(n.dataset.k,{[n.dataset.nf]:n.value}),250)}});
