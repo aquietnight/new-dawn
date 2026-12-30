@@ -1029,7 +1029,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.183</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.184</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1352,7 +1352,7 @@ function mtBubble(){
   const card=[...document.querySelectorAll('.mu-cv[data-k]')].find(x=>x.dataset.k===MTN);
   if(!card){if(b)b.remove();MTN=null;return}
   const parts=MTN.split('|'),syn=parts[0]==='S',mine=parts[1],opp=parts.slice(2).join('|'),x=mtAll()[MTN]||{};
-  const head=`<img src="${loadArt(opp)}" alt=""><span>${esc(cdisp2(mine)).toUpperCase()} ${syn?'WITH':'VS'} ${esc(cdisp2(opp)).toUpperCase()}</span>`;
+  const head=`<img src="${cimg(mine)}" alt=""><img src="${cimg(opp)}" alt=""><span>${esc(cdisp2(mine)).toUpperCase()} ${syn?'WITH':'VS'} ${esc(cdisp2(opp)).toUpperCase()}</span>`;
   if(!b){b=document.createElement('div');b.id='mtbub';b.dataset.k=MTN;b.innerHTML=`<div class="mtb-h"></div><label class="mtb-l">Laning phase</label><textarea class="mtnote" id="mtnote" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" data-nf="nl" data-k="${esc(MTN)}" placeholder="How the lane plays out…"></textarea><label class="mtb-l">General</label><textarea class="mtnote" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" data-nf="n" data-k="${esc(MTN)}" placeholder="Your own notes on this matchup…"></textarea><i class="mtb-ar"></i>`;document.body.appendChild(b);const ta=b.querySelectorAll('textarea');ta[0].value=x.nl||'';ta[1].value=x.n||'';setTimeout(()=>{const t=document.getElementById('mtnote');if(t&&!b.contains(document.activeElement))t.focus()},60)}
   else if(b.dataset.k!==MTN){b.dataset.k=MTN;const ta=b.querySelectorAll('textarea');ta.forEach(t=>t.dataset.k=MTN);ta[0].value=x.nl||'';ta[1].value=x.n||'';setTimeout(()=>ta[0].focus(),60)}
   b.querySelector('.mtb-h').innerHTML=head;
