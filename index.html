@@ -1113,7 +1113,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.217</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.218</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1399,7 +1399,7 @@ const spImg=id=>DATA.spell[id]?`<img src="${CDN}${DD}/img/spell/${DATA.spell[id]
 const pkImg=id=>DATA.perk[id]?`<img src="${CDN}img/${DATA.perk[id].icon}" title="${esc(DATA.perk[id].name)}" alt="">`:'<img alt="">';
 const stImg=id=>DATA.style[id]?`<img src="${CDN}img/${DATA.style[id].icon}" title="${esc(DATA.style[id].name)}" alt="">`:'<img alt="">';
 const isBoots=i=>!!(i&&DATA.item[i]&&(DATA.item[i].tags||[]).includes('Boots'));
-function itemsOrd(it){const main=it.slice(0,6),bi=main.findIndex(isBoots),out=[];if(bi>=0)out.push(main[bi]);main.forEach((i,k)=>{if(i&&k!==bi)out.push(i)});while(out.length<6)out.push(0);out.push(it[6]||0);return out}
+function itemsOrd(it){const main=it.slice(0,6),bi=main.findIndex(isBoots),out=[];if(bi>=0)out.push(main[bi]);main.forEach((i,k)=>{if(i&&k!==bi)out.push(i)});while(out.length<6)out.push(0);return [out[0],out[1],out[2],it[6]||0,out[3],out[4],out[5],0]} // ward/trinket (item6) always top-right of the 4-column grid
 const itemTitle=i=>esc(DATA.item[i]?.name||'Item '+i);
 
 /* ---------- helpers ---------- */
