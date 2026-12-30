@@ -1064,6 +1064,22 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 .m2-c{width:38px;height:38px}.m2-c .m2-ch{left:0;top:0;width:36px;height:36px;border-radius:7px}
 .m2-c .m2-op{width:24px;height:24px;right:-6px;top:-4px;border:2px solid #1c1c25;border-radius:6px}
 @media (max-width:1100px){.m2-c .m2-op{width:20px;height:20px}}
+#mtcb{position:fixed;z-index:55;box-sizing:border-box;padding:12px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+#mtcb .cb-s{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}#mtcb .cb-s+.cb-s{border-top:1px solid var(--cd-bd);padding-top:10px}
+#mtcb .cb-e{margin-left:auto;display:inline-flex}
+#mtcb .cb-h{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#b7b9cf}
+#mtcb .cb-h::before{content:'';width:3px;height:12px;border-radius:2px;background:linear-gradient(180deg,#a99cf8,#7b6cf6)}
+#mtcb .cb-h img{width:22px;height:22px;border-radius:6px}
+#mtcb .cb-l{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;flex:1;overflow-y:auto;min-height:0}
+#mtcb .cb-c{position:relative;width:38px;height:38px;padding:0;border:1px solid var(--cd-bd);border-radius:9px;background:none;cursor:pointer;overflow:hidden}
+#mtcb .cb-c img{width:100%;height:100%;display:block}
+#mtcb .cb-c i{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,10,16,.72);font-style:normal;font-size:18px;color:#fff}
+#mtcb .cb-c:hover i{display:flex}
+#mtcb .cb-q{width:100%;box-sizing:border-box;padding:7px 9px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--cd-bd);color:var(--text-main);font:inherit;font-size:12px;outline:none}
+#mtcb .cb-q:focus{border-color:rgba(139,124,246,.55)}
+#mtpk.pk-list{width:190px;padding:6px;gap:2px}
+#mtpk .pk-w{width:100%;height:36px;display:flex;align-items:center;gap:9px;padding:0 6px;border-radius:8px;text-align:left;color:var(--text-main);font-size:12px;font-weight:600}
+#mtpk .pk-w img{width:26px;height:26px;border-radius:6px;flex:none}
 </style>
 </head>
 <body>
@@ -1090,7 +1106,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.202</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.204</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1407,11 +1423,42 @@ function badge(tier,div,sz=52){const c=TCOL[tier]||'#4a5468';
 try{Object.keys(localStorage).filter(k=>/^aya2_ladderf?_/.test(k)).forEach(k=>localStorage.removeItem(k))}catch{}
 /* Matchup tags and personal notes (saved under the new key 'mutag', separate from all other data) */
 let MTN=null;
+
+/* Counters / Countered boxes: who counters this ENEMY champion, and who this enemy counters. Stored per enemy champion only (same for all my champions),
+   key 'mucnt' = { Enemy: {l:[ids] counters, c:[ids] countered, at} }, synced */
+const cbAll=()=>cache.get('mucnt')||{};
+const cbEnemy=()=>MTN?MTN.split('|').slice(2).join('|'):'';
+const cbList=f=>((cbAll()[cbEnemy()]||{})[f]||[]);
+function cbRemove(){const o=document.getElementById('mtcb');if(o)o.remove()}
+function cbRender(){const o=document.getElementById('mtcb');if(!o)return;
+  ['l','c'].forEach(f=>{o.querySelector(`.cb-l[data-f="${f}"]`).innerHTML=cbList(f).map(c=>`<button type="button" class="cb-c" data-f="${f}" data-c="${esc(c)}" title="${esc(cdisp2(c))} · click to remove"><img src="${cimg(c)}" alt=""><i>×</i></button>`).join('')});
+  o.querySelector('.cb-e').innerHTML=`<img src="${cimg(cbEnemy())}" alt="" title="${esc(cdisp2(cbEnemy()))}">`}
+function cbSave(f,list){const e=cbEnemy(),a=cbAll(),o=a[e]||{};o[f]=list;o.at=Date.now();a[e]=o;cache.set('mucnt',a);cbRender()}
+function cbSync(b,left,top,W){let o=document.getElementById('mtcb');
+  if(!o){o=document.createElement('div');o.id='mtcb';o.className='pop-box';
+    o.innerHTML=`<div class="cb-s"><div class="cb-h"><span>Counters</span><span class="cb-e"></span></div><div class="cb-l" data-f="l"></div><input class="cb-q" data-f="l" placeholder="Add a champion…" autocomplete="off" spellcheck="false"></div>
+    <div class="cb-s"><div class="cb-h"><span>Countered</span></div><div class="cb-l" data-f="c"></div><input class="cb-q" data-f="c" placeholder="Add a champion…" autocomplete="off" spellcheck="false"></div>`;document.body.appendChild(o);cbRender()}
+  else if(o.dataset.e!==cbEnemy()){cbRender()}
+  o.dataset.e=cbEnemy();
+  const CW=176,gap=8,right=left+W+gap+CW<=innerWidth-8;
+  o.style.width=CW+'px';o.style.left=(right?left+W+gap:Math.max(8,left-gap-CW))+'px';o.style.top=top+'px';o.style.height=b.offsetHeight+'px'}
+function cbPick(inp){const f=inp.dataset.f,n=s=>s.toLowerCase().replace(/[^a-z0-9]/g,''),k=n(inp.value);if(!k){mtPkClose();return}
+  const cur=new Set(cbList(f));
+  const L=Object.values(DATA.champ).filter(c=>!cur.has(c.id)&&(n(c.name).includes(k)||n(c.id).includes(k))).sort((a,b)=>(n(b.name).startsWith(k)-n(a.name).startsWith(k))||a.name.localeCompare(b.name)).slice(0,8);
+  if(!L.length){mtPkClose();return}
+  mtPkClose();const p=document.createElement('div');p.id='mtpk';p.className='pop-box pk-list';document.body.appendChild(p);MTPK={d:p,el:inp,rg:null,kw:'cnt',f};
+  p.innerHTML=L.map(c=>`<button type="button" class="pk-i pk-w" data-tk="cn:${esc(c.id)}"><img src="${cimg(c.id)}" alt=""><span>${esc(c.name)}</span></button>`).join('');
+  const r=inp.getBoundingClientRect();p.style.left=Math.max(8,Math.min(r.left,innerWidth-p.offsetWidth-8))+'px';p.style.top=(r.bottom+6)+'px';
+  mtPkSel([...p.querySelectorAll('.pk-i')],0);
+  p.addEventListener('mousedown',e=>{const b=e.target.closest('.pk-i');if(b){e.preventDefault();mtPkPick(b.dataset.tk)}})}
+document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('cb-q'))cbPick(e.target)});
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('#mtcb .cb-c');if(c)cbSave(c.dataset.f,cbList(c.dataset.f).filter(x=>x!==c.dataset.c))});
+document.addEventListener('keydown',e=>{if(e.key==='Backspace'&&e.target.classList&&e.target.classList.contains('cb-q')&&!e.target.value){const l=cbList(e.target.dataset.f).slice();if(l.length){l.pop();cbSave(e.target.dataset.f,l)}}});
 function mtBubble(){
   let b=document.getElementById('mtbub');
-  if(!MTN||tab!=='champions'){if(b)b.remove();if(!MTN||tab!=='champions')MTN=null;return}
+  if(!MTN||tab!=='champions'){if(b)b.remove();cbRemove();if(!MTN||tab!=='champions')MTN=null;return}
   const card=[...document.querySelectorAll('.mu-cv[data-k]')].find(x=>x.dataset.k===MTN);
-  if(!card){if(b)b.remove();MTN=null;return}
+  if(!card){if(b)b.remove();cbRemove();MTN=null;return}
   const parts=MTN.split('|'),syn=parts[0]==='S',mine=parts[1],opp=parts.slice(2).join('|'),x=mtAll()[MTN]||{};
   const head=`<img src="${cimg(mine)}" alt="" title="${esc(cdisp2(mine))}"><span>${syn?'WITH':'VS'}</span><img src="${cimg(opp)}" alt="" title="${esc(cdisp2(opp))}">`;
   if(!b){b=document.createElement('div');b.id='mtbub';b.dataset.k=MTN;b.innerHTML=`<span class="mtb-i"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span class="mtb-it"><span class="kg"><em>Items</em><span class="kr"><i>boots</i><i>item</i></span></span><span class="kg"><em>Abilities</em><span class="kr"><i>q</i><i>w</i><i>e</i><i>r</i></span></span><span class="kg"><em>Summoners</em><span class="kr"><i>flash</i><i>heal</i><i>barrier</i><i>ghost</i><i>ignite</i><i>exhaust</i><i>tp</i><i>cleanse</i><i>smite</i><i>mark</i></span></span></span></span><div class="mtb-h"></div><div class="mtb-s"><label class="mtb-l">Laning phase</label><div class="mtnote" id="mtnote" role="textbox" spellcheck="false" data-nf="nl" data-k="${esc(MTN)}" data-ph="How the lane plays out…"></div><div class="mtb-sub"><label class="mtb-l2">What I have to do</label><div class="mtnote mtn-s" role="textbox" spellcheck="false" data-nf="nlt" data-k="${esc(MTN)}" data-ph="What to do in lane…"></div></div></div><div class="mtb-s"><label class="mtb-l">General</label><div class="mtnote" role="textbox" spellcheck="false" data-nf="n" data-k="${esc(MTN)}" data-ph="Your own notes on this matchup…"></div><div class="mtb-sub"><label class="mtb-l2">What I have to do</label><div class="mtnote mtn-s" role="textbox" spellcheck="false" data-nf="nt" data-k="${esc(MTN)}" data-ph="What to do overall…"></div></div></div><i class="mtb-ar"></i>`;document.body.appendChild(b);const ta=b.querySelectorAll('.mtnote');mtInit(ta);mtSet(ta[0],x.nl);mtSet(ta[1],x.nlt);mtSet(ta[2],x.n);mtSet(ta[3],x.nt||x.gp);setTimeout(()=>{const t=document.getElementById('mtnote');if(t&&!b.contains(document.activeElement))t.focus()},60)}
@@ -1422,6 +1469,7 @@ function mtBubble(){
   if(top<8){top=r.bottom+12;below=true}
   b.style.left=left+'px';b.style.top=top+'px';b.classList.toggle('dn',below);
   b.querySelector('.mtb-ar').style.left=Math.max(14,Math.min(W-30,r.left+r.width/2-left-8))+'px';
+  cbSync(b,left,top,W);
 }
 
 /* rich note boxes: a note stays plain text. An icon is stored inside the text as a token {{sp:Champ:Q}} {{it:3158}} {{ss:4}} and drawn inline,
@@ -1470,9 +1518,9 @@ async function mtPkOpen(el,kw,rg){mtPkClose();
   mtPkSel([...d.querySelectorAll('.pk-i')],0);
   place();
   d.addEventListener('mousedown',e=>{const b=e.target.closest('.pk-i');if(b){e.preventDefault();mtPkPick(b.dataset.tk)}})}
-function mtPkPick(tk){const p=MTPK;if(!p)return;const {el,rg}=p;rg.deleteContents();const im=tkImg(tk),sp=document.createTextNode(' ');rg.insertNode(sp);rg.insertNode(im);
+function mtPkPick(tk){const p=MTPK;if(!p)return;if(p.kw==='cnt'){const c=tk.slice(3),l=cbList(p.f).slice();if(!l.includes(c))l.push(c);cbSave(p.f,l);const q=p.el;q.value='';mtPkClose();q.focus();return}const {el,rg}=p;rg.deleteContents();const im=tkImg(tk),sp=document.createTextNode(' ');rg.insertNode(sp);rg.insertNode(im);
   const s=getSelection(),r2=document.createRange();r2.setStartAfter(sp);r2.collapse(true);el.focus();s.removeAllRanges();s.addRange(r2);mtPkClose();el.dispatchEvent(new Event('input',{bubbles:true}))}
-document.addEventListener('keydown',e=>{if(!MTPK)return;const inq=e.target.classList&&e.target.classList.contains('pk-q');
+document.addEventListener('keydown',e=>{if(!MTPK)return;const inq=e.target.classList&&(e.target.classList.contains('pk-q')||e.target.classList.contains('cb-q'));
   if(e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();mtPkClose();return}
   const mv={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
   if(mv&&!(inq&&mv[1]===0)){e.preventDefault();e.stopPropagation();mtPkMove(mv[0],mv[1]);return}
@@ -2744,7 +2792,7 @@ function vLive(){
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
-  if(MTN&&!e.target.closest('#mtbub')&&!e.target.closest('#mtpk')&&!e.target.closest('.mu-cv[data-act=mnote]')&&!e.target.closest('#mtmenu')&&!e.target.closest('.mu-t[data-act=mtag]')){MTN=null;mtBubble();const y0=scrollY;keepMu(renderView);scrollTo(0,y0)}
+  if(MTN&&!e.target.closest('#mtbub')&&!e.target.closest('#mtcb')&&!e.target.closest('#mtpk')&&!e.target.closest('.mu-cv[data-act=mnote]')&&!e.target.closest('#mtmenu')&&!e.target.closest('.mu-t[data-act=mtag]')){MTN=null;mtBubble();const y0=scrollY;keepMu(renderView);scrollTo(0,y0)}
   if(e.target.id==='bpk'){e.target.remove();BPK=null;return}
   const mm0=document.getElementById('mtmenu');if(mm0&&!e.target.closest('#mtmenu'))mm0.remove();
   const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
@@ -2947,12 +2995,12 @@ import {getFirestore,collection,doc,getDoc,getDocs,setDoc,deleteDoc,query,where,
 const app=initializeApp({apiKey:"AIzaSyBiLTZjhti-S_04MWQAfEo-1uV_mcDuElk",authDomain:"new-dawn-f152e.firebaseapp.com",projectId:"new-dawn-f152e",storageBucket:"new-dawn-f152e.firebasestorage.app",messagingSenderId:"656933616043",appId:"1:656933616043:web:d5063bbb2f0b158e6bbaee"});
 const auth=getAuth(app),db=getFirestore(app),btn=document.querySelector('#auth');
 let user=null,ready=false;const timers={};let readyRes;const readyP=new Promise(r=>readyRes=r);
-const synced=k=>/^(lp_|auto_|autof_|min_|bn_|rks$|mutag$|mubuild$|mutagdef$|seasons$|accounts$|favcats$)/.test(k);
+const synced=k=>/^(lp_|auto_|autof_|min_|bn_|rks$|mutag$|mubuild$|mucnt$|mutagdef$|seasons$|accounts$|favcats$)/.test(k);
 const ref=k=>doc(db,'users',user.uid,'data',k);
 const rd=k=>{try{return JSON.parse(localStorage.getItem('aya2_'+k))}catch{return null}};
 function mergeRks(a,b){const o=JSON.parse(JSON.stringify(a));for(const id in b){const s=o[id]??(o[id]={});for(const pu in b[id])if(!s[pu]||(b[id][pu][2]||0)<(s[pu][2]||0))s[pu]=b[id][pu]}return o}
 function merge(a,b,k){
-  if(a==null)return b;if(b==null)return a;if(k==='rks')return mergeRks(a,b);if(k==='mutag'||k==='mubuild'){const o={...a};for(const x in b)if(!o[x]||(b[x].at||0)>(o[x].at||0))o[x]=b[x];return o}
+  if(a==null)return b;if(b==null)return a;if(k==='rks')return mergeRks(a,b);if(k==='mutag'||k==='mubuild'||k==='mucnt'){const o={...a};for(const x in b)if(!o[x]||(b[x].at||0)>(o[x].at||0))o[x]=b[x];return o}
   if(Array.isArray(a)&&Array.isArray(b)){const m=new Map();[...a,...b].forEach(x=>m.set(x&&x.t!=null?x.t:JSON.stringify(x),x));return [...m.values()].sort((x,y)=>(x.t||0)-(y.t||0))}
   return (b.at||0)>(a.at||0)?b:a;
 }
