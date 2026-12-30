@@ -881,7 +881,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.100</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.101</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -1382,7 +1382,7 @@ function renderProfile(){
     <div class="pbtns"><button class="pbtn" data-act="refresh"><i class="dot"></i>Update now</button>${isOwnAcct()?'':`<button class="pbtn" data-act="favpick">${isFol()?'★ Favourite':'☆ Favourite'}</button>`}<span class="pinfo" title="Games loaded from Riot (limit: 100 requests / 2 min)">${M.size}/${ids.length} games · ${ago(ctx.fetched)}</span></div></div>`;
   renderAccts();
 }
-const TABS=[['overview','Overview'],['champions','Champions'],['mastery','Mastery']];
+const TABS=[['overview','Overview'],['champions','Matchup'],['mastery','Mastery']];
 function renderTabs(){if(!TABS.some(t=>t[0]===tab))tab='overview';$('#tabs').innerHTML=TABS.map(([k,n])=>`<div class="pn ${k===tab?'on':''}" data-act="tab" data-tab="${k}">${n}</div>`).join('')}
 function filterBar(){
   const champs=[...new Set(list().map(m=>me(m)?.c).filter(Boolean))].sort();
