@@ -1113,7 +1113,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.219</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.220</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -2098,7 +2098,7 @@ function teamBest(m,p){const I=impact(m);return !m.parts.some(x=>x.t===p.t&&I[x.
 function placeOf(m){const p=me(m);if(!p||!m.parts||m.parts.length<2)return null;return{place:impact(m)[p.pid],w:p.w,best:teamBest(m,p)}}
 
 let SCT='g',SCQ=null;const UPG=new Set();
-async function upgradeMatch(m){if(!ctx||UPG.has(m.id)||m.parts.every(p=>p.x&&p.x.v===2))return;UPG.add(m.id);
+async function upgradeMatch(m){if(!ctx||UPG.has(m.id)||m.parts.every(p=>p.x&&p.x.v===2&&p.rb!==undefined))return;UPG.add(m.id); /* p.rb = role-quest item (ADC boots); older saved games lack it: one re-fetch of this game when opened */
   try{const nm=compact(await api(`/${ctx.cl}/lol/match/v5/matches/${m.id}`));cache.set('m_'+m.id,nm);if(M.has(m.id))M.set(m.id,nm);else if(CPM.has(m.id))CPM.set(m.id,nm);if(SCQ&&SCQ.m.id===m.id)SCQ.m=nm;renderView();if(SCQ&&!$('#scdlg').hidden)drawScore()}catch(e){UPG.delete(m.id)}}
 const GCOL={S:'#b79bff',A:'#8fd8ff',B:'#8fd68f',C:'#e0b15c',D:'#8a8a94'};
 function showScore(id,pid){const m=M.get(id)||CPM.get(id);if(!m)return;SCQ={m,pid};SCT='g';upgradeMatch(m);let d=$('#scdlg');if(!d){d=document.createElement('div');d.id='scdlg';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d)d.hidden=true})}d.hidden=false;drawScore()}
