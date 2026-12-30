@@ -389,6 +389,7 @@ svg text{fill:var(--dim);font-size:10px}
 .phead.hasbn{position:relative;isolation:isolate;overflow:hidden;border:0}.phead.hasbn+.pnav{margin-top:0}.phead.hasbn>*{position:relative;z-index:1}
 .phead.hasbn::before,.bn-pv::before{content:'';position:absolute;inset:0;background-image:var(--bn-img);background-size:var(--bn-size);background-position:var(--bn-pos);background-repeat:no-repeat;transform:var(--bn-tf);z-index:-1}
 .bn-v{display:none}.phead.hasbn>.bn-v,.bn-pv>.bn-v{display:block;position:absolute;inset:0;z-index:0;pointer-events:none;backdrop-filter:blur(var(--bn-blur,16px));-webkit-backdrop-filter:blur(var(--bn-blur,16px));background:rgba(10,10,14,var(--bn-dark,.6));-webkit-mask-image:var(--bn-mask);mask-image:var(--bn-mask)}
+.bn-own{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)}.bn-own b{font-size:12px}.bn-r{display:flex;align-items:center;gap:10px;margin-top:8px}.bn-r .sp-i{flex:1}
 .bn-fx{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)}.bn-fx b{font-size:12px;color:var(--text-main)}.bn-fx label{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:11px;color:var(--mut)}.bn-fx label span{width:62px}.bn-fx input[type=range]{flex:1;max-width:300px}.bn-fx em{font-style:normal;color:var(--text-main);min-width:90px}
 .phead.hasbn::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(14,14,19,.45) 0%,rgba(14,14,19,0) 35%)}
 .bn-z .pbtn.on{border-color:#a78bfa;color:#a78bfa}
@@ -919,7 +920,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.132</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.133</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1409,9 +1410,26 @@ function bnIcon(){return `<button class="sbtn" data-act="bnopen" title="Header b
 function seasonPick(){return `<div class="spick">${bnIcon()}</div>`}
 function msrBar(){return `<div class="msr"><select class="fselect" data-sx="msr" title="Games range">${seasonOpts(MSR.m,'All time')}<option value="custom" ${MSR.m==='custom'?'selected':''}>Custom dates…</option><option value="__mng">Manage seasons…</option></select>${MSR.m==='custom'?`<input type="date" data-sxd="a" value="${MSR.a}" title="From"><input type="date" data-sxd="b" value="${MSR.b}" title="To">`:''}</div>`}
 const BNR=1215/717;
-const bnSrc=bn=>({url:`${CDN}img/champion/splash/${bn.c}_${bn.n||0}.jpg`,r:BNR}); // Data Dragon splash = full uncentered art (the CommunityDragon champion-splashes file is a tighter centered crop)
-function bnDims(bn,cw,ch){const z=bn.z||1,R=bnSrc(bn).r;let w,h;if(cw/ch>R){w=cw*z;h=w/R}else{h=ch*z;w=h*R}return {w,h}}
-const bnURL=bn=>`url(${bnSrc(bn).url})`;
+const bnHas=bn=>!!(bn&&(bn.c||bn.u||bn.lf));
+const BNRAT={},BNOBJ={};
+function bnRatio(u){if(BNRAT[u]>0)return BNRAT[u];if(BNRAT[u]===undefined){BNRAT[u]=0;const im=new Image();im.onload=()=>{BNRAT[u]=im.naturalWidth/im.naturalHeight;if(ctx){bnApply();bnPvApply()}};im.onerror=()=>{BNRAT[u]=-1};im.src=u}return BNR}
+/* own wallpaper: link (synced) or file kept in IndexedDB on this device only */
+const bnDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('aya_bn',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function bnPut(key,rec){const db=await bnDB();return new Promise((res,rej)=>{const t=db.transaction('img','readwrite');t.objectStore('img').put(rec,key);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function bnGetRec(key){const db=await bnDB();return new Promise((res,rej)=>{const r=db.transaction('img').objectStore('img').get(key);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function bnLoadLocal(pu,lf){const k=pu+'|'+lf;if(BNOBJ[k]!==undefined)return;BNOBJ[k]=null;try{const rec=await bnGetRec(pu);BNOBJ[k]=rec&&rec.lf===lf&&rec.blob?URL.createObjectURL(rec.blob):false}catch(e){BNOBJ[k]=false}if(ctx){bnApply();bnPvApply()}}
+function bnSrc(bn){
+  if(bn.lf){const k=ctx.puuid+'|'+bn.lf,u=BNOBJ[k];if(u===undefined)bnLoadLocal(ctx.puuid,bn.lf);return u?{url:u,r:bnRatio(u)}:null}
+  if(bn.u)return {url:bn.u,r:bnRatio(bn.u)};
+  return {url:`${CDN}img/champion/splash/${bn.c}_${bn.n||0}.jpg`,r:BNR}} // champion art: Data Dragon uncentered splash (CommunityDragon champion-splashes is a tighter centered crop)
+const bnMissing=bn=>!!(bn.lf&&BNOBJ[ctx.puuid+'|'+bn.lf]===false);
+function bnDims(bn,cw,ch){const z=bn.z||1,R=(bnSrc(bn)||{r:BNR}).r;let w,h;if(cw/ch>R){w=cw*z;h=w/R}else{h=ch*z;w=h*R}return {w,h}}
+const bnURL=bn=>{const s=bnSrc(bn);return s?`url("${s.url.replace(/"/g,'%22')}")`:'none'};
+async function bnUpload(f){if(!f||!/^image\//.test(f.type)){note('Pick an image file',3000);return}
+  try{const bm=await createImageBitmap(f),sc=Math.min(1,2560/bm.width),cv=document.createElement('canvas');cv.width=Math.round(bm.width*sc);cv.height=Math.round(bm.height*sc);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);
+    const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9)),lf=Date.now();await bnPut(ctx.puuid,{lf,blob});BNOBJ[ctx.puuid+'|'+lf]=URL.createObjectURL(blob);bnSet({c:'',n:0,u:'',lf,x:50,y:30,z:1,fx:false,fy:false})}catch(e){note('Could not read that image',4000)}}
+function bnUseLink(u){u=(u||'').trim();if(!/^https:\/\//i.test(u)){note('Paste a link starting with https://',4000);return}
+  const im=new Image();im.onload=()=>bnSet({c:'',n:0,u,lf:0,x:50,y:30,z:1,fx:false,fy:false});im.onerror=()=>note('That link could not be loaded as an image',4500);im.src=u}
 const BNAUTO={};
 function bnAuto(){const pu=ctx.puuid;if(cache.get('bn_'+pu)||BNAUTO[pu]||!isOwnAcct()||!Object.keys(DATA.champ).length)return;BNAUTO[pu]=1;
   const h=x=>{let v=5381;for(const ch of x)v=(v*33^ch.charCodeAt(0))>>>0;return v},L=Object.values(DATA.champ).map(c=>c.id).sort(),id=L[h(pu)%L.length];
@@ -1422,16 +1440,17 @@ const BNCV={lin:t=>1-t,edge:t=>1-t*t,soft:t=>(1-t)*(1-t),smooth:t=>1-t*t*(3-2*t)
 const BNCN=[['lin','Linear'],['edge','Strong near edge'],['soft','Soft near edge'],['smooth','Smooth (S-curve)']];
 function bnMask(f){const r=f.vr,c=BNCV[f.vc]||BNCV.lin,L=[],R=[];for(let i=0;i<=10;i++){const t=i/10,a=c(t).toFixed(3);L.push(`rgba(0,0,0,${a}) ${(r*t).toFixed(1)}%`);R.unshift(`rgba(0,0,0,${a}) ${(100-r*t).toFixed(1)}%`)}return `linear-gradient(90deg,${L.join(',')},${R.join(',')})`}
 function bnVars(el,bn,sc){const f=bnFx(bn);el.style.setProperty('--bn-blur',`${(f.bl*(sc||1)).toFixed(1)}px`);el.style.setProperty('--bn-dark',f.vd/100);el.style.setProperty('--bn-mask',bnMask(f));const d=bnDims(bn,el.clientWidth||1200,el.clientHeight||300);el.style.setProperty('--bn-img',bnURL(bn));el.style.setProperty('--bn-size',`${d.w}px ${d.h}px`);el.style.setProperty('--bn-pos',`${bn.x??50}% ${bn.y??30}%`);el.style.setProperty('--bn-tf',`scale(${bn.fx?-1:1},${bn.fy?-1:1})`)}
-function bnApply(bn){bn=bn||cache.get('bn_'+ctx.puuid)||{};if(!bn.c)bnAuto();const P=$('#profile');
-  if(!bn.c){P.classList.remove('hasbn');return}
+function bnApply(bn){bn=bn||cache.get('bn_'+ctx.puuid)||{};if(!bnHas(bn))bnAuto();const P=$('#profile');
+  if(!bnHas(bn)||bnMissing(bn)){P.classList.remove('hasbn');return}
   P.classList.add('hasbn');bnVars(P,bn)}
 function bnPvApply(bn){const el=$('#bn-pv');if(!el)return;const B=$('#profile');bnVars(el,bn||bnCur(),el.clientWidth/(B.clientWidth||1108))}
-function bnCropHTML(){const bn=bnCur(),f=bnFx(bn);if(!bn.c)return '<p class="sp-n">Pick a champion and a skin, then drag the picture to choose the visible area.</p>';const B=$('#profile');
+function bnCropHTML(){const bn=bnCur(),f=bnFx(bn);if(!bnHas(bn))return '<p class="sp-n">Pick a champion and a skin (or your own wallpaper), then drag the picture to choose the visible area.</p>';const B=$('#profile');
   return `<div class="bn-pv" id="bn-pv" style="aspect-ratio:${B.clientWidth||1200}/${B.clientHeight||300}"><i class="bn-v"></i></div><div class="bn-z"><span>Zoom</span><input type="range" min="1" max="3" step="0.01" value="${bn.z||1}" data-bz><span class="sp-n" style="margin:0">Drag the picture to move it</span></div><div class="bn-z"><button class="pbtn ${bn.fx?'on':''}" data-act="bnfx" title="Mirror left to right">Mirror</button><button class="pbtn ${bn.fy?'on':''}" data-act="bnfy" title="Flip upside down">Flip</button></div>
   <div class="bn-fx"><b>Side effect (darkening + blur on the left and right)</b>
    ${[['bl','Blur','px',0,40],['vd','Darkness','%',0,100],['vr','Reach','% from each edge',0,50]].map(([k,l,u,mn,mx])=>`<label><span>${l}</span><input type="range" min="${mn}" max="${mx}" step="1" value="${f[k]}" data-bfx="${k}"><em id="bfx-${k}">${f[k]}${u==='px'?' px':'%'}</em></label>`).join('')}
    <label><span>Curve</span><select class="fselect" data-bfc style="width:auto">${BNCN.map(([v,n])=>`<option value="${v}" ${f.vc===v?'selected':''}>${n}</option>`).join('')}</select><button class="pbtn" data-act="bnfxr" style="margin-left:auto">Reset to default</button></label></div>`}
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.bfx;if(!k)return;const v=+e.target.value,w={...bnCur(),[k]:v},lb=$('#bfx-'+k);if(lb)lb.textContent=v+(k==='bl'?' px':'%');bnApply(w);bnPvApply(w)});
+document.addEventListener('change',e=>{if(e.target.id==='bnfile'){bnUpload(e.target.files[0]);e.target.value='';return}});
 document.addEventListener('change',e=>{const t=e.target,k=t.dataset&&t.dataset.bfx;if(k){bnSet({[k]:+t.value});return}if(t.dataset&&t.dataset.bfc!==undefined)bnSet({vc:t.value})});
 let BNW=null,BNG=null;
 document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('#bn-pv');if(!el||e.button!==0)return;e.preventDefault();el.setPointerCapture(e.pointerId);BNW={...bnCur()};BNG={x:e.clientX,y:e.clientY,x0:BNW.x??50,y0:BNW.y??30}});
@@ -1446,8 +1465,8 @@ const bnCur=()=>cache.get('bn_'+ctx.puuid)||{};
 const bnGrid=()=>{const cur=bnCur(),q=BNQ.trim().toLowerCase();return Object.values(DATA.champ).filter(c=>!q||c.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<button data-act="bnc" data-id="${c.id}" title="${esc(c.name)}" class="${(BNC||cur.c)===c.id?'on':''}"><img src="${CDN}${DD}/img/champion/${c.id}.png" loading="lazy" alt=""></button>`).join('')||'<span class="sp-n">No champion found.</span>'};
 async function bnSkinList(id){if(!BNSK[id]){try{const j=await (await fetch(`${CDN}${DD}/data/en_US/champion/${id}.json`)).json();{const sk=j.data[id].skins,names=new Set(sk.map(k=>k.name));BNSK[id]=sk.filter(k=>{const m=/^(.*) \([^)]+\)$/.exec(k.name);return !(m&&names.has(m[1]))&&!k.parentSkin}).map(k=>({n:k.num,t:k.name==='default'?j.data[id].name:k.name}))}}catch(e){BNSK[id]=[{n:0,t:'Default'}]}}return BNSK[id]}
 async function bnSkins(id){await bnSkinList(id);if(BNC!==id)return;const cur=bnCur(),el=$('#bn-s');if(el)el.innerHTML=BNSK[id].map(k=>`<button data-act="bns" data-c="${id}" data-n="${k.n}" class="${cur.c===id&&(cur.n||0)===k.n?'on':''}" title="${esc(k.t)}"><img src="${CDN}img/champion/loading/${id}_${k.n}.jpg" loading="lazy" alt="" onerror="this.closest('button').remove()"><span>${esc(k.t)}</span></button>`).join('')}
-function bnPanel(){$('#bnpanel').innerHTML=`<div class="sp-h"><b>Header background</b><span><button class="pbtn" data-act="bnrm">Remove</button> <button class="pbtn" data-act="bnx">Close</button></span></div><div id="bn-crop">${bnCropHTML()}</div><input class="sp-i" data-bq style="width:100%;box-sizing:border-box;margin-top:10px" placeholder="Search a champion…" value="${esc(BNQ)}" spellcheck="false" autocomplete="off"><div class="bn-g" id="bn-g">${bnGrid()}</div><div class="bn-s" id="bn-s">${BNC?'<span class="sp-n">Loading skins…</span>':'<span class="sp-n">Pick a champion, then a skin.</span>'}</div>`;bnPvApply();if(BNC)bnSkins(BNC)}
-function bnSet(o){cache.set('bn_'+ctx.puuid,{...bnCur(),...o,at:Date.now()});bnApply();const cr=$('#bn-crop');if(cr){cr.innerHTML=bnCropHTML();bnPvApply()}if(!$('#bnpanel').hidden){const g=$('#bn-g');if(g)g.innerHTML=bnGrid();if(BNC)bnSkins(BNC)}}
+function bnPanel(){$('#bnpanel').innerHTML=`<div class="sp-h"><b>Header background</b><span><button class="pbtn" data-act="bnrm">Remove</button> <button class="pbtn" data-act="bnx">Close</button></span></div><div id="bn-crop">${bnCropHTML()}</div><div class="bn-own"><b>Your own wallpaper</b><div class="bn-r"><input class="sp-i" data-burl placeholder="Paste an image link (https://…)" spellcheck="false" autocomplete="off"><button class="pbtn" data-act="bnurl">Use link</button></div><div class="bn-r"><button class="pbtn" data-act="bnup">Upload image…</button><span class="sp-n" style="margin:0">Uploads stay on this device only. Links are synced to your other devices.</span></div><input type="file" id="bnfile" accept="image/*" hidden></div><input class="sp-i" data-bq style="width:100%;box-sizing:border-box;margin-top:10px" placeholder="Search a champion…" value="${esc(BNQ)}" spellcheck="false" autocomplete="off"><div class="bn-g" id="bn-g">${bnGrid()}</div><div class="bn-s" id="bn-s">${BNC?'<span class="sp-n">Loading skins…</span>':'<span class="sp-n">Pick a champion, then a skin.</span>'}</div>`;bnPvApply();if(BNC)bnSkins(BNC)}
+function bnSet(o){const nb={...bnCur(),...o,at:Date.now()};delete nb.auto;cache.set('bn_'+ctx.puuid,nb);bnApply();const cr=$('#bn-crop');if(cr){cr.innerHTML=bnCropHTML();bnPvApply()}if(!$('#bnpanel').hidden){const g=$('#bn-g');if(g)g.innerHTML=bnGrid();if(BNC)bnSkins(BNC)}}
 function seasonPanel(){const L=seasons();$('#sepanel').innerHTML=`<div class="sp-h"><b>Seasons</b><button class="pbtn" data-act="sepx">Close</button></div><p class="sp-n">A season is a start date; it ends when the next one starts. No game is ever deleted, seasons only filter what you see.</p>${L.map(x=>`<div class="sp-r"><input class="sp-i" data-sn="${x.id}" value="${esc(x.n)}" spellcheck="false" autocomplete="off" maxlength="30"><input type="date" class="sp-i" data-sd="${x.id}" value="${dstr(x.s)}"><button class="pbtn" data-act="sedel" data-id="${x.id}" title="Remove this season (games are kept)">✕</button></div>`).join('')||'<p class="sp-n">No season yet.</p>'}<button class="pbtn" data-act="senew">+ New season (starts today)</button>`}
 function filtered(){
   return slist().filter(m=>{const p=me(m);if(!p)return false;
@@ -2485,12 +2504,14 @@ document.addEventListener('click',e=>{
   if(a==='sesel'){$('#semenu').hidden=true;const v=t.dataset.v;if(v==='__mng'){$('#sepanel').hidden=false;seasonPanel();return}SELS=v;cache.set('seasel',v,true);renderProfile();renderView();return}
   if(a==='bnopen'){const c=bnCur();BNC=c.c||null;BNQ='';$('#bnpanel').hidden=false;bnPanel();return}
   if(a==='bnx'){$('#bnpanel').hidden=true;return}
+  if(a==='bnurl'){bnUseLink(($('[data-burl]')||{}).value);return}
+  if(a==='bnup'){$('#bnfile').click();return}
   if(a==='bnfxr'){bnSet({...BNFXD});return}
   if(a==='bnfx'){bnSet({fx:!bnCur().fx});return}
   if(a==='bnfy'){bnSet({fy:!bnCur().fy});return}
-  if(a==='bnrm'){bnSet({c:'',n:0,x:50,y:30,z:1});return}
+  if(a==='bnrm'){bnSet({c:'',n:0,u:'',lf:0,x:50,y:30,z:1});return}
   if(a==='bnc'){BNC=t.dataset.id;const g=$('#bn-g');if(g)g.innerHTML=bnGrid();const el=$('#bn-s');if(el)el.innerHTML='<span class="sp-n">Loading skins…</span>';bnSkins(BNC);return}
-  if(a==='bns'){bnSet({c:t.dataset.c,n:+t.dataset.n,x:50,y:30,z:1,fx:false,fy:false});return}
+  if(a==='bns'){bnSet({c:t.dataset.c,n:+t.dataset.n,u:'',lf:0,x:50,y:30,z:1,fx:false,fy:false});return}
   if(a==='senew'){const L=seasons(),id='s'+Date.now().toString(36),d=new Date();d.setHours(0,0,0,0);L.push({id,n:'Season '+(L.length+1),s:d.getTime()});seasonsSave(L);SELS=id;cache.set('seasel',id,true);seasonPanel();renderProfile();renderView();return}
   if(a==='sedel'){seasonsSave(seasons().filter(x=>x.id!==t.dataset.id));if(SELS===t.dataset.id)SELS='all';if(MSR.m===t.dataset.id)MSR.m='all';seasonPanel();renderProfile();renderView();return}
   if(a==='sepx'){$('#sepanel').hidden=true;return}
