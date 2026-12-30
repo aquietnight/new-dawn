@@ -881,7 +881,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.98</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.99</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -1937,7 +1937,7 @@ function tlHTML(m,tl){
 }
 
 /* ---------- champions ---------- */
-let CHT='champs',CHQ='solo',CHR='UTILITY',CHS='games',CHK='solo',CHSEL='all',CHSORT={k:'n',dir:-1};const CHMORE={},CHX=new Set();
+let CHT='match',CHQ='solo',CHR='UTILITY',CHS='games',CHK='solo',CHSEL='all',CHSORT={k:'n',dir:-1};const CHMORE={},CHX=new Set();
 const loadArt=c=>`${CDN}img/champion/loading/${c}_0.jpg`;
 const wrC=v=>Math.round(v)===50?'#ffffff':v>60?'#5DA3E0':v>=50?'#6FC98D':v>=40?'#f0883e':'#ff6b6b'; // <40 red, 40-50 orange, 50-60 green, >60 blue
 const RICO=r=>r==='all'?`<span class="chr-a">✱</span>`:`<img src="${roleImg(r)}" alt="">`;
@@ -1970,7 +1970,7 @@ async function ensureSister(){
   }catch(e){note('');if(SIS===me0)SIS.err=e.message}
 }
 
-function chTabsHTML(){const sk=sisterOf(),cap=sk?`<span class="ch-comb"><span class="seg">${[['pair','Aya + Sawano'],['this','This account']].map(([m,l])=>`<button data-act="cmb" data-m="${m}" class="${CMB===m?'on':''}">${l}</button>`).join('')}</span>${CMB==='pair'&&!(SIS&&SIS.ok)?(SIS&&SIS.err?' Could not load the second account':' Loading the second account…'):''}</span>`:'';return `<div class="ch-subw"><div class="ch-sub">${[['champs','Champions'],['match','Matchups']].map(([k,l])=>`<button class="${CHT===k?'on':''}" data-act="cht" data-v="${k}">${l}</button>`).join('')}</div>${cap}</div>`}
+function chTabsHTML(){const sk=sisterOf(),cap=sk?`<span class="ch-comb"><span class="seg">${[['pair','Aya + Sawano'],['this','This account']].map(([m,l])=>`<button data-act="cmb" data-m="${m}" class="${CMB===m?'on':''}">${l}</button>`).join('')}</span>${CMB==='pair'&&!(SIS&&SIS.ok)?(SIS&&SIS.err?' Could not load the second account':' Loading the second account…'):''}</span>`:'';return cap?`<div class="ch-subw">${cap}</div>`:''}
 function chRoleBar(){return `<div class="ch-ri">${['all',...ROLE_ORDER].map(r=>`<button class="${CHR===r?'on':''}" data-act="chr" data-v="${r}" title="${r==='all'?'All roles':ROLES[r]}">${RICO(r)}</button>`).join('')}</div>`}
 
 const CHALL=new Set();
@@ -2122,7 +2122,7 @@ function vPeers(){
   const tile=t=>`<button class="ch-t ${sel===t.c?'on':''}" data-act="chsel" data-v="${esc(t.c)}"><img src="${loadArt(t.c)}" alt=""><b>${t.n} <span style="color:${wrC(t.w/t.n*100)}">${Math.round(t.w/t.n*100)}%</span></b></button>`;
   const colH=r=>{const arr=Object.values(cols[r]).sort((a,b)=>CHS==='games'?b.n-a.n||b.w-a.w:(b.w/b.n)-(a.w/a.n)||b.n-a.n),lim=CHMORE[r]?30:10;
     return `<div class="ch-col"><div class="ch-ch"><span>${RICO(r)} ${ROLES[r].toUpperCase()}</span><small>GAMES · WIN%</small></div>${arr.slice(0,lim).map(c=>{const wr=Math.round(c.w/c.n*100);return `<div class="ch-p"><img src="${loadArt(c.c)}" alt=""><b>${esc(c.c)}</b><i>${c.n}</i><em style="color:${wrC(wr)}">${wr}%</em></div>`}).join('')||'<div class="ch-pe">No data</div>'}${arr.length>10?`<button class="ch-more" data-act="chmore" data-r="${r}">${CHMORE[r]?'SHOW LESS':'SHOW MORE'}</button>`:''}</div>`};
-  return `<div class="card ch-strip"><div class="ch-th"><b>${isT?'TEAMMATES':isM?'MATCHUPS':'OPPONENTS'}</b><div class="ch-fl">${chRoleBar()}<div class="ch-q">${[['games','Games'],['wr','Win rate']].map(([k,l])=>`<button class="${CHS===k?'on':''}" data-act="chs" data-v="${k}">${l}</button>`).join('')}</div><div class="ch-q">${[['all','All ranked'],['solo','Solo'],['flex','Flex']].map(([k,l])=>`<button class="${CHK===k?'on':''}" data-act="chk" data-v="${k}">${l}</button>`).join('')}</div></div></div>
+  return `<div class="card ch-strip"><div class="ch-th"><b>${isT?'TEAMMATES':isM?'CHAMPIONS':'OPPONENTS'}</b><div class="ch-fl">${chRoleBar()}<div class="ch-q">${[['games','Games'],['wr','Win rate']].map(([k,l])=>`<button class="${CHS===k?'on':''}" data-act="chs" data-v="${k}">${l}</button>`).join('')}</div><div class="ch-q">${[['all','All ranked'],['solo','Solo'],['flex','Flex']].map(([k,l])=>`<button class="${CHK===k?'on':''}" data-act="chk" data-v="${k}">${l}</button>`).join('')}</div></div></div>
    <div class="ch-tiles">${isM?'':`<button class="ch-t all ${CHSEL==='all'?'on':''}" data-act="chsel" data-v="all"><span>All</span><b>${tn} <span style="color:${wrC(tn?tw/tn*100:0)}">${tn?Math.round(tw/tn*100):0}%</span></b></button>`}${tiles.map(tile).join('')}</div></div>
    ${isM?bldHTML(sel)+vMatchBody(sel):`<div class="ch-cols">${ROLE_ORDER.map(colH).join('')}</div>`}`;
 }
