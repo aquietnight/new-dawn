@@ -881,7 +881,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.99</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.100</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -1970,7 +1970,8 @@ async function ensureSister(){
   }catch(e){note('');if(SIS===me0)SIS.err=e.message}
 }
 
-function chTabsHTML(){const sk=sisterOf(),cap=sk?`<span class="ch-comb"><span class="seg">${[['pair','Aya + Sawano'],['this','This account']].map(([m,l])=>`<button data-act="cmb" data-m="${m}" class="${CMB===m?'on':''}">${l}</button>`).join('')}</span>${CMB==='pair'&&!(SIS&&SIS.ok)?(SIS&&SIS.err?' Could not load the second account':' Loading the second account…'):''}</span>`:'';return cap?`<div class="ch-subw">${cap}</div>`:''}
+function chTabsHTML(){const sk=sisterOf();if(!sk)return '';const ld=CMB==='pair'&&!(SIS&&SIS.ok)?(SIS&&SIS.err?'Could not load the second account':'Loading the second account…'):'';
+  return `<div class="ms-bar">${ld?`<span class="mut sm" style="margin-right:12px;align-self:center">${ld}</span>`:''}<div class="seg">${[['this','This account'],['pair','Aya + Sawano']].map(([m,l])=>`<button data-act="cmb" data-m="${m}" class="${CMB===m?'on':''}">${l}</button>`).join('')}</div></div>`}
 function chRoleBar(){return `<div class="ch-ri">${['all',...ROLE_ORDER].map(r=>`<button class="${CHR===r?'on':''}" data-act="chr" data-v="${r}" title="${r==='all'?'All roles':ROLES[r]}">${RICO(r)}</button>`).join('')}</div>`}
 
 const CHALL=new Set();
