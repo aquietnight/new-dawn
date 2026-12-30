@@ -984,7 +984,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.157</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.158</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1407,7 +1407,7 @@ function pingsHTML(ms){
   const tot=rows.reduce((q,r)=>q+r.v,0),mx=rows.length?rows[0].v:1;
   const body=rows.length?rows.map(r=>`<div class="pg-r"><i style="width:${Math.max(8,Math.round(r.v/mx*100))}%"></i><img class="pg-i" src="ping/${r.i}.png" alt=""><span class="pg-n">${r.l}</span><span class="pg-v"><b>${r.v.toLocaleString('en')}</b><small>${(r.v/n).toFixed(1)}/g</small></span></div>`).join(''):`<div class="pg-e">${g.length?'No ping data in these games yet. Newly loaded games include it.':'No games'}</div>`;
   const miss=g.length-n;
-  return `<div class="card flush pg"><div class="card-header"><div>TOTAL PINGS</div></div>${body}<div class="pg-f"><span>TOTAL</span><span><b>${tot.toLocaleString('en')}</b><small>${n?(tot/n).toFixed(1):'0.0'} / game</small></span></div>${miss>0&&n?`<div class="pg-m">${n} of ${g.length} games have ping data (older cached games don't).</div>`:''}</div>`;
+  return `<div class="card flush pg"><div class="card-header"><div>TOTAL PINGS</div></div>${body}<div class="pg-f"><span>TOTAL</span><span><b>${tot.toLocaleString('en')}</b><small>${n?(tot/n).toFixed(1):'0.0'} / game</small></span></div></div>`;
 }
 function compact(full){
   const i=full.info;
@@ -1842,7 +1842,7 @@ function hourChart(ms){
     const wr=x.w/x.t*100,h=Math.max(3,ph*wr/100),k=COL(wr);
     const full=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],ti=ses?`${lab[i]} game${i?'s':''}/session`:day?full[i]:i+'h',mu=ses?`${x.s} session${x.s>1?'s':''} · ${x.t} games`:`${x.t} game${x.t>1?'s':''}`;
     g+=`<g class="hc-col"><rect class="hb" x="${cx-w/2}" y="${H-B-h}" width="${w}" height="${h}" rx="${rx}" fill="url(#hg-${k})"></rect><text x="${cx}" y="${H-5}" text-anchor="middle" style="font-size:7px;fill:#7d7d89">${x.t}</text><rect x="${cx-bw/2}" y="${T}" width="${bw}" height="${H-T}" fill="transparent" data-wr="${ti}|${x.w}|${x.t-x.w}|${Math.round(wr)}|${mu}"></rect></g>`});
-  return `<div style="padding:0 10px 10px"><svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg><div class="hc-n">small number under each bar = games played</div></div>`;
+  return `<div style="padding:0 10px 10px"><svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg></div>`;
 }
 function streaks(ms){let bw=0,bl=0,cw=0,cl=0;[...ms].reverse().filter(m=>!isRemake(m)).forEach(m=>{if(me(m).w){cw++;cl=0}else{cl++;cw=0}bw=Math.max(bw,cw);bl=Math.max(bl,cl)});return[bw,bl]}
 /* own performance score (Riot gives no placement/MVP): rank of the player among the 10 */
@@ -2512,7 +2512,7 @@ function vMastery(){
      <b class="ms-n">${esc(cdisp(c.championId))}</b><div class="ms-p">${pips}</div><span class="ms-pt">${N(c.championPoints)}</span></div>`};
   const seg=`<div class="ms-bar"><div class="seg">${[['this','This account'],...(sisterOf()?[['pair','Aya + Sawano']]:[]),['all','All my accounts']].map(([m,l])=>`<button data-act="mmode" data-m="${m}" class="${mm()===m?'on':''}">${l}</button>`).join('')}</div></div>`;
   return seg+`<div class="ms-top">${st(MSVG.score,N(mastData.score||0),'Total mastery score')}${st(MSVG.pts,N(totalPts),'Total champion points')}${st(MSVG.chp,T.length+' / '+nCh,'Champions mastered')}</div>
-   <div class="ms-note">${mm()==='this'?'This account only':mm()==='pair'?'Aya + Sawano combined':mastData.n+' own account'+(mastData.n===1?'':'s')+' combined'}${mastData.n<mastData.tot?` (${mastData.tot-mastData.n} could not be loaded)`:''}.${mm()==='all'?' Hover a champion to see the points per account.':''}</div>
+   ${mastData.n<mastData.tot?`<div class="ms-note">${mastData.tot-mastData.n} own account${mastData.tot-mastData.n===1?'':'s'} could not be loaded.</div>`:''}
    <div class="ms-grid">${T.map(card).join('')}</div>`;
 }
 
