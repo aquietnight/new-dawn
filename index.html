@@ -895,6 +895,9 @@ header{display:block;padding:0}
 .pnav .pn{padding:9px 16px;border:1px solid rgba(255,255,255,.1);border-top:0;border-radius:0 0 8px 8px;background:#17171d;backdrop-filter:none}
 .pnav .pn.on{background:linear-gradient(180deg,rgba(139,124,246,.34),rgba(139,124,246,.1));border-color:#8b7cf6;color:#fff;font-weight:700;box-shadow:inset 0 -3px 0 #a78bfa,0 0 14px rgba(139,124,246,.35)}
 .pnav .pn:not(.on){color:#7d7d89;background:rgba(17,17,22,.9)}.pnav .pn:not(.on):hover{color:#d6d6de}
+.hmb{border-radius:8px!important;text-transform:none!important;font-size:11px!important;padding:4px 11px!important;background:rgba(17,17,22,.9)!important;color:#7d7d89!important;border:1px solid rgba(255,255,255,.1)!important}
+.hmb:hover{color:#d6d6de!important}.hmb.on{background:linear-gradient(180deg,rgba(139,124,246,.34),rgba(139,124,246,.1))!important;border-color:#8b7cf6!important;color:#fff!important;font-weight:700;box-shadow:0 0 12px rgba(139,124,246,.35)}
+.hc-col .hb{transition:filter .12s}.hc-col:hover .hb{filter:brightness(1.3)}.hc-n{font-size:9px;color:#6d6d79;text-align:center;margin-top:2px}
 </style>
 </head>
 <body>
@@ -921,7 +924,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.134</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.135</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1765,15 +1768,19 @@ function hourChart(ms){
     gs.forEach(m=>{if(!cur||m.end-cur.last>2*3600e3){cur={last:m.end,w:0,t:0};all.push(cur)}cur.last=m.end;cur.t++;cur.w+=me(m).w?1:0});
     all.forEach(x=>{const i=Math.min(x.t,6)-1;b[i].w+=x.w;b[i].t+=x.t;b[i].s++});
   }else for(const m of ms){if(isRemake(m))continue;const d=new Date(m.end),i=day?(d.getDay()+6)%7:d.getHours();b[i].t++;b[i].w+=me(m).w?1:0}
-  const W=300,H=110,L=34,B=16,T=4,bw=(W-L-4)/n;
+  const W=300,H=132,L=34,B=30,T=6,bw=(W-L-4)/n,ph=H-B-T;
   const lab=day?['Mon','Tue','Wed','Thu','Fri','Sat','Sun']:ses?['1','2','3','4','5','6+']:null;
-  let g='';[0,50,100].forEach(v=>{const y=T+(H-B-T)*(1-v/100);g+=`<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.07)"/><text x="${L-4}" y="${y+3}" text-anchor="end">${v}%</text>`});
-  b.forEach((x,i)=>{const cx=L+i*bw+bw/2;
-    if(day||ses||i%3===0)g+=`<text x="${cx}" y="${H-3}" text-anchor="middle">${lab?lab[i]:i+'h'}</text>`;
-    if(!x.t)return;const wr=x.w/x.t*100,h=Math.max(2,(H-B-T)*wr/100),c=wr>=60?'#6FC98D':wr>=50?'#E0B15C':'#E2827A',f=ses?.8:.6;
+  const COL=wr=>Math.round(wr)===50?'w':wr>60?'b':wr>=50?'g':wr>=40?'o':'r';
+  const defs=`<defs>${[['b','#5DA3E0'],['g','#6FC98D'],['o','#f0883e'],['r','#ff6b6b'],['w','#ffffff']].map(([k,c])=>`<linearGradient id="hg-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".98"/><stop offset="1" stop-color="${c}" stop-opacity=".5"/></linearGradient>`).join('')}</defs>`;
+  let g=defs;[0,100].forEach(v=>{const y=T+ph*(1-v/100);g+=`<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.07)"/><text x="${L-4}" y="${y+3}" text-anchor="end">${v}%</text>`});
+  const y50=T+ph/2;g+=`<line x1="${L}" x2="${W}" y1="${y50}" y2="${y50}" stroke="rgba(255,255,255,.3)" stroke-dasharray="3 3"/><text x="${L-4}" y="${y50+3}" text-anchor="end" style="fill:#c9c9d3">50%</text>`;
+  b.forEach((x,i)=>{const cx=L+i*bw+bw/2,f=ses?.72:.62,w=bw*f,rx=Math.min(4,w/2);
+    if(day||ses||i%3===0)g+=`<text x="${cx}" y="${H-17}" text-anchor="middle" style="fill:#9a9aa6">${lab?lab[i]:i+'h'}</text>`;
+    if(!x.t){g+=`<rect x="${cx-w/2}" y="${H-B-2}" width="${w}" height="2" rx="1" fill="rgba(255,255,255,.1)"></rect>`;return}
+    const wr=x.w/x.t*100,h=Math.max(3,ph*wr/100),k=COL(wr);
     const full=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],ti=ses?`${lab[i]} game${i?'s':''}/session`:day?full[i]:i+'h',mu=ses?`${x.s} session${x.s>1?'s':''} · ${x.t} games`:`${x.t} game${x.t>1?'s':''}`;
-    g+=`<rect x="${cx-bw*f/2}" y="${H-B-h}" width="${bw*f}" height="${h}" rx="${ses?3:1.5}" fill="${c}" opacity=".85"></rect><rect x="${cx-bw/2}" y="${T}" width="${bw}" height="${H-B-T}" fill="transparent" data-wr="${ti}|${x.w}|${x.t-x.w}|${Math.round(wr)}|${mu}"></rect>`});
-  return `<div style="padding:0 10px 10px"><svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg></div>`;
+    g+=`<g class="hc-col"><rect class="hb" x="${cx-w/2}" y="${H-B-h}" width="${w}" height="${h}" rx="${rx}" fill="url(#hg-${k})"></rect><text x="${cx}" y="${H-5}" text-anchor="middle" style="font-size:7px;fill:#7d7d89">${x.t}</text><rect x="${cx-bw/2}" y="${T}" width="${bw}" height="${H-T}" fill="transparent" data-wr="${ti}|${x.w}|${x.t-x.w}|${Math.round(wr)}|${mu}"></rect></g>`});
+  return `<div style="padding:0 10px 10px"><svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg><div class="hc-n">small number under each bar = games played</div></div>`;
 }
 function streaks(ms){let bw=0,bl=0,cw=0,cl=0;[...ms].reverse().filter(m=>!isRemake(m)).forEach(m=>{if(me(m).w){cw++;cl=0}else{cl++;cw=0}bw=Math.max(bw,cw);bl=Math.max(bl,cl)});return[bw,bl]}
 /* own performance score (Riot gives no placement/MVP): rank of the player among the 10 */
@@ -1886,7 +1893,7 @@ function vOverview(){
      ${rkBlock('flex')}</details>
    </div>
    <div class="card flush">
-    <div class="card-header"><div>Stats par heure</div><div style="display:flex;gap:4px"><button class="lpbtn ${HMODE==='wr'?'on':''}" data-act="hmode" data-m="wr">WR%</button><button class="lpbtn ${HMODE==='day'?'on':''}" data-act="hmode" data-m="day">Jour</button><button class="lpbtn ${HMODE==='ses'?'on':''}" data-act="hmode" data-m="ses" title="Winrate by number of games played in one session (sessions = games less than 2h apart)">Session</button></div></div>
+    <div class="card-header"><div>Win rate by time</div><div style="display:flex;gap:4px"><button class="lpbtn hmb ${HMODE==='wr'?'on':''}" data-act="hmode" data-m="wr">Hour</button><button class="lpbtn hmb ${HMODE==='day'?'on':''}" data-act="hmode" data-m="day">Day</button><button class="lpbtn hmb ${HMODE==='ses'?'on':''}" data-act="hmode" data-m="ses" title="Winrate by number of games played in one session (sessions = games less than 2h apart)">Session</button></div></div>
     ${hourChart(ms)}
     <div style="height:1px;background:var(--border);margin:0 12px"></div>
     <div class="card-header"><div>Role performance</div></div><div style="padding:0 8px 8px">${roleList}</div>
