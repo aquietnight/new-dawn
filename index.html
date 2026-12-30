@@ -913,7 +913,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.123</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.124</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -980,7 +980,8 @@ function setAcct(id,reg,patch){const raw=rawAccts();let e=raw.find(x=>x.id.toLow
 const regName=r=>String(r).split('|')[0].toUpperCase().replace(/\d/g,'');
 const picon=ic=>ic?`<img src="${CDN}${DD}/img/profileicon/${ic}.png" alt="">`:'';
 function renderAccts(){const a=getAccts(),own=a.filter(x=>x.own),fol=a.filter(x=>!x.own),cur=(FAILED?'':PEND?PEND:ctx?curId():DEF_ACCTS[0].id).toLowerCase();
-  const tab=(x,on)=>`<div class="pt ${on?'on':''}" data-act="acct" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}" title="${esc(x.id)} · ${regName(x.reg)}">${picon(x.ic)}<span>${esc(x.id)}</span></div>`;
+  const base=x=>x.id.split('#')[0],cnt={};own.forEach(x=>{const k=base(x).toLowerCase();cnt[k]=(cnt[k]||0)+1});const nm=x=>cnt[base(x).toLowerCase()]>1?x.id:base(x); // tag only when two own accounts share a name
+  const tab=(x,on)=>`<div class="pt ${on?'on':''}" data-act="acct" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}" title="${esc(x.id)} · ${regName(x.reg)}">${picon(x.ic)}<span>${esc(nm(x))}</span></div>`;
   let h=own.map(x=>tab(x,x.id.toLowerCase()===cur)).join('');
   h+=`<div class="pt fol lbi" data-act="lbopen" title="Leaderboard: my accounts and favourites">${anyLive(a)?'<i class="lv lv-i"></i>':''}<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 21V11h5v10M9.5 21V4h5v17M16 21v-7h5v7M3 21h18"/><path d="M12 7.2l.5 1 1.1.2-.8.8.2 1.1-1-.5-1 .5.2-1.1-.8-.8 1.1-.2z" fill="currentColor" stroke="none"/></svg></div>`;
   h+=`<div class="pt fol" data-act="folmenu" title="Favourites (${fol.length})">${anyLive(fol)?'<i class="lv lv-i"></i>':''}<svg width="16" height="16" viewBox="0 0 24 24" fill="${fol.length?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></div>`;
