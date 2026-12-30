@@ -1020,6 +1020,12 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 #mtbub .mtb-s .mtb-l2{margin:4px 0 0 2px;font-size:10px;font-weight:700;letter-spacing:.05em;color:#a99cf8;text-transform:uppercase}
 #mtbub .mtb-s textarea.mtn-s{background:rgba(139,124,246,.06)!important;border-color:rgba(139,124,246,.28)!important;border-left:3px solid rgba(139,124,246,.7)!important;border-radius:8px}
 #mtbub .mtb-s textarea.mtn-s:focus{border-color:rgba(139,124,246,.55)!important;border-left-color:#8b7cf6!important}
+#mtbub .mtb-s textarea.mtnote:not(.mtn-s){height:calc(4.2em + 20px)!important;min-height:calc(4.2em + 20px)!important}
+#mtbub .mtb-sub{position:relative;display:flex;flex-direction:column;gap:4px;margin:6px 0 0 20px}
+#mtbub .mtb-sub::before{content:'';position:absolute;left:-12px;top:-12px;bottom:28px;width:12px;border-left:2px solid rgba(139,124,246,.5);border-bottom:2px solid rgba(139,124,246,.5);border-bottom-left-radius:8px;pointer-events:none}
+#mtbub .mtb-s .mtb-sub .mtb-l2{margin:0 0 0 2px;font-size:10px;font-weight:600;letter-spacing:.02em;text-transform:none;color:#a99cf8}
+#mtbub .mtb-s textarea.mtn-s{border-left:1px solid rgba(139,124,246,.28)!important;font-size:12px}
+#mtbub .mtb-s textarea.mtn-s:focus{border-left-color:rgba(139,124,246,.55)!important}
 </style>
 </head>
 <body>
@@ -1046,7 +1052,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.192</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.193</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1370,7 +1376,7 @@ function mtBubble(){
   if(!card){if(b)b.remove();MTN=null;return}
   const parts=MTN.split('|'),syn=parts[0]==='S',mine=parts[1],opp=parts.slice(2).join('|'),x=mtAll()[MTN]||{};
   const head=`<img src="${cimg(mine)}" alt="" title="${esc(cdisp2(mine))}"><span>${syn?'WITH':'VS'}</span><img src="${cimg(opp)}" alt="" title="${esc(cdisp2(opp))}">`;
-  if(!b){b=document.createElement('div');b.id='mtbub';b.dataset.k=MTN;b.innerHTML=`<div class="mtb-h"></div><div class="mtb-s"><label class="mtb-l">Laning phase</label><textarea class="mtnote" id="mtnote" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" data-nf="nl" data-k="${esc(MTN)}" placeholder="How the lane plays out…"></textarea><label class="mtb-l2">→ What I have to do</label><textarea class="mtnote mtn-s" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" data-nf="nlt" data-k="${esc(MTN)}" placeholder="What to do in lane…"></textarea></div><div class="mtb-s"><label class="mtb-l">General</label><textarea class="mtnote" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" data-nf="n" data-k="${esc(MTN)}" placeholder="Your own notes on this matchup…"></textarea><label class="mtb-l2">→ What I have to do</label><textarea class="mtnote mtn-s" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" data-nf="nt" data-k="${esc(MTN)}" placeholder="What to do overall…"></textarea></div><i class="mtb-ar"></i>`;document.body.appendChild(b);const ta=b.querySelectorAll('textarea');ta[0].value=x.nl||'';ta[1].value=x.nlt||'';ta[2].value=x.n||'';ta[3].value=x.nt||x.gp||'';setTimeout(()=>{const t=document.getElementById('mtnote');if(t&&!b.contains(document.activeElement))t.focus()},60)}
+  if(!b){b=document.createElement('div');b.id='mtbub';b.dataset.k=MTN;b.innerHTML=`<div class="mtb-h"></div><div class="mtb-s"><label class="mtb-l">Laning phase</label><textarea class="mtnote" id="mtnote" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" data-nf="nl" data-k="${esc(MTN)}" placeholder="How the lane plays out…"></textarea><div class="mtb-sub"><label class="mtb-l2">What I have to do</label><textarea class="mtnote mtn-s" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" data-nf="nlt" data-k="${esc(MTN)}" placeholder="What to do in lane…"></textarea></div></div><div class="mtb-s"><label class="mtb-l">General</label><textarea class="mtnote" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" data-nf="n" data-k="${esc(MTN)}" placeholder="Your own notes on this matchup…"></textarea><div class="mtb-sub"><label class="mtb-l2">What I have to do</label><textarea class="mtnote mtn-s" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" data-nf="nt" data-k="${esc(MTN)}" placeholder="What to do overall…"></textarea></div></div><i class="mtb-ar"></i>`;document.body.appendChild(b);const ta=b.querySelectorAll('textarea');ta[0].value=x.nl||'';ta[1].value=x.nlt||'';ta[2].value=x.n||'';ta[3].value=x.nt||x.gp||'';setTimeout(()=>{const t=document.getElementById('mtnote');if(t&&!b.contains(document.activeElement))t.focus()},60)}
   else if(b.dataset.k!==MTN){b.dataset.k=MTN;const ta=b.querySelectorAll('textarea');ta.forEach(t=>t.dataset.k=MTN);ta[0].value=x.nl||'';ta[1].value=x.nlt||'';ta[2].value=x.n||'';ta[3].value=x.nt||x.gp||'';setTimeout(()=>ta[0].focus(),60)}
   b.querySelector('.mtb-h').innerHTML=head;
   const r=card.closest('.mu-k').getBoundingClientRect(),W=330,bh=b.offsetHeight;
