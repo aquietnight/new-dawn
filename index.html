@@ -433,7 +433,7 @@ header{display:block;padding:0}
 #amenu{position:absolute;right:0;top:42px;min-width:210px;background:#1c1c25;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:12px;box-shadow:0 12px 32px rgba(0,0,0,.5);z-index:200}
 .am-mail{font-size:12px;font-weight:600;color:var(--text-main);word-break:break-all}
 .am-st{font-size:11px;color:var(--text-muted);margin:4px 0 10px}
-#am-out{width:100%;font-size:12px;padding:6px}
+#am-out,.am-b{width:100%;font-size:12px;padding:6px}.am-b{margin-bottom:6px}
 
 .pt.fol{margin-left:auto;border-right:0;border-left:1px solid rgba(255,255,255,.1);color:var(--text-muted)}
 #folmenu{position:fixed;z-index:300;width:460px;max-width:calc(100vw - 16px);max-height:75vh;display:flex;flex-direction:column;background:#17171d;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,.55)}
@@ -1010,7 +1010,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
     <kbd>Ctrl+K</kbd>
   </form>
   <div class="acctw"><button id="auth" type="button" hidden title="Cloud sync">Sign in</button>
-   <div id="amenu" hidden><div class="am-mail" id="am-mail"></div><div class="am-st" id="am-st"></div><button id="am-out" type="button">Sign out</button></div></div>
+   <div id="amenu" hidden><div class="am-mail" id="am-mail"></div><div class="am-st" id="am-st"></div><button id="am-exp" type="button" class="am-b">Export my data</button><button id="am-imp" type="button" class="am-b">Import data…</button><input type="file" id="am-file" accept="application/json,.json" hidden><button id="am-out" type="button">Sign out</button></div></div>
  </div>
 </header>
 <div id="out" hidden>
@@ -1023,7 +1023,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.178</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.179</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -2915,6 +2915,27 @@ onAuthStateChanged(auth,async u=>{
 let lastPull=Date.now();
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||!user||!ready||Date.now()-lastPull<120000)return;lastPull=Date.now();try{await pull();if(typeof renderAccts==='function')renderAccts();if(typeof ctx!=='undefined'&&ctx&&typeof renderView==='function')renderView()}catch(e){console.warn(e)}});
 btn.onclick=()=>{if(user)menu.hidden=!menu.hidden;else signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>note('Sign-in failed: '+(e.code||e.message),6000))};
+
+/* backup: everything saved on this device (settings, accounts, tags, LP history, played games) in one file; import merges, never overwrites newer data */
+document.querySelector('#am-exp').onclick=()=>{try{
+  const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('aya2_'))ls[k]=localStorage.getItem(k)}
+  const games={};MCX.forEach((m,id)=>{if(m&&m.parts)games[id]=m});
+  const blob=new Blob([JSON.stringify({format:'aya-tracker-backup',v:1,at:new Date().toISOString(),ls,games})],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='aya-tracker-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  note(`Backup saved: ${Object.keys(ls).length} items, ${Object.keys(games).length} games`,5000);menu.hidden=true
+}catch(e){note('Backup failed: '+e.message,6000)}};
+document.querySelector('#am-imp').onclick=()=>document.querySelector('#am-file').click();
+document.querySelector('#am-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text());if(d.format!=='aya-tracker-backup'||!d.ls)throw new Error('Not an Aya Tracker backup file');
+    if(!confirm(`Import this backup? It is merged with what is on this device: nothing newer is overwritten.\n${Object.keys(d.ls).length} items, ${Object.keys(d.games||{}).length} games.`))return;
+    let a=0,g=0;await IDBP;
+    for(const k in d.ls){if(!k.startsWith('aya2_')||k.startsWith('aya2_m_'))continue;const key=k.slice(5);let inc;try{inc=JSON.parse(d.ls[k])}catch{continue}
+      const cur=rd(key);
+      if(cur==null){cache.set(key,inc);a++}
+      else if(synced(key)){const m=merge(cur,inc,key);if(JSON.stringify(m)!==JSON.stringify(cur)){cache.set(key,m);a++}}}
+    for(const id in (d.games||{})){const m=d.games[id];if(m&&m.parts&&!cache.get('m_'+id)){saveMatch(id,m);g++}}
+    note(`Imported ${a} items and ${g} games. Reloading…`,3000);setTimeout(()=>location.reload(),1500)
+  }catch(err){note('Import failed: '+err.message,6000)}};
 document.querySelector('#am-out').onclick=()=>{menu.hidden=true;signOut(auth)};
 document.addEventListener('click',e=>{if(!e.target.closest('.acctw'))menu.hidden=true});
 </script>
