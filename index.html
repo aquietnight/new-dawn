@@ -982,6 +982,13 @@ header{display:block;padding:0}
 @media(max-width:900px){.mu-hd{grid-template-columns:1fr!important}.mu-hd .mu-tg,.mu-hd .mu-r2{justify-self:start}}
 .mu-cv .mu-nd{width:22px;height:22px;border-radius:9px;top:7px;right:7px;color:#f3f0ff;background:linear-gradient(160deg,#a99cff 0%,#7b6cf6 55%,#5b4bd6 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.22),0 0 10px rgba(139,124,246,.55),0 2px 6px rgba(0,0,0,.5)}
 .mu-cv .mu-nd svg{width:12px;height:12px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.ms-bar{display:flex;justify-content:space-between!important;align-items:center;flex-wrap:wrap;gap:10px 16px;margin-bottom:22px!important}
+.ms-stats{display:flex;gap:10px;flex-wrap:wrap}
+.ms-chip{display:flex;align-items:center;gap:8px;padding:7px 14px 7px 11px;background:var(--cd-bg);border:1px solid var(--cd-bd);border-top-color:var(--cd-top);border-radius:10px;box-shadow:var(--cd-sh)}
+.ms-chip svg{width:16px;height:16px;flex:none}
+.ms-chip b{font-size:15px;font-weight:800;color:#fff;letter-spacing:-.1px}
+.ms-chip span{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted)}
+.ms-note{margin:-10px 4px 14px!important}
 </style>
 </head>
 <body>
@@ -1008,7 +1015,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.168</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.169</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -2535,8 +2542,9 @@ function vMastery(){
     return `<div class="ms-c ${dim?'dim':''}" title="${esc(c.per.slice().sort((a,b)=>b[1]-a[1]).map(p=>p[0]+': '+N(p[1])+' pts (M'+p[2]+')').join('\n'))}${c.championPointsUntilNextLevel>0?'\n'+N(c.championPointsUntilNextLevel)+' points to next level':''}\nLast played '+ago(c.lastPlayTime)}">
      <img class="ms-i" src="${cimgById(c.championId)}" alt=""><div class="ms-cr"><img src="${MCR(lv)}" alt="">${lv>=10?`<em>${lv}</em>`:''}</div>
      <b class="ms-n">${esc(cdisp(c.championId))}</b><div class="ms-p">${pips}</div><span class="ms-pt">${N(c.championPoints)}</span></div>`};
-  const seg=`<div class="ms-bar"><div class="seg">${[['this','This account'],...(sisterOf()?[['pair','Aya + Sawano']]:[]),['all','All my accounts']].map(([m,l])=>`<button data-act="mmode" data-m="${m}" class="${mm()===m?'on':''}">${l}</button>`).join('')}</div></div>`;
-  return seg+`<div class="ms-top">${st(MSVG.score,N(mastData.score||0),'Total mastery score')}${st(MSVG.pts,N(totalPts),'Total champion points')}${st(MSVG.chp,T.length+' / '+nCh,'Champions mastered')}</div>
+  const chip=(ic,v,l)=>`<div class="ms-chip">${ic}<b>${v}</b><span>${l}</span></div>`;
+  const seg=`<div class="ms-bar"><div class="ms-stats">${chip(MSVG.score,N(mastData.score||0),'Mastery score')}${chip(MSVG.pts,N(totalPts),'Champion points')}${chip(MSVG.chp,T.length+' / '+nCh,'Mastered')}</div><div class="seg">${[['this','This account'],...(sisterOf()?[['pair','Aya + Sawano']]:[]),['all','All my accounts']].map(([m,l])=>`<button data-act="mmode" data-m="${m}" class="${mm()===m?'on':''}">${l}</button>`).join('')}</div></div>`;
+  return seg+`
    ${mastData.n<mastData.tot?`<div class="ms-note">${mastData.tot-mastData.n} own account${mastData.tot-mastData.n===1?'':'s'} could not be loaded.</div>`:''}
    <div class="ms-grid">${T.map(card).join('')}</div>`;
 }
