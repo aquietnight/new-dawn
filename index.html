@@ -434,6 +434,7 @@ header{display:block;padding:0}
 .fv-ctl{display:flex;align-items:center;justify-content:flex-end;gap:4px;opacity:0;transition:opacity .15s}
 .fv-r:hover .fv-ctl,.fv-r:focus-within .fv-ctl{opacity:1}
 .fv-ctl b{cursor:pointer;opacity:.6;font-size:12px;padding:2px 5px}.fv-ctl b:hover{opacity:1;color:var(--loss-color)}
+.pt.fol{position:relative}.lv-i{position:absolute;top:6px;right:6px;margin:0}.lv{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3ddc84;box-shadow:0 0 6px #3ddc84;margin-left:7px;vertical-align:middle;flex:none}
 .fv-e{padding:10px;font-size:12px;color:var(--text-muted)}
 
 .fm-i{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600}
@@ -881,7 +882,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.101</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.103</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -950,8 +951,8 @@ const picon=ic=>ic?`<img src="${CDN}${DD}/img/profileicon/${ic}.png" alt="">`:''
 function renderAccts(){const a=getAccts(),own=a.filter(x=>x.own),fol=a.filter(x=>!x.own),cur=(ctx?curId():DEF_ACCTS[0].id).toLowerCase();
   const tab=(x,on)=>`<div class="pt ${on?'on':''}" data-act="acct" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}" title="${esc(x.id)} · ${regName(x.reg)}">${picon(x.ic)}<span>${esc(x.id)}</span></div>`;
   let h=own.map(x=>tab(x,x.id.toLowerCase()===cur)).join('');
-  h+=`<div class="pt fol lbi" data-act="lbopen" title="Leaderboard: my accounts and favourites"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 21V11h5v10M9.5 21V4h5v17M16 21v-7h5v7M3 21h18"/><path d="M12 7.2l.5 1 1.1.2-.8.8.2 1.1-1-.5-1 .5.2-1.1-.8-.8 1.1-.2z" fill="currentColor" stroke="none"/></svg></div>`;
-  h+=`<div class="pt fol" data-act="folmenu" title="Favourites (${fol.length})"><svg width="16" height="16" viewBox="0 0 24 24" fill="${fol.length?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></div>`;
+  h+=`<div class="pt fol lbi" data-act="lbopen" title="Leaderboard: my accounts and favourites">${anyLive(a)?'<i class="lv lv-i"></i>':''}<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 21V11h5v10M9.5 21V4h5v17M16 21v-7h5v7M3 21h18"/><path d="M12 7.2l.5 1 1.1.2-.8.8.2 1.1-1-.5-1 .5.2-1.1-.8-.8 1.1-.2z" fill="currentColor" stroke="none"/></svg></div>`;
+  h+=`<div class="pt fol" data-act="folmenu" title="Favourites (${fol.length})">${anyLive(fol)?'<i class="lv lv-i"></i>':''}<svg width="16" height="16" viewBox="0 0 24 24" fill="${fol.length?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></div>`;
   $('#ptabs').innerHTML=h}
 /* favourites: players with user-made categories */
 function rawCats(){const m=new Map();(cache.get('favcats')||[]).forEach(x=>{if(!x||!x.id)return;const o=m.get(x.id);if(!o||(x.u||0)>(o.u||0))m.set(x.id,x)});return [...m.values()]}
@@ -963,7 +964,7 @@ function favPanelHTML(){
   const cats=favCats(),all=getAccts().filter(x=>!x.own),inCat=x=>cats.some(c=>c.id===x.cat),map=cache.get('lbmap')||{};
   const qq=((document.getElementById('fvq')||{}).value||'').trim().toLowerCase(),fol=qq?all.filter(x=>x.id.toLowerCase().includes(qq)):all;
   const opts=cur=>`<option value="">Uncategorised</option>`+cats.map(c=>`<option value="${c.id}" ${c.id===cur?'selected':''}>${esc(c.name)}</option>`).join('');
-  const item=x=>{const nm=x.id.split('#'),m=map[x.id.toLowerCase()];return `<div class="fv-r" data-act="acct" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}">${picon(x.ic)||'<span class="noic"></span>'}<span class="nm"><b>${esc(nm[0])}</b><small>#${esc(nm[1]||'')}</small></span><span class="fv-k">${rkCell(m)}</span><span class="fv-ctl"><select class="fm-mv" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}" title="Move to category">${opts(inCat(x)?x.cat:'')}</select><b data-act="favrm" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}" title="Remove from favourites">✕</b></span></div>`};
+  const item=x=>{const nm=x.id.split('#'),m=map[x.id.toLowerCase()];return `<div class="fv-r" data-act="acct" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}">${picon(x.ic)||'<span class="noic"></span>'}<span class="nm"><b>${esc(nm[0])}</b><small>#${esc(nm[1]||'')}</small>${liveDot(x)}</span><span class="fv-k">${rkCell(m)}</span><span class="fv-ctl"><select class="fm-mv" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}" title="Move to category">${opts(inCat(x)?x.cat:'')}</select><b data-act="favrm" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}" title="Remove from favourites">✕</b></span></div>`};
   const sec=(title,n,ctl)=>`<div class="fv-h"><span>${title}</span><i>${n}</i>${ctl||''}</div>`;
   let h='';const groups=cats.map(c=>({c,items:fol.filter(x=>x.cat===c.id)}));const unc=fol.filter(x=>!inCat(x));
   groups.forEach(g=>{if(qq&&!g.items.length)return;h+=sec(esc(g.c.name),g.items.length,`<span class="fv-hc"><b data-act="catren" data-c="${g.c.id}" title="Rename">✎</b><b data-act="catdel" data-c="${g.c.id}" title="Delete category">🗑</b></span>`)+(g.items.map(item).join('')||'<div class="fv-e">Empty. Move players here with the dropdown on a row.</div>')});
@@ -990,8 +991,29 @@ function paintLB(){const b=document.getElementById('lbbody');if(!b)return;
   rows.sort((a,b)=>b.m.v-a.m.v||a.x.id.localeCompare(b.x.id));
   b.innerHTML=rows.map((r,i)=>{const m=r.m,x=r.x,nm=x.id.split('#');
     const rk=m.tier?`${rankEmblem(cap(m.tier),22)}<span style="color:${RCOL[cap(m.tier)]||'inherit'}">${cap(m.tier)}${TIERS.indexOf(m.tier)>=7?'':' '+m.rank} - ${m.lp} LP</span>`:`<span style="color:var(--text-dark)">${m.v===-2?'…':'Unranked'}</span>`;
-    return `<div class="lb-r${x.own?' own':''}" data-act="acct" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}"><span class="lb-n">${i+1}</span><span class="lb-k">${rk}</span><span class="lb-s">${picon(x.ic)||'<span class="noic"></span>'}<span class="nm"><b>${esc(nm[0])}</b><small>#${esc(nm[1]||'')}</small></span></span><span class="lb-w">${m.wins!=null?m.wins:'–'}</span></div>`}).join('')||'<div class="fm-e">Nothing matches.</div>';
+    return `<div class="lb-r${x.own?' own':''}" data-act="acct" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}"><span class="lb-n">${i+1}</span><span class="lb-k">${rk}</span><span class="lb-s">${picon(x.ic)||'<span class="noic"></span>'}<span class="nm"><b>${esc(nm[0])}</b><small>#${esc(nm[1]||'')}</small>${liveDot(x)}</span></span><span class="lb-w">${m.wins!=null?m.wins:'–'}</span></div>`}).join('')||'<div class="fm-e">Nothing matches.</div>';
   const st=document.getElementById('lbstat');if(st)st.textContent=LBSTAT}
+/* ---------- live-game dot (Spectator v5, one low-priority check per player every 5 minutes) ---------- */
+var LIVE={};let LIVEBUSY=false;
+function anyLive(l){return l.some(x=>LIVE[x.id.toLowerCase()]&&LIVE[x.id.toLowerCase()].on)}
+const liveDot=x=>LIVE[x.id.toLowerCase()]&&LIVE[x.id.toLowerCase()].on?'<i class="lv" title="In a game right now"></i>':'';
+async function liveCheck(){
+  if(LIVEBUSY||document.hidden||loading||(typeof RESTON!=='undefined'&&RESTON))return;LIVEBUSY=true;
+  try{
+    const lm=cache.get('lbmap')||{},pm=cache.get('apu')||{},seen=new Set();
+    for(const x of getAccts()){
+      const k=x.id.toLowerCase(),i=x.id.indexOf('#');if(i<1)continue;const [plat,cl]=x.reg.split('|');
+      try{let pu=(lm[k]&&lm[k].puuid)||pm[k]||(ctx&&curId().toLowerCase()===k?ctx.puuid:null);
+        if(!pu){const ac=await api(`/${cl}/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(x.id.slice(0,i))}/${encodeURIComponent(x.id.slice(i+1))}`,1,true);pu=ac.puuid;const p2=cache.get('apu')||{};p2[k]=pu;cache.set('apu',p2,true)}
+        if(seen.has(pu))continue;seen.add(pu);
+        let on=false;try{await api(`/${plat}/lol/spectator/v5/active-games/by-summoner/${pu}`,1,true);on=true}catch(e){if(e.code!==404)continue}
+        LIVE[k]={on,t:Date.now()};renderAccts();
+        if(!document.getElementById('lbpanel').hidden)paintLB();if(typeof paintFav==='function'&&!document.getElementById('folmenu').hidden)paintFav();
+      }catch(e){}
+    }
+  }finally{LIVEBUSY=false}
+}
+setTimeout(liveCheck,20000);setInterval(liveCheck,300000);
 async function lbRefresh(force){
   const job=++LBJOB,list=getAccts();let map=cache.get('lbmap')||{};LBLAST=Date.now();
   const todo=list.filter(x=>{const k=x.id.toLowerCase();if(ctx&&curId().toLowerCase()===k)return false;return force||!map[k]||Date.now()-map[k].t>LBTTL});
