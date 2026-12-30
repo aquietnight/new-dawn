@@ -998,7 +998,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.162</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.163</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1083,7 +1083,8 @@ function favPanelHTML(){
   const opts=cur=>`<option value="">Uncategorised</option>`+cats.map(c=>`<option value="${c.id}" ${c.id===cur?'selected':''}>${esc(c.name)}</option>`).join('');
   const item=x=>{const nm=x.id.split('#'),m=map[x.id.toLowerCase()];return `<div class="fv-r" data-act="acct" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}">${picon(x.ic)||'<span class="noic"></span>'}<span class="nm"><b>${esc(nm[0])}</b><small>#${esc(nm[1]||'')}</small>${liveDot(x)}</span><span class="fv-k">${rkCell(m)}</span><span class="fv-ctl"><select class="fm-mv" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}" title="Move to category">${opts(inCat(x)?x.cat:'')}</select><b data-act="favrm" data-id="${esc(x.id)}" data-reg="${esc(x.reg)}" title="Remove from favourites">✕</b></span></div>`};
   const sec=(title,n,ctl)=>`<div class="fv-h"><span>${title}</span><i>${n}</i>${ctl||''}</div>`;
-  let h='';const groups=cats.map(c=>({c,items:fol.filter(x=>x.cat===c.id)}));const unc=fol.filter(x=>!inCat(x));
+  let h='';const rv=x=>{const m=map[x.id.toLowerCase()];return m&&typeof m.v==='number'&&m.v>=0?m.v:-1},srt=l=>l.slice().sort((p,q)=>rv(q)-rv(p)); // display order only: highest Solo/Duo rank first, unranked last
+  const groups=cats.map(c=>({c,items:srt(fol.filter(x=>x.cat===c.id))}));const unc=srt(fol.filter(x=>!inCat(x)));
   groups.forEach(g=>{if(qq&&!g.items.length)return;h+=sec(esc(g.c.name),g.items.length,`<span class="fv-hc"><b data-act="catren" data-c="${g.c.id}" title="Rename">✎</b><b data-act="catdel" data-c="${g.c.id}" title="Delete category">🗑</b></span>`)+(g.items.map(item).join('')||'<div class="fv-e">Empty. Move players here with the dropdown on a row.</div>')});
   if(unc.length||(!cats.length&&!qq))h+=sec('Uncategorised',unc.length)+(unc.map(item).join('')||'<div class="fv-e">No favourites yet. Search a player, then press ☆ Favourite.</div>');
   if(qq&&!h)h='<div class="fv-e">Nothing matches.</div>';
