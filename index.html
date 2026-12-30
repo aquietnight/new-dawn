@@ -1113,7 +1113,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.218</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.219</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1399,7 +1399,7 @@ const spImg=id=>DATA.spell[id]?`<img src="${CDN}${DD}/img/spell/${DATA.spell[id]
 const pkImg=id=>DATA.perk[id]?`<img src="${CDN}img/${DATA.perk[id].icon}" title="${esc(DATA.perk[id].name)}" alt="">`:'<img alt="">';
 const stImg=id=>DATA.style[id]?`<img src="${CDN}img/${DATA.style[id].icon}" title="${esc(DATA.style[id].name)}" alt="">`:'<img alt="">';
 const isBoots=i=>!!(i&&DATA.item[i]&&(DATA.item[i].tags||[]).includes('Boots'));
-function itemsOrd(it){const main=it.slice(0,6),bi=main.findIndex(isBoots),out=[];if(bi>=0)out.push(main[bi]);main.forEach((i,k)=>{if(i&&k!==bi)out.push(i)});while(out.length<6)out.push(0);return [out[0],out[1],out[2],it[6]||0,out[3],out[4],out[5],0]} // ward/trinket (item6) always top-right of the 4-column grid
+function itemsOrd(it,rb){const main=it.slice(0,6),bi=main.findIndex(isBoots),out=[];if(rb)out.push(rb); /* role-quest item (e.g. ADC boots) lives outside item0-6: first slot */ else if(bi>=0)out.push(main[bi]);main.forEach((i,k)=>{if(i&&(rb||k!==bi))out.push(i)});while(out.length<6)out.push(0);return [out[0],out[1],out[2],it[6]||0,out[3],out[4],out[5],out[6]||0]} // ward/trinket (item6) always top-right of the 4-column grid
 const itemTitle=i=>esc(DATA.item[i]?.name||'Item '+i);
 
 /* ---------- helpers ---------- */
@@ -1652,7 +1652,7 @@ function compact(full){
   const i=full.info;
   const parts=i.participants.map(p=>({pid:p.participantId,puuid:p.puuid,n:p.riotIdGameName||p.summonerName||'?',tg:p.riotIdTagline||'',c:p.championName,cid:p.championId,t:p.teamId,
     k:p.kills,d:p.deaths,a:p.assists,cs:(p.totalMinionsKilled||0)+(p.neutralMinionsKilled||0),g:p.goldEarned,dm:p.totalDamageDealtToChampions,dt:p.totalDamageTaken,v:p.visionScore,
-    it:[p.item0,p.item1,p.item2,p.item3,p.item4,p.item5,p.item6],sp:[p.summoner1Id,p.summoner2Id],ks:p.perks?.styles?.[0]?.selections?.[0]?.perk,ps:p.perks?.styles?.[1]?.style,
+    it:[p.item0,p.item1,p.item2,p.item3,p.item4,p.item5,p.item6],rb:p.roleBoundItem||0,sp:[p.summoner1Id,p.summoner2Id],ks:p.perks?.styles?.[0]?.selections?.[0]?.perk,ps:p.perks?.styles?.[1]?.style,
     r:p.teamPosition||'NONE',w:p.win,lv:p.champLevel,mk:p.largestMultiKill,wp:p.wardsPlaced,wk:p.wardsKilled,ob:p.damageDealtToObjectives||0,cc:p.timeCCingOthers||0,pg:pingsOf(p),x:(()=>{const c=p.challenges||{};return{cw:c.controlWardsPlaced??p.visionWardsBoughtInGame??0,sw:c.stealthWardsPlaced??(p.wardsPlaced-(p.detectorWardsPlaced||0)),pk:c.pickKillWithAlly||0,sv:c.saveAllyFromDeath||0,hr:c.riftHeraldTakedowns||0,dr:c.dragonTakedowns||0,ba:c.baronTakedowns||0,gr:c.voidMonsterKill||0,st:c.epicMonsterSteals??p.objectivesStolen??0,mc:c.maxCsAdvantageOnLaneOpponent||0,fb:p.firstBloodKill?1:0,xp:p.champExperience||0,so:c.soloKills||0,pl:c.turretPlatesTaken||0,c10:c.laneMinionsFirst10Minutes||0,tu:p.turretTakedowns||0,ic:c.initialCrabCount||0,sc:c.scuttleCrabKills||0,j10:c.jungleCsBefore10Minutes||0,v:2}})(),sc:[p.spell1Casts,p.spell2Casts,p.spell3Casts,p.spell4Casts,p.summoner1Casts,p.summoner2Casts],rn:(p.perks&&p.perks.styles||[]).map(x=>[x.style,(x.selections||[]).map(y=>y.perk)]),sh:p.perks&&p.perks.statPerks?[p.perks.statPerks.offense,p.perks.statPerks.flex,p.perks.statPerks.defense]:null}));
   const tm=(i.teams||[]).map(t=>{const o=t.objectives||{};const g=x=>o[x]?.kills||0;return{id:t.teamId,w:t.win,gr:(o.horde||o.atakhan)?g('horde')+g('atakhan'):null,k:g('champion'),tw:g('tower'),dr:g('dragon'),ba:g('baron'),hr:g('riftHerald'),inh:g('inhibitor')}});
   return{id:full.metadata.matchId,q:i.queueId,end:i.gameEndTimestamp||i.gameStartTimestamp,dur:i.gameEndTimestamp?i.gameDuration:Math.round(i.gameDuration/1000),parts,teams:tm};
@@ -2250,7 +2250,7 @@ function cardHTML(m){
    <div class="m2-k"><div class="m2-kda">${p.k} <span>/</span> <i>${p.d}</i> <span>/</span> ${p.a}</div><span class="m2-tp ${tq[1]}" title="Team rating from the team's total kills/deaths/assists">${tq[0]}</span></div>
    <div class="m2-s"><b style="color:${kdaTx(r)}">${fmtR(r)} KDA</b><small>${vm} VS/m</small><small>${kp}% KP</small><small class="m2-lob" data-lob="${m.id}">${lobHTML(m)}</small></div>
    <div class="m2-r">${pkImg(p.ks)}${sty}${sp(p.sp[0])}${sp(p.sp[1])}</div>
-   <div class="m2-i">${itemsOrd(p.it).map(i=>i?`<img src="${iimg(i)}" title="${itemTitle(i)}" alt="">`:'<i></i>').join('')}</div>
+   <div class="m2-i">${itemsOrd(p.it,p.rb).map(i=>i?`<img src="${iimg(i)}" title="${itemTitle(i)}" alt="">`:'<i></i>').join('')}</div>
    <div class="m2-v">${opp?`<span>VS</span><img src="${cimg(opp.c)}" alt="" title="${esc(opp.c)}">${oppMate?`<img class="m2-op" src="${cimg(oppMate.c)}" alt="" title="${esc(oppMate.c)} (their duo partner)">`:''}${orb(opp)}`:''}</div>
    <div class="m2-sc" data-act="score" data-id="${m.id}" data-p="${p.pid}" title="Click for the score breakdown"><div class="m2-st"><b style="color:${col}">${scv}</b><small>${ord(imp)}</small></div><svg viewBox="0 0 44 44" width="40" height="40"><circle cx="22" cy="22" r="17" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/><circle cx="22" cy="22" r="17" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C*scv/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 22 22)"/></svg></div>
    <div class="m2-x"><span class="m2-ai ${AIO.has(m.id)?'on':''}" data-act="ai" data-id="${m.id}" title="Review this game (from your side)"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6z"/><path d="M18 12l.9 2.1L21 15l-2.1.9L18 18l-.9-2.1L15 15l2.1-.9z"/><path d="M17 3l.6 1.4L19 5l-1.4.6L17 7l-.6-1.4L15 5l1.4-.6z"/></svg></span><span class="mc-chev ${open?'open':''}" style="pointer-events:none">${IC.chev}</span></div>
@@ -2489,7 +2489,7 @@ function detailHTML(m){
          <span class="dg-c"><img src="${cimg(p.c)}" alt="" title="${esc(p.c)}"><em>${p.lv}</em></span>
          <span class="dg-n"><a data-act="search" data-riot="${esc(p.n+'#'+p.tg)}" title="${esc(p.n+'#'+p.tg)}">${esc(p.n)}</a><small data-rk="${m.id}|${p.puuid}" title="Rank when first seen">${rkInline(rkFrozen(m,p.puuid))}</small></span>
          <span class="dg-ru">${spImg(p.sp[0])}${pkImg(p.ks)}${spImg(p.sp[1])}${sty}</span>
-         <span class="dg-it">${itemsOrd(p.it).map(i=>i?`<img src="${iimg(i)}" title="${itemTitle(i)}" alt="">`:'<i></i>').join('')}</span>
+         <span class="dg-it">${itemsOrd(p.it,p.rb).map(i=>i?`<img src="${iimg(i)}" title="${itemTitle(i)}" alt="">`:'<i></i>').join('')}</span>
          <span class="dg-k">${p.k} <s>/</s> <i>${p.d}</i> <s>/</s> ${p.a}</span>
          <span class="dg-s"><b>${kp}%</b><small>KP</small></span>
          <span class="dg-s"><b>${p.r==='UTILITY'?(p.v/mn).toFixed(1):(p.cs/mn).toFixed(1)}</b><small>${p.r==='UTILITY'?'vision':'CS/min'}</small></span>
