@@ -1080,6 +1080,11 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 #mtpk.pk-list{width:190px;padding:6px;gap:2px}
 #mtpk .pk-w{width:100%;height:36px;display:flex;align-items:center;gap:9px;padding:0 6px;border-radius:8px;text-align:left;color:var(--text-main);font-size:12px;font-weight:600}
 #mtpk .pk-w img{width:26px;height:26px;border-radius:6px;flex:none}
+.ch-t .ch-z{display:block;width:66px;height:40px;border-radius:6px;overflow:hidden;background:#1a1a24}.ch-t .ch-z img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;transform:scale(1.9);transform-origin:50% 30%;border-radius:0}
+.ch-t{transition:background .15s,transform .15s}.ch-t:not(.on):not(.all):hover .ch-z{box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+.ch-t.on:not(.all){border-color:transparent;background:var(--sel-bg);box-shadow:0 0 0 1px var(--sel-bd),0 6px 16px rgba(0,0,0,.4)}
+.ch-t.on:not(.all) .ch-z{box-shadow:0 0 0 2px #a99cf8,0 0 14px rgba(139,124,246,.55)}
+.ch-t.on:not(.all) b{color:#fff}
 </style>
 </head>
 <body>
@@ -1106,7 +1111,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.204</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.206</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -2690,7 +2695,7 @@ function vPeers(){
   const tiles=Object.values(mineC).sort((a,b)=>b.n-a.n),tn=tiles.reduce((q,t)=>q+t.n,0),tw=tiles.reduce((q,t)=>q+t.w,0),isM=CHT==='match',sel=isM&&CHSEL==='all'?(tiles[0]?tiles[0].c:null):CHSEL;
   const cols={};ROLE_ORDER.forEach(r=>cols[r]={});
   gs.forEach(m=>{const p=me(m);m.parts.forEach(x=>{if(isT?(x.t!==p.t||x.puuid===p.puuid):x.t===p.t)return;if(!cols[x.r])return;const e=cols[x.r][x.c]??={c:x.c,n:0,w:0};e.n++;e.w+=p.w?1:0})});
-  const tile=t=>`<button class="ch-t ${sel===t.c?'on':''}" data-act="chsel" data-v="${esc(t.c)}"><img src="${loadArt(t.c)}" alt=""><b>${t.n} <span style="color:${wrC(t.w/t.n*100)}">${Math.round(t.w/t.n*100)}%</span></b></button>`;
+  const tile=t=>`<button class="ch-t ${sel===t.c?'on':''}" data-act="chsel" data-v="${esc(t.c)}"><span class="ch-z"><img src="${CDN}img/champion/centered/${t.c}_0.jpg" alt=""></span><b>${t.n} <span style="color:${wrC(t.w/t.n*100)}">${Math.round(t.w/t.n*100)}%</span></b></button>`;
   const colH=r=>{const arr=Object.values(cols[r]).sort((a,b)=>CHS==='games'?b.n-a.n||b.w-a.w:(b.w/b.n)-(a.w/a.n)||b.n-a.n),lim=CHMORE[r]?30:10;
     return `<div class="ch-col"><div class="ch-ch"><span>${RICO(r)} ${ROLES[r].toUpperCase()}</span><small>GAMES · WIN%</small></div>${arr.slice(0,lim).map(c=>{const wr=Math.round(c.w/c.n*100);return `<div class="ch-p"><img src="${loadArt(c.c)}" alt=""><b>${esc(c.c)}</b><i>${c.n}</i><em style="color:${wrC(wr)}">${wr}%</em></div>`}).join('')||'<div class="ch-pe">No data</div>'}${arr.length>10?`<button class="ch-more" data-act="chmore" data-r="${r}">${CHMORE[r]?'SHOW LESS':'SHOW MORE'}</button>`:''}</div>`};
   return `<div class="card ch-strip"><div class="ch-th"><b>${isT?'TEAMMATES':isM?'CHAMPIONS':'OPPONENTS'}</b><div class="ch-fl ch-mid"><div class="ch-q">${[['games','Games'],['wr','Win rate']].map(([k,l])=>`<button class="${CHS===k?'on':''}" data-act="chs" data-v="${k}">${l}</button>`).join('')}</div><div class="ch-q">${[['all','All ranked'],['solo','Solo'],['flex','Flex']].map(([k,l])=>`<button class="${CHK===k?'on':''}" data-act="chk" data-v="${k}">${l}</button>`).join('')}</div></div><div class="ch-fl ch-rt">${chRoleBar()}</div></div>
