@@ -384,7 +384,7 @@ svg text{fill:var(--dim);font-size:10px}
 .preg svg{width:12px;height:12px}
 .sbtn svg{flex:none;width:14px;height:14px}.sbtn+.sbtn{margin-left:-2px}.sbtn{display:inline-flex;align-items:center;justify-content:center;width:26px;height:24px;padding:0;margin:0;border-radius:5px;background:rgba(255,255,255,.07);border:0;color:var(--text-main);vertical-align:middle;cursor:pointer}.sbtn:hover{background:rgba(255,255,255,.14)}.sbtn.on{color:#a78bfa}
 #semenu{position:fixed;z-index:330;min-width:170px;background:#17171d;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:4px;box-shadow:0 10px 30px rgba(0,0,0,.6)}#semenu button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:5px;padding:7px 10px;font-size:12px;color:var(--text-main)}#semenu button:hover{background:#25252d}#semenu button.on{color:#a78bfa}#semenu hr{border:0;border-top:1px solid rgba(255,255,255,.1);margin:4px 0}
-.spick{margin-left:auto;align-self:flex-start;display:flex;align-items:center;gap:8px}.pcard.hasbn{background-size:cover;background-position:center 25%}.phead.hasbn{min-height:290px;align-items:flex-end}.phead.hasbn .spick{align-self:flex-start}
+.spick{margin-left:auto;align-self:flex-start;display:flex;align-items:center;gap:8px}.pcard.hasbn{background-size:cover;background-position:center 25%}.phead.hasbn{min-height:190px;align-items:flex-end}.phead.hasbn .spick{align-self:flex-start}
 #bnpanel{position:fixed;z-index:320;left:50%;top:10vh;transform:translateX(-50%);width:660px;max-width:calc(100vw - 16px);max-height:80vh;overflow:auto;background:#17171d;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
 .phead.hasbn{position:relative;isolation:isolate;overflow:hidden;border:0}.phead.hasbn+.pnav{margin-top:0}.phead.hasbn>*{position:relative;z-index:1}
 .phead.hasbn::before,.bn-pv::before{content:'';position:absolute;inset:0;background-image:var(--bn-img);background-size:var(--bn-size);background-position:var(--bn-pos);background-repeat:no-repeat;transform:var(--bn-tf);z-index:-1}
@@ -917,7 +917,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.127</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.128</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1407,12 +1407,7 @@ function bnIcon(){return `<button class="sbtn" data-act="bnopen" title="Header b
 function seasonPick(){return `<div class="spick">${bnIcon()}</div>`}
 function msrBar(){return `<div class="msr"><select class="fselect" data-sx="msr" title="Games range">${seasonOpts(MSR.m,'All time')}<option value="custom" ${MSR.m==='custom'?'selected':''}>Custom dates…</option><option value="__mng">Manage seasons…</option></select>${MSR.m==='custom'?`<input type="date" data-sxd="a" value="${MSR.a}" title="From"><input type="date" data-sxd="b" value="${MSR.b}" title="To">`:''}</div>`}
 const BNR=1215/717;
-const BNHI={}; // CommunityDragon full-size splash: ratio when loaded, 0 when missing; Data Dragon splash is the fallback
-function bnSrc(bn){const dd={url:`${CDN}img/champion/splash/${bn.c}_${bn.n||0}.jpg`,r:BNR},k=Object.entries(DATA.champ).find(([,v])=>v.id===bn.c);if(!k)return dd;
-  const hi=`https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/champion-splashes/${k[0]}/${k[0]*1000+(bn.n||0)}.jpg`;
-  if(BNHI[hi]>0)return {url:hi,r:BNHI[hi]};
-  if(BNHI[hi]===undefined){BNHI[hi]=-1;const im=new Image();im.onload=()=>{BNHI[hi]=im.naturalWidth/im.naturalHeight;if(ctx)bnApply();bnPvApply()};im.onerror=()=>{BNHI[hi]=0};im.src=hi}
-  return dd}
+const bnSrc=bn=>({url:`${CDN}img/champion/splash/${bn.c}_${bn.n||0}.jpg`,r:BNR}); // Data Dragon splash = full uncentered art (the CommunityDragon champion-splashes file is a tighter centered crop)
 function bnDims(bn,cw,ch){const z=bn.z||1,R=bnSrc(bn).r;let w,h;if(cw/ch>R){w=cw*z;h=w/R}else{h=ch*z;w=h*R}return {w,h}}
 const bnURL=bn=>`url(${bnSrc(bn).url})`;
 const BNAUTO={};
