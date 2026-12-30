@@ -1113,7 +1113,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.214</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.215</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -2270,7 +2270,7 @@ function aiAnalyze(m,tl){
   const sg=n=>(n>0?'+':n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString('en-US');
   const sgk=n=>(n>0?'+':n<0?'−':'')+(Math.abs(n)/1000).toFixed(1)+'k';
   const byP=q=>m.parts.find(x=>x.pid===q),team=q=>byP(q)?.t;
-  const nm=q=>{const x=byP(q);return x?esc(x.c):'?'};
+  const nm=q=>{const x=byP(q);return x?esc(cdisp2(x.c)):'?'};
   const mine=m.teams.find(t=>t.id===p.t)||{},theirs=m.teams.find(t=>t.id!==p.t)||{};
   const MON={DRAGON:'Dragon',BARON_NASHOR:'Baron',RIFTHERALD:'Herald',HORDE:'Grubs',ATAKHAN:'Atakhan',ELDER_DRAGON:'Elder Dragon'};
   const kills=ev.filter(e=>e.type==='CHAMPION_KILL');
@@ -2283,7 +2283,7 @@ function aiAnalyze(m,tl){
     const t=e.timestamp,pos=e.position,k=byP(e.killerId),as=(e.assistingParticipantIds||[]).length;
     let sc=1,tag='Death',bits=[];
     const deep=pos&&(p.t===100?pos.x+pos.y>17000:pos.x+pos.y<13000);
-    bits.push(`killed by ${nm(e.killerId)}${as?` + ${as} ally`:' (1v1)'}`);
+    bits.push(`killed by ${nm(e.killerId)}${as?` + ${as} ${as===1?'ally':'allies'}`:' (1v1)'}`);
     if(deep){bits.push('in the enemy half of the map');sc+=1.5}
     const ob=enemyObj.find(o=>o.timestamp>t&&o.timestamp-t<=9e4);
     if(ob){bits.push(`enemy took ${objName(ob)} ${Math.round((ob.timestamp-t)/1000)}s later`);sc+=2.5}
@@ -2319,7 +2319,7 @@ function aiAnalyze(m,tl){
     else if(e.type==='ELITE_MONSTER_KILL'){t=e.killerTeamId;sz=(e.monsterType==='BARON_NASHOR'||e.monsterType==='ELDER_DRAGON')?3:2}
     else if(e.type==='BUILDING_KILL'&&e.teamId){t=e.teamId===p.t?eT:p.t;sz=e.buildingType==='INHIBITOR_BUILDING'?3:2}
     if(t==null)return;(t===p.t?tlm:tle).push(e.type==='CHAMPION_KILL'?{t:e.timestamp,s:sz,k:kills.indexOf(e)}:{t:e.timestamp,s:sz})});
-  return {v:5,gd,tlm,tle,km,dur_s:m.dur,res:p.w?'Victory':'Defeat',w:p.w,c:p.c,role:p.r,dur:Math.round(mn),k:p.k,d:p.d,a:p.a,obj:tl2,moves};
+  return {v:6,gd,tlm,tle,km,dur_s:m.dur,res:p.w?'Victory':'Defeat',w:p.w,c:p.c,role:p.r,dur:Math.round(mn),k:p.k,d:p.d,a:p.a,obj:tl2,moves};
 }
 const AIC={m:'#4f8cff',e:'#e0485a'};
 function aiGold(st,id,W,Ht){
@@ -2340,13 +2340,13 @@ function aiMap(st,m){
   const S=240,X=v=>((v+120)/15100*S).toFixed(1),Y=v=>(S-(v+120)/15100*S).toFixed(1);
   const dots=st.km.map((k,i)=>{if(k.x==null)return '';const c=k.m?AIC.m:AIC.e;return k.me?`<g data-ai="k" data-k="${i}" class="ai-d"><circle cx="${X(k.x)}" cy="${Y(k.y)}" r="7" fill="transparent"/><g stroke="#fff" stroke-width="1.8"><line x1="${X(k.x)-3.5}" y1="${Y(k.y)-3.5}" x2="${+X(k.x)+3.5}" y2="${+Y(k.y)+3.5}"/><line x1="${X(k.x)-3.5}" y1="${+Y(k.y)+3.5}" x2="${+X(k.x)+3.5}" y2="${Y(k.y)-3.5}"/></g></g>`:`<circle data-ai="k" data-k="${i}" class="ai-d" cx="${X(k.x)}" cy="${Y(k.y)}" r="3" fill="${c}" stroke="rgba(0,0,0,.5)" stroke-width=".6"/>`}).join('');
   const mk=st.moves.filter(x=>x.pos).map(x=>`<g data-ai="mv" data-n="${x.n}" class="ai-bd"><circle cx="${X(x.pos.x)}" cy="${Y(x.pos.y)}" r="8" fill="${x.sc>=4?'#ff6b6b':'#f0883e'}" stroke="#16161d"/><text x="${X(x.pos.x)}" y="${+Y(x.pos.y)+3.5}" text-anchor="middle" font-size="10" font-weight="800" fill="#16161d">${x.n}</text></g>`).join('');
-  const meP=me(m),ic=x=>`<img data-ai="p" data-pid="${x.pid}" class="ai-ic ${x.pid===meP.pid?'me':''}" src="${cimg(x.c)}" alt="" title="${esc(x.c)}" style="border-color:${x.t===meP.t?AIC.m:AIC.e}">`;
+  const meP=me(m),ic=x=>`<img data-ai="p" data-pid="${x.pid}" class="ai-ic ${x.pid===meP.pid?'me':''}" src="${cimg(x.c)}" alt="" title="${esc(cdisp2(x.c))}" style="border-color:${x.t===meP.t?AIC.m:AIC.e}">`;
   const strip=t=>`<div class="ai-st" style="--c:${t===meP.t?AIC.m:AIC.e}">${m.parts.filter(x=>x.t===t).map(ic).join('')}</div>`;
   return `<div class="ai-mp"><div class="ai-t">Kill map</div><svg viewBox="0 0 ${S} ${S}" width="100%" style="display:block"><image href="${CDN}${DD}/img/map/map11.png" width="${S}" height="${S}" class="ai-mi"/>${dots}${mk}</svg>${strip(meP.t)}${strip(meP.t===100?200:100)}</div>`;
 }
 function aiDmg(m){
   const mx=Math.max(...m.parts.map(x=>x.dm||0),1),me_=me(m);
-  const r=x=>`<div class="ai-db ${x.pid===me_.pid?'me':''}" data-ai="p" data-pid="${x.pid}"><img src="${cimg(x.c)}" alt="" title="${esc(x.c)}"><div class="ai-dt"><i style="width:${(x.dm/mx*100).toFixed(1)}%;background:${x.t===me_.t?AIC.m:AIC.e}"></i></div><b>${(x.dm||0).toLocaleString('en-US')}</b></div>`;
+  const r=x=>`<div class="ai-db ${x.pid===me_.pid?'me':''}" data-ai="p" data-pid="${x.pid}"><img src="${cimg(x.c)}" alt="" title="${esc(cdisp2(x.c))}"><div class="ai-dt"><i style="width:${(x.dm/mx*100).toFixed(1)}%;background:${x.t===me_.t?AIC.m:AIC.e}"></i></div><b>${(x.dm||0).toLocaleString('en-US')}</b></div>`;
   return `<div class="ai-dm"><div class="ai-t">Damage to champions</div>${m.parts.filter(x=>x.t===me_.t).map(r).join('')}<div style="height:8px"></div>${m.parts.filter(x=>x.t!==me_.t).map(r).join('')}</div>`;
 }
 function aiHTML(m){
@@ -2355,7 +2355,7 @@ function aiHTML(m){
   if(st==='err')return '<div class="ai-p pop-box"><div class="ai-l">Could not load the match timeline. Try again in a minute.</div></div>';
   const RL={TOP:'Top',JUNGLE:'Jungle',MIDDLE:'Mid',BOTTOM:'Bot',UTILITY:'Support'};
   const mv=st.moves.length?st.moves.map(x=>`<div class="ai-mv" data-ai="mv" data-n="${x.n}"><em class="ai-nb ${x.sc>=4?'b':'o'}">${x.n}</em><b>${x.t}</b><i class="ai-tg ${x.sc>=4?'b':'o'}">${x.tag}</i><span>${x.txt}</span></div>`).join(''):'<div class="ai-l">No major mistake found in the timeline.</div>';
-  return `<div class="ai-p pop-box" data-m="${esc(m.id)}"><div class="ai-hd"><img src="${cimg(st.c)}" alt=""><div><b class="${st.w?'g':'b'}">${st.res}</b> <b>${esc(st.c)}</b> <small>${RL[st.role]||''} · ${st.dur} min</small><div class="ai-kda">${st.k}/${st.d}/${st.a}</div></div></div><div class="ai-ob">${st.obj.map(esc).join(' · ')}</div><div class="ai-info" hidden></div><div class="ai-2"><div class="ai-gl">${aiGold(st,m.id)}</div>${aiMap(st,m)}</div><div class="ai-lg">Click a point, dot, badge, champion or row to link everything · small dot: kill · medium: dragon, grubs, herald, tower · large: baron, elder, inhibitor</div><div class="ai-t">${st.w?'Costly moments':'What lost the game'}</div>${mv}${aiDmg(m)}</div>`;
+  return `<div class="ai-p pop-box" data-m="${esc(m.id)}"><div class="ai-hd"><img src="${cimg(st.c)}" alt=""><div><b class="${st.w?'g':'b'}">${st.res}</b> <b>${esc(cdisp2(st.c))}</b> <small>${RL[st.role]||''} · ${st.dur} min</small><div class="ai-kda">${st.k}/${st.d}/${st.a}</div></div></div><div class="ai-ob">${st.obj.map(esc).join(' · ')}</div><div class="ai-info" hidden></div><div class="ai-2"><div class="ai-gl">${aiGold(st,m.id)}</div>${aiMap(st,m)}</div><div class="ai-lg">Click a point, dot, badge, champion or row to link everything · small dot: kill · medium: dragon, grubs, herald, tower · large: baron, elder, inhibitor</div><div class="ai-t">${st.w?'Costly moments':'What lost the game'}</div>${mv}${aiDmg(m)}</div>`;
 }
 function aiFit(){document.querySelectorAll('.ai-p[data-m]:not([data-fit])').forEach(root=>{
   const st=AIS.get(root.dataset.m),gl=root.querySelector('.ai-gl'),mp=root.querySelector('.ai-mp'),sv=gl&&gl.querySelector('svg');
@@ -2375,7 +2375,7 @@ document.addEventListener('click',e=>{
   if(root.dataset.sel===key){delete root.dataset.sel;root.classList.remove('ai-sel');info.hidden=true;return}
   root.dataset.sel=key;root.classList.add('ai-sel');
   const P=new Set(),K=new Set(),Mv=new Set();let txt='';
-  const nm=q=>{const x=m.parts.find(y=>y.pid===q);return x?esc(x.c):'?'};
+  const nm=q=>{const x=m.parts.find(y=>y.pid===q);return x?esc(cdisp2(x.c)):'?'};
   if(t.dataset.ai==='p'){const q=+t.dataset.pid;P.add(q);
     st.km.forEach((k,i)=>{if(k.kp===q||k.vp===q||k.ap.includes(q))K.add(i)});
     st.moves.forEach(x=>{if(x.pids.includes(q))Mv.add(x.n)});
@@ -2398,9 +2398,9 @@ async function aiToggle(id){
   if(AIO.has(id)){AIO.delete(id);const y=scrollY;renderView();scrollTo(0,y);return}
   AIO.add(id);const m=M.get(id);if(!m)return;
   if(!AIS.get(id)||AIS.get(id)==='err'){
-    const c=cache.get('ai5_'+id);if(c&&c.v===5)AIS.set(id,c);
+    const c=cache.get('ai6_'+id);if(c&&c.v===6)AIS.set(id,c);
     else{AIS.set(id,'loading');renderView();
-      try{const tl=TL.get(id)||await api(`/${ctx.cl}/lol/match/v5/matches/${id}/timeline`);TL.set(id,tl);const r=aiAnalyze(m,tl);AIS.set(id,r);cache.set('ai5_'+id,r,true)}catch(e){AIS.set(id,'err')}}}
+      try{const tl=TL.get(id)||await api(`/${ctx.cl}/lol/match/v5/matches/${id}/timeline`);TL.set(id,tl);const r=aiAnalyze(m,tl);AIS.set(id,r);cache.set('ai6_'+id,r,true)}catch(e){AIS.set(id,'err')}}}
   const y=scrollY;renderView();scrollTo(0,y);
 }
 const SHARD={5008:['Adaptive Force','+9 Adaptive Force (5.4 Attack Damage or 9 Ability Power, depending on your bonus stats)','statmodsadaptiveforceicon'],5005:['Attack Speed','+10% Attack Speed','statmodsattackspeedicon'],5007:['Ability Haste','+8 Ability Haste','statmodscdrscalingicon'],5010:['Move Speed','+2% Movement Speed','statmodsmovementspeedicon'],5001:['Scaling Health','+10-180 Health (based on level)','statmodshealthscalingicon'],5011:['Health','+65 Health','statmodshealthplusicon'],5002:['Armor','+6 Armor','statmodsarmoricon'],5003:['Magic Resist','+8 Magic Resist','statmodsmagicresicon'],5013:['Tenacity and Slow Resist','+10% Tenacity and Slow Resist','statmodstenacityicon']};
