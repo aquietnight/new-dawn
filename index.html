@@ -989,6 +989,7 @@ header{display:block;padding:0}
 .ms-chip b{font-size:15px;font-weight:800;color:#fff;letter-spacing:-.1px}
 .ms-chip span{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted)}
 .ms-note{margin:-10px 4px 14px!important}
+.ms-bar.ms-bar-l{justify-content:flex-start!important;gap:8px}
 </style>
 </head>
 <body>
@@ -1015,7 +1016,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.170</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.171</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -2328,7 +2329,7 @@ async function ensureSister(){
 }
 
 function chTabsHTML(){const sk=sisterOf();const ld=sk&&CMB==='pair'&&!(SIS&&SIS.ok)?(SIS&&SIS.err?'Could not load the second account':'Loading the second account…'):'';
-  return `<div class="ms-bar">${ld?`<span class="mut sm" style="margin-right:12px;align-self:center">${ld}</span>`:''}${sk?`<div class="seg">${[['this','This account'],['pair','Aya + Sawano']].map(([m,l])=>`<button data-act="cmb" data-m="${m}" class="${CMB===m?'on':''}">${l}</button>`).join('')}</div>`:''}${msrBar()}</div>`}
+  return `<div class="ms-bar ms-bar-l">${ld?`<span class="mut sm" style="margin-right:12px;align-self:center">${ld}</span>`:''}${sk?`<div class="seg">${[['this','This account'],['pair','Aya + Sawano']].map(([m,l])=>`<button data-act="cmb" data-m="${m}" class="${CMB===m?'on':''}">${l}</button>`).join('')}</div>`:''}${msrBar()}</div>`}
 function chRoleBar(){return `<div class="ch-ri">${['all',...ROLE_ORDER].map(r=>`<button class="${CHR===r?'on':''}" data-act="chr" data-v="${r}" title="${r==='all'?'All roles':ROLES[r]}">${RICO(r)}</button>`).join('')}</div>`}
 
 const CHALL=new Set();
