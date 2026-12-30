@@ -1113,7 +1113,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.216</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.217</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -2290,10 +2290,13 @@ function aiAnalyze(m,tl){
     if(e.shutdownBounty>0){bits.push(`gave a ${e.shutdownBounty}g shutdown`);sc+=2}
     if(t<9e5){bits.push('early death');sc+=1}
     const near=dts.filter(x=>x!==e&&Math.abs(x.timestamp-t)<=45e3).length;if(near){bits.push('died again within 45s');sc+=1}
-    // team fight context: my team deaths in 20s
-    const mt=kills.filter(x=>team(x.victimId)===p.t&&Math.abs(x.timestamp-t)<=15e3).length,et=kills.filter(x=>team(x.victimId)===eT&&Math.abs(x.timestamp-t)<=15e3).length;
-    if(mt>=3&&et<mt-1){bits.push(`team lost the fight ${et}–${mt}`);sc+=2}
-    lost.push({t,tag,sc,pos,pids:[...new Set([e.victimId,e.killerId,...(e.assistingParticipantIds||[])].filter(q=>q>0))],kids:[kills.indexOf(e)],txt:bits.join(', ')})});
+    // fight around the death (±20s): enemy deaths vs your team's deaths, plus objectives your team took right after
+    const wk=kills.filter(x=>Math.abs(x.timestamp-t)<=2e4),mt=wk.filter(x=>team(x.victimId)===p.t).length,et=wk.filter(x=>team(x.victimId)===eT).length;
+    const got=ev.find(o=>o.timestamp>=t-1e4&&o.timestamp<=t+3e4&&((o.type==='ELITE_MONSTER_KILL'&&o.killerTeamId===p.t)||(o.type==='BUILDING_KILL'&&o.teamId!==p.t)));
+    if(et>mt||(got&&et>=mt))return; // your team won the trade: not a costly death
+    bits.unshift(`fight ${et}–${mt}`+(et===0?', no enemy died':''));
+    if(mt-et>=2)sc+=2;
+    lost.push({t,tag,sc,pos,pids:[...new Set([e.victimId,e.killerId,...(e.assistingParticipantIds||[])].filter(q=>q>0))],kids:wk.map(x=>kills.indexOf(x)),txt:bits.join(', ')})});
   // Lost fights without you dying
   const seen=new Set(dts.map(e=>e.timestamp));
   for(const e of kills){if(team(e.victimId)!==p.t||e.victimId===pid)continue;
@@ -2319,7 +2322,7 @@ function aiAnalyze(m,tl){
     else if(e.type==='ELITE_MONSTER_KILL'){t=e.killerTeamId;sz=(e.monsterType==='BARON_NASHOR'||e.monsterType==='ELDER_DRAGON')?3:2}
     else if(e.type==='BUILDING_KILL'&&e.teamId){t=e.teamId===p.t?eT:p.t;sz=e.buildingType==='INHIBITOR_BUILDING'?3:2}
     if(t==null)return;(t===p.t?tlm:tle).push(e.type==='CHAMPION_KILL'?{t:e.timestamp,s:sz,k:kills.indexOf(e)}:{t:e.timestamp,s:sz})});
-  return {v:6,gd,tlm,tle,km,dur_s:m.dur,res:p.w?'Victory':'Defeat',w:p.w,c:p.c,role:p.r,dur:Math.round(mn),k:p.k,d:p.d,a:p.a,obj:tl2,moves};
+  return {v:7,gd,tlm,tle,km,dur_s:m.dur,res:p.w?'Victory':'Defeat',w:p.w,c:p.c,role:p.r,dur:Math.round(mn),k:p.k,d:p.d,a:p.a,obj:tl2,moves};
 }
 const AIC={m:'#4f8cff',e:'#e0485a'};
 function aiGold(st,id,W,Ht){
@@ -2398,9 +2401,9 @@ async function aiToggle(id){
   if(AIO.has(id)){AIO.delete(id);const y=scrollY;renderView();scrollTo(0,y);return}
   AIO.add(id);const m=M.get(id);if(!m)return;
   if(!AIS.get(id)||AIS.get(id)==='err'){
-    const c=cache.get('ai6_'+id);if(c&&c.v===6)AIS.set(id,c);
+    const c=cache.get('ai7_'+id);if(c&&c.v===7)AIS.set(id,c);
     else{AIS.set(id,'loading');renderView();
-      try{const tl=TL.get(id)||await api(`/${ctx.cl}/lol/match/v5/matches/${id}/timeline`);TL.set(id,tl);const r=aiAnalyze(m,tl);AIS.set(id,r);cache.set('ai6_'+id,r,true)}catch(e){AIS.set(id,'err')}}}
+      try{const tl=TL.get(id)||await api(`/${ctx.cl}/lol/match/v5/matches/${id}/timeline`);TL.set(id,tl);const r=aiAnalyze(m,tl);AIS.set(id,r);cache.set('ai7_'+id,r,true)}catch(e){AIS.set(id,'err')}}}
   const y=scrollY;renderView();scrollTo(0,y);
 }
 const SHARD={5008:['Adaptive Force','+9 Adaptive Force (5.4 Attack Damage or 9 Ability Power, depending on your bonus stats)','statmodsadaptiveforceicon'],5005:['Attack Speed','+10% Attack Speed','statmodsattackspeedicon'],5007:['Ability Haste','+8 Ability Haste','statmodscdrscalingicon'],5010:['Move Speed','+2% Movement Speed','statmodsmovementspeedicon'],5001:['Scaling Health','+10-180 Health (based on level)','statmodshealthscalingicon'],5011:['Health','+65 Health','statmodshealthplusicon'],5002:['Armor','+6 Armor','statmodsarmoricon'],5003:['Magic Resist','+8 Magic Resist','statmodsmagicresicon'],5013:['Tenacity and Slow Resist','+10% Tenacity and Slow Resist','statmodstenacityicon']};
