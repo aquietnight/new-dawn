@@ -1027,7 +1027,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.180</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.181</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1154,7 +1154,8 @@ function paintLB(){const b=document.getElementById('lbbody');if(!b)return;
 /* ---------- live-game dot (Spectator v5, one low-priority check per player every 5 minutes) ---------- */
 var LIVE={};let LIVEBUSY=false;
 function anyLive(l){return l.some(x=>LIVE[x.id.toLowerCase()]&&LIVE[x.id.toLowerCase()].on)}
-const liveDot=x=>LIVE[x.id.toLowerCase()]&&LIVE[x.id.toLowerCase()].on?'<i class="lv" title="In a game right now"></i>':'';
+const liveMode=l=>{const q=l.q;return q===420?'Ranked Solo/Duo':q===440?'Ranked Flex':q&&QN[q]?QN[q]:l.mode?l.mode.charAt(0)+l.mode.slice(1).toLowerCase():''};
+const liveDot=x=>{const l=LIVE[x.id.toLowerCase()];if(!l||!l.on)return'';const md=liveMode(l);return `<i class="lv" title="${md?'In game: '+esc(md):'In a game right now'}"></i>`};
 async function liveCheck(){
   if(LIVEBUSY||document.hidden||loading||(typeof RESTON!=='undefined'&&RESTON))return;LIVEBUSY=true;
   try{
@@ -1164,8 +1165,8 @@ async function liveCheck(){
       try{let pu=(lm[k]&&lm[k].puuid)||pm[k]||(ctx&&curId().toLowerCase()===k?ctx.puuid:null);
         if(!pu){const ac=await api(`/${cl}/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(x.id.slice(0,i))}/${encodeURIComponent(x.id.slice(i+1))}`,1,true);pu=ac.puuid;const p2=cache.get('apu')||{};p2[k]=pu;cache.set('apu',p2,true)}
         if(seen.has(pu))continue;seen.add(pu);
-        let on=false;try{await api(`/${plat}/lol/spectator/v5/active-games/by-summoner/${pu}`,1,true);on=true}catch(e){if(e.code!==404)continue}
-        LIVE[k]={on,t:Date.now()};renderAccts();
+        let on=false,gq=0,gm='';try{const g=await api(`/${plat}/lol/spectator/v5/active-games/by-summoner/${pu}`,1,true);on=true;gq=g.gameQueueConfigId||0;gm=g.gameMode||''}catch(e){if(e.code!==404)continue}
+        LIVE[k]={on,q:gq,mode:gm,t:Date.now()};renderAccts();
         if(!document.getElementById('lbpanel').hidden)paintLB();if(typeof paintFav==='function'&&!document.getElementById('folmenu').hidden)paintFav();
       }catch(e){}
     }
