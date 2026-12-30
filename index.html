@@ -590,8 +590,9 @@ header{display:block;padding:0}
 .m2-v{position:relative;width:46px;height:46px}.m2-v img:not(.m2-rb){width:44px;height:44px;border-radius:8px;object-fit:cover}.m2-v span{position:absolute;left:0;top:-2px;z-index:2;font-size:8px;font-weight:800;background:#1c1c25;border-radius:4px;padding:0 3px;color:var(--text-muted)}
 .m2-sc{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.28);border-radius:20px;padding:4px 6px 4px 12px}
 .m2-st{display:flex;flex-direction:column;align-items:center;line-height:1.05;min-width:26px}.m2-st b{font-size:18px;font-weight:800;font-family:'Rajdhani',sans-serif}.m2-st small{font-size:10px;color:var(--text-muted);font-weight:700}
-.m2-x{align-self:stretch;display:flex;align-items:center;justify-content:center;border-left:1px solid rgba(255,255,255,.08)}
+.m2-x{align-self:stretch;display:flex;flex-direction:column;align-items:stretch;border-left:1px solid rgba(255,255,255,.08)}.m2-x>span{flex:1;display:flex;align-items:center;justify-content:center}.m2-ai{border-bottom:1px solid rgba(255,255,255,.08);color:#a5a8f5;cursor:pointer;transition:background .15s}.m2-ai:hover,.m2-ai.on{background:rgba(165,168,245,.18);color:#d6d0ff}
 .m2-x .mc-chev{display:flex;color:var(--text-muted)}
+.ai-p{margin:-2px 0 8px;padding:14px 16px;border-radius:12px;background:#1a1a24;border:1px solid rgba(165,168,245,.3)}.ai-h{font-size:12px;font-weight:800;letter-spacing:.06em;color:#a5a8f5}.ai-h small{font-weight:500;letter-spacing:0;color:var(--text-muted);margin-left:8px}.ai-l{padding:10px 0;color:var(--text-muted);font-size:13px}.ai-s{margin:8px 0 2px;font-size:13px;font-weight:700;color:#d6d0ff}.ai-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:10px}.ai-c{background:rgba(255,255,255,.04);border-radius:10px;padding:10px 12px}.ai-ct{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.ai-ct b{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:#cfd0dc}.ai-v{font-style:normal;font-size:10px;font-weight:800;padding:2px 8px;border-radius:9px}.ai-v.g{background:rgba(111,201,141,.18);color:#6FC98D}.ai-v.o{background:rgba(240,136,62,.18);color:#f0883e}.ai-v.b{background:rgba(255,107,107,.18);color:#ff6b6b}.ai-v.n{background:rgba(255,255,255,.08);color:#8e90a6}.ai-c ul{margin:0;padding-left:16px;font-size:12px;line-height:1.55;color:#cfd0dc}
 @media(max-width:900px){.m2{grid-template-columns:70px 66px 80px 1fr 56px 34px}.m2-s,.m2-r,.m2-i{display:none}}
 .cpf-l{padding:2px 14px 12px}
 .cpf{display:flex;align-items:center;gap:12px;padding:5px 4px}
@@ -811,7 +812,7 @@ header{display:block;padding:0}
 .mu-nt{margin-top:16px;border-top:1px solid rgba(255,255,255,.08);padding-top:14px}.mu-nh{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12px;font-weight:800;letter-spacing:.04em;color:#b9bccf}.mu-nh img{width:28px;height:28px;border-radius:6px}.mu-nh button{margin-left:auto}.mu-nt textarea{width:100%;min-height:96px;resize:vertical;background:#15151c;border:1px solid rgba(255,255,255,.1);border-radius:8px;color:var(--text-main);font:inherit;font-size:13px;padding:10px;box-sizing:border-box}
 
 .mu-fl{width:104px;height:200px;margin-top:26px;background:rgba(255,255,255,.04);border:1px solid var(--hb);border-radius:8px;color:var(--text-main);font-weight:700;font-size:13px;cursor:pointer}.mu-fl span{display:block;font-size:26px;font-weight:300}
-.mu-xh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.mu-xh .mu-l{margin:0}.mu-col{background:none;border:0;color:var(--text-muted);font-size:11px;font-weight:700;cursor:pointer}
+.mu-xh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.mu-xh .mu-l{margin:0}.mu-xr2{display:flex;align-items:center;gap:14px}.mu-col{background:none;border:0;color:var(--text-muted);font-size:11px;font-weight:700;cursor:pointer}
 .mu-xr{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:thin}
 @media(max-width:900px){.mu-g{grid-template-columns:1fr}.mu-fl{height:60px;margin-top:0;width:100%}}
 .ms-bar{display:flex;justify-content:flex-end;margin-bottom:10px}
@@ -887,7 +888,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.104</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.106</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div>
@@ -1195,7 +1196,7 @@ function mtBubble(){
   const card=[...document.querySelectorAll('.mu-cv[data-k]')].find(x=>x.dataset.k===MTN);
   if(!card){if(b)b.remove();MTN=null;return}
   const parts=MTN.split('|'),syn=parts[0]==='S',mine=parts[1],opp=parts.slice(2).join('|'),x=mtAll()[MTN]||{};
-  const head=`<img src="${loadArt(opp)}" alt=""><span>${esc(cdisp2(mine)).toUpperCase()} ${syn?'WITH':'VS'} ${esc(cdisp2(opp)).toUpperCase()}</span>${mtIds(x).map(id=>`<span class="mu-t" style="padding:3px 8px;${mtSty(mtFind(id).c)}">${esc(mtFind(id).n)}</span>`).join('')}`;
+  const head=`<img src="${loadArt(opp)}" alt=""><span>${esc(cdisp2(mine)).toUpperCase()} ${syn?'WITH':'VS'} ${esc(cdisp2(opp)).toUpperCase()}</span>`;
   if(!b){b=document.createElement('div');b.id='mtbub';b.dataset.k=MTN;b.innerHTML=`<div class="mtb-h"></div><textarea id="mtnote" data-k="${esc(MTN)}" placeholder="Your own notes on this matchup…"></textarea><i class="mtb-ar"></i>`;document.body.appendChild(b);b.querySelector('textarea').value=x.n||'';setTimeout(()=>{const t=document.getElementById('mtnote');if(t&&document.activeElement!==t)t.focus()},60)}
   else if(b.dataset.k!==MTN){b.dataset.k=MTN;const t=b.querySelector('textarea');t.dataset.k=MTN;t.value=x.n||''}
   b.querySelector('.mtb-h').innerHTML=head;
@@ -1809,10 +1810,92 @@ function cardHTML(m){
    <div class="m2-i">${itemsOrd(p.it).map(i=>i?`<img src="${iimg(i)}" title="${itemTitle(i)}" alt="">`:'<i></i>').join('')}</div>
    <div class="m2-v">${opp?`<span>VS</span><img src="${cimg(opp.c)}" alt="" title="${esc(opp.c)}">${orb(opp)}`:''}</div>
    <div class="m2-sc" data-act="score" data-id="${m.id}" data-p="${p.pid}" title="Click for the score breakdown"><div class="m2-st"><b style="color:${col}">${scv}</b><small>${ord(imp)}</small></div><svg viewBox="0 0 44 44" width="40" height="40"><circle cx="22" cy="22" r="17" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/><circle cx="22" cy="22" r="17" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C*scv/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 22 22)"/></svg></div>
-   <div class="m2-x"><span class="mc-chev ${open?'open':''}" style="pointer-events:none">${IC.chev}</span></div>
-  </div>${open?detailHTML(m):''}</div>`;
+   <div class="m2-x"><span class="m2-ai ${AIO.has(m.id)?'on':''}" data-act="ai" data-id="${m.id}" title="Review this game (from your side)"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6z"/><path d="M18 12l.9 2.1L21 15l-2.1.9L18 18l-.9-2.1L15 15l2.1-.9z"/><path d="M17 3l.6 1.4L19 5l-1.4.6L17 7l-.6-1.4L15 5l1.4-.6z"/></svg></span><span class="mc-chev ${open?'open':''}" style="pointer-events:none">${IC.chev}</span></div>
+  </div>${AIO.has(m.id)?aiHTML(m):''}${open?detailHTML(m):''}</div>`;
 }
 const rowHTML=cardHTML;
+/* ---------- game review (rule-based, from the match timeline; written for the signed-in player's side) ---------- */
+const AIO=new Set(),AIS=new Map();
+const aiT=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function aiAnalyze(m,tl){
+  const p=me(m),fr=tl.info.frames,ev=fr.flatMap(f=>f.events||[]),mins=m.dur/60,pid=p.pid,sup=p.r==='UTILITY';
+  const opp=p.r&&p.r!=='NONE'?m.parts.find(x=>x.t!==p.t&&x.r===p.r):null;
+  const fi=i=>fr[Math.min(i,fr.length-1)],F=(q,i)=>fi(i).participantFrames[q]||{};
+  const cs=(q,i)=>(F(q,i).minionsKilled||0)+(F(q,i).jungleMinionsKilled||0);
+  const tg=(t,i)=>m.parts.filter(x=>x.t===t).reduce((a,x)=>a+(F(x.pid,i).totalGold||0),0);
+  const sg=n=>(n>0?'+':n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString('en-US');
+  const mine=m.teams.find(t=>t.id===p.t)||{},theirs=m.teams.find(t=>t.id!==p.t)||{};
+  const out=[];
+  // Laning
+  {const b=[];let v='n';
+    if(opp){const g15=F(pid,15).totalGold-F(opp.pid,15).totalGold,x15=F(pid,15).xp-F(opp.pid,15).xp;
+      if(!sup)b.push(`CS @10: ${cs(pid,10)} vs ${cs(opp.pid,10)} (${sg(cs(pid,10)-cs(opp.pid,10))})`,`CS @15: ${cs(pid,15)} vs ${cs(opp.pid,15)} (${sg(cs(pid,15)-cs(opp.pid,15))})`);
+      b.push(`Gold @15: ${sg(g15)} vs ${esc(opp.c)}`,`XP @15: ${sg(x15)}`);
+      const ek=ev.filter(e=>e.type==='CHAMPION_KILL'&&e.timestamp<9e5);const k=ek.filter(e=>e.killerId===pid).length,d=ek.filter(e=>e.victimId===pid).length,a=ek.filter(e=>(e.assistingParticipantIds||[]).includes(pid)).length;
+      b.push(`Before 15:00: ${k} kills, ${a} assists, ${d} deaths`);
+      v=g15>=350?'g':g15<=-350?'b':'o'}
+    else b.push('No direct lane opponent for this role, lane comparison skipped');
+    const fb=ev.find(e=>e.type==='CHAMPION_KILL');if(fb)b.push(`First blood ${aiT(fb.timestamp)}: ${fb.killerId===pid?'you got it':fb.victimId===pid?'you gave it':(fb.assistingParticipantIds||[]).includes(pid)?'you assisted':m.parts.find(x=>x.pid===fb.killerId)?.t===p.t?'your team':'enemy team'}`);
+    out.push({k:'Laning',v,b})}
+  // Gold / XP
+  {const b=[];let peak=-1e9,pk=0,low=1e9,lk=0;for(let i=1;i<fr.length;i++){const d=tg(p.t,i)-tg(m.parts.find(x=>x.t!==p.t).t,i);if(d>peak){peak=d;pk=i}if(d<low){low=d;lk=i}}
+    const d15=tg(p.t,15)-tg(m.parts.find(x=>x.t!==p.t).t,15);
+    b.push(`Team gold @15: ${sg(d15)}`,`Biggest lead ${sg(peak)} at ${pk}:00, biggest deficit ${sg(low)} at ${lk}:00`);
+    const mt=m.parts.filter(x=>x.t===p.t).reduce((a,x)=>a+x.g,0);b.push(`Your share of team gold: ${Math.round(p.g/mt*100)}%`);
+    if(p.w&&low<=-2500)b.push('Comeback win, you were far behind at some point');else if(!p.w&&peak>=2500)b.push('Lead thrown, you were far ahead at some point');
+    out.push({k:'Gold & XP',v:d15>=800?'g':d15<=-800?'b':'o',b})}
+  // Deaths
+  {const b=[],dt=ev.filter(e=>e.type==='CHAMPION_KILL'&&e.victimId===pid).map(e=>e.timestamp),rate=p.d/(mins/10);
+    b.push(`${p.d} death${p.d===1?'':'s'} (${rate.toFixed(1)} per 10 min)`);
+    const early=dt.filter(t=>t<9e5).length;if(early)b.push(`${early} before 15:00`);
+    let best=0,at=0;dt.forEach(t=>{const n=dt.filter(x=>x>=t&&x<t+15e4).length;if(n>best){best=n;at=t}});if(best>=3)b.push(`${best} deaths within 2:30, around ${aiT(at)}`);
+    const eo=ev.filter(e=>e.type==='ELITE_MONSTER_KILL'&&e.killerTeamId!==p.t),pre=eo.filter(e=>dt.some(t=>t<=e.timestamp&&e.timestamp-t<=6e4));
+    if(pre.length)b.push(`Died right before the enemy took: ${pre.slice(0,3).map(e=>`${({DRAGON:'Dragon',BARON_NASHOR:'Baron',RIFTHERALD:'Herald',HORDE:'Grubs',ATAKHAN:'Atakhan',ELDER_DRAGON:'Elder'})[e.monsterType]||'objective'} ${aiT(e.timestamp)}`).join(', ')}`);
+    if(dt.length)b.push('Times: '+dt.slice(0,8).map(aiT).join(', ')+(dt.length>8?'…':''));
+    out.push({k:'Deaths',v:rate<=1.5?'g':rate>=3?'b':'o',b})}
+  // Vision
+  {const b=[],vpm=p.v/mins,need=sup?2:p.r==='JUNGLE'?1.2:.9;
+    b.push(`Vision score ${p.v} (${vpm.toFixed(1)}/min)`);
+    if(opp)b.push(`${esc(opp.c)}: ${opp.v}`);
+    const tm=m.parts.filter(x=>x.t===p.t).reduce((a,x)=>a+x.v,0);b.push(`Your share of team vision: ${Math.round(p.v/tm*100)}%`);
+    b.push(`Control wards ${p.x&&p.x.cw!=null?p.x.cw:'?'}, wards placed ${p.x&&p.x.sw!=null?p.x.sw:p.wp}, wards cleared ${p.wk}`);
+    out.push({k:'Vision',v:vpm>=need?'g':vpm<need*.6?'b':'o',b})}
+  // Objectives
+  {const b=[],em=ev.filter(e=>e.type==='ELITE_MONSTER_KILL'&&e.killerTeamId===p.t),tw=ev.filter(e=>e.type==='BUILDING_KILL'&&e.buildingType==='TOWER_BUILDING'&&e.teamId!==p.t);
+    const inv=e=>e.killerId===pid||(e.assistingParticipantIds||[]).includes(pid);
+    b.push(`Dragons ${mine.dr||0}–${theirs.dr||0}, Barons ${mine.ba||0}–${theirs.ba||0}, Heralds ${mine.hr||0}–${theirs.hr||0}, Towers ${mine.tw||0}–${theirs.tw||0}`);
+    const ie=em.filter(inv).length;if(em.length)b.push(`Present at ${ie} of ${em.length} team monster kills`);
+    const it=tw.filter(inv).length;if(tw.length)b.push(`Present at ${it} of ${tw.length} towers taken`);
+    const ft=tw[0];if(ft)b.push(`First tower of your team: ${aiT(ft.timestamp)}`);
+    b.push(`Damage to objectives: ${(p.ob||0).toLocaleString('en-US')}`);
+    const tot=em.length+tw.length,pr=tot?(ie+it)/tot:null;
+    out.push({k:'Objectives',v:pr==null?'n':pr>=.6?'g':pr<.35?'b':'o',b})}
+  // Items
+  {const b=[],pu=[];for(const e of ev){if(e.participantId!==pid)continue;if(e.type==='ITEM_PURCHASED')pu.push([e.timestamp,e.itemId]);else if(e.type==='ITEM_UNDO'){for(let k=pu.length-1;k>=0;k--)if(pu[k][1]===e.beforeId){pu.splice(k,1);break}}}
+    const boots=pu.find(([t,id])=>isBoots(id)),big=pu.find(([t,id])=>DATA.item[id]&&DATA.item[id].gold&&DATA.item[id].gold.total>=2300&&!isBoots(id));
+    b.push(boots?`Boots at ${aiT(boots[0])}`:'No boots bought');
+    if(big)b.push(`First 2300g+ item: ${esc(DATA.item[big[1]].name)} at ${aiT(big[0])}`);
+    const fin=(p.it||[]).slice(0,6).filter(Boolean);b.push(`End of game: ${fin.length}/6 item slots used`);
+    out.push({k:'Items',v:'n',b})}
+  const g=out.filter(x=>x.v==='g').map(x=>x.k),bd=out.filter(x=>x.v==='b').map(x=>x.k);
+  return {sum:[g.length?'Good: '+g.join(', '):'',bd.length?'Work on: '+bd.join(', '):''].filter(Boolean),sec:out,champ:p.c,res:p.w?'Win':'Loss'};
+}
+function aiHTML(m){
+  const st=AIS.get(m.id);if(!st)return '';
+  if(st==='loading')return '<div class="ai-p"><div class="ai-h">GAME REVIEW</div><div class="ai-l">Analysing the game timeline…</div></div>';
+  if(st==='err')return '<div class="ai-p"><div class="ai-h">GAME REVIEW</div><div class="ai-l">Could not load the match timeline. Try again in a minute.</div></div>';
+  const chip={g:'Good',o:'OK',b:'Weak',n:'Info'};
+  return `<div class="ai-p"><div class="ai-h">GAME REVIEW <small>your side · rule-based test, no AI writing</small></div>${st.sum.length?`<div class="ai-s">${st.sum.map(esc).join(' · ')}</div>`:''}<div class="ai-g">${st.sec.map(x=>`<div class="ai-c"><div class="ai-ct"><b>${x.k}</b><i class="ai-v ${x.v}">${chip[x.v]}</i></div><ul>${x.b.map(t=>`<li>${t}</li>`).join('')}</ul></div>`).join('')}</div></div>`;
+}
+async function aiToggle(id){
+  if(AIO.has(id)){AIO.delete(id);const y=scrollY;renderView();scrollTo(0,y);return}
+  AIO.add(id);const m=M.get(id);if(!m)return;
+  if(!AIS.get(id)||AIS.get(id)==='err'){
+    const c=cache.get('ai_'+id);if(c&&c.sec)AIS.set(id,c);
+    else{AIS.set(id,'loading');renderView();
+      try{const tl=TL.get(id)||await api(`/${ctx.cl}/lol/match/v5/matches/${id}/timeline`);TL.set(id,tl);const r=aiAnalyze(m,tl);AIS.set(id,r);cache.set('ai_'+id,r,true)}catch(e){AIS.set(id,'err')}}}
+  const y=scrollY;renderView();scrollTo(0,y);
+}
 const SHARD={5008:['Adaptive Force','+9 Adaptive Force (5.4 Attack Damage or 9 Ability Power, depending on your bonus stats)','statmodsadaptiveforceicon'],5005:['Attack Speed','+10% Attack Speed','statmodsattackspeedicon'],5007:['Ability Haste','+8 Ability Haste','statmodscdrscalingicon'],5010:['Move Speed','+2% Movement Speed','statmodsmovementspeedicon'],5001:['Scaling Health','+10-180 Health (based on level)','statmodshealthscalingicon'],5011:['Health','+65 Health','statmodshealthplusicon'],5002:['Armor','+6 Armor','statmodsarmoricon'],5003:['Magic Resist','+8 Magic Resist','statmodsmagicresicon'],5013:['Tenacity and Slow Resist','+10% Tenacity and Slow Resist','statmodstenacityicon']};
 const shImg=id=>SHARD[id]?`<img class="rn-sh" src="https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/perk-images/statmods/${SHARD[id][2]}.png" alt="">`:'';
 const CPQIDS={solo:[420],flex:[440],normal:[430,400,490]};
@@ -2154,7 +2237,7 @@ function vMatchBody(sel){
   const allSorted=all.slice().sort((x,y)=>y.dl-x.dl||y.n-x.n);
   return `<div class="card mu-p"><div class="mu-hd"><b>${RICO(auto==='all'?'UTILITY':auto)}${syn?'SYNERGIES':'MATCHUPS'} AS ${esc(cdisp2(sel)).toUpperCase()}<span class="mu-i" title="Based on your own ${n0} game${n0===1?'':'s'} as ${esc(cdisp2(sel))} (${Math.round(base)}% win rate). The % is your win rate ${syn?'with':'against'} that champion minus your overall win rate. 2+ games needed.${syn?'':' Lane tag from average gold difference at 15 min, when the timeline is cached.'}">ⓘ</span></b><div class="mu-tg"><button class="${!syn?'on':''}" data-act="mutab" data-m="m">MATCHUPS</button><button class="${syn?'on':''}" data-act="mutab" data-m="s">SYNERGIES</button></div>
     <div class="mu-r2"><div class="ch-ri">${['all',...ROLE_ORDER].map(rbtn).join('')}</div><input id="muq" class="mu-s" placeholder="Search champion..." value="${esc(MUQ)}" autocomplete="off" spellcheck="false"></div></div>
-   ${MUFULL?`<div class="mu-x"><div class="mu-xh"><span class="mu-l g">${syn?'GOOD WITH':'GOOD AGAINST'}</span><button class="mu-col" data-act="mufull">Collapse ▴</button></div><div class="mu-xr">${allSorted.map(e=>card(e,e.dl>=0)).join('')||'<div class="empty">Not enough games (2+ needed per champion).</div>'}</div></div>`:`<div class="mu-g"><div><div class="mu-l g">${syn?'GOOD WITH':'GOOD AGAINST'}</div><div class="mu-row">${slots(good,true)}</div></div>
+   ${MUFULL?`<div class="mu-x"><div class="mu-xh"><span class="mu-l g">${syn?'GOOD WITH':'GOOD AGAINST'}</span><span class="mu-xr2"><span class="mu-l b">${syn?'BAD WITH':'BAD AGAINST'}</span><button class="mu-col" data-act="mufull">Collapse ▴</button></span></div><div class="mu-xr">${allSorted.map(e=>card(e,e.dl>=0)).join('')||'<div class="empty">Not enough games (2+ needed per champion).</div>'}</div></div>`:`<div class="mu-g"><div><div class="mu-l g">${syn?'GOOD WITH':'GOOD AGAINST'}</div><div class="mu-row">${slots(good,true)}</div></div>
    <button class="mu-fl" data-act="mufull"><span>+</span>Full List</button>
    <div><div class="mu-l b">${syn?'BAD WITH':'BAD AGAINST'}</div><div class="mu-row">${slots(bad,false)}</div></div></div>`}
 </div>`;
@@ -2292,6 +2375,7 @@ document.addEventListener('click',e=>{
     return}
   if(a==='mnote'){e.stopPropagation();MTN=MTN===t.dataset.k?null:t.dataset.k;keepSc(renderView);if(!MTN)mtBubble();return}
   if(a==='bedit'){BEDIT=!BEDIT;const y=scrollY;renderView();scrollTo(0,y);return}
+  if(a==='ai'){e.stopPropagation();aiToggle(t.dataset.id);return}
   if(a==='bopen'){const d=t.dataset;if(d.kind==='grp'){const g=bGroups(bAll()[BLDC]||{})[+d.gi]||{};bpkOpen({kind:/^\s*boots?\s*$/i.test(g.t||'')?'boots':'item',grp:1,gi:+d.gi,c:BLDC,i:0,j:+d.j||0,q:''})}else bpkOpen({kind:d.kind,c:BLDC,i:+d.i||0,j:+d.j||0,q:''});return}
   if(a==='gadd'){bEdit(BLDC,b=>{b.groups=bGroups(b).map(g=>({t:g.t,it:g.it.slice()}));b.groups.push({t:'',it:[]})});const y=scrollY;renderView();scrollTo(0,y);return}
   if(a==='gdel'){bEdit(BLDC,b=>{b.groups=bGroups(b).map(g=>({t:g.t,it:g.it.slice()}));b.groups.splice(+t.dataset.gi,1)});const y=scrollY;renderView();scrollTo(0,y);return}
