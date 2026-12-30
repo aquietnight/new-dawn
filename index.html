@@ -996,6 +996,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 .sbx-t{position:fixed;display:none;pointer-events:none}
 .sbx-t i{position:absolute;border-radius:7px;background:rgba(255,255,255,.2);cursor:grab;pointer-events:auto;transition:background .15s}
 .sbx-t i:hover,.sbx-t.drag i{background:rgba(255,255,255,.38)}
+.bd-h button.bd-ib{width:28px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:8px}
 </style>
 </head>
 <body>
@@ -1022,7 +1023,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.173</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.174</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -2412,7 +2413,7 @@ function bldHTML(c){
   const G=bGroups(b).filter(g=>E||g.t||(g.it||[]).length);
   const grpH=G.length||E?`<div class="bd-grps">${G.map((g,gi)=>`<div class="bd-g">${E?`<div class="bd-gt"><input class="bd-ti" data-gi="${gi}" value="${esc(g.t||'')}" placeholder="Title" maxlength="30" autocomplete="off" spellcheck="false"><button class="bd-x" data-act="gdel" data-gi="${gi}" title="Remove this group">×</button></div>`:`<div class="bd-gt"><b>${esc(g.t||'')}</b></div>`}<div class="bd-gg">${(g.it||[]).map((id,j)=>E?btn(id,'bopen',`data-kind="grp" data-gi="${gi}" data-j="${j}"`):itm(id)).join('')}${E&&(g.it||[]).length<6?btn('','bopen',`data-kind="grp" data-gi="${gi}" data-j="${(g.it||[]).length}"`):''}</div></div>`).join('')}${E?'<button class="bd-add" data-act="gadd">+ Add group</button>':''}</div>`:'';
   const empty=!prim&&!sec&&!G.length;
-  return `<div class="card bd-p"><div class="bd-h">${E?'<button data-act="breset">Reset</button>':''}<button data-act="bedit">${E?'Done':'Edit'}</button></div>
+  return `<div class="card bd-p"><div class="bd-h">${E?'<button data-act="breset">Reset</button>':''}<button data-act="bedit" class="bd-ib" title="${E?'Done':'Edit'}" aria-label="${E?'Done':'Edit'}">${E?'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>':'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>'}</button></div>
   ${empty?'<div class="bd-hint">Nothing saved yet. Press Edit to pick runes and items.</div>':`<div class="bd-body">${prim}${sec}${grpH}</div>`}</div>`;
 }
 const bGroups=b=>{if(Array.isArray(b.groups))return b.groups;const g=[];
