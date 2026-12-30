@@ -948,6 +948,7 @@ header{display:block;padding:0}
 .mu-r2{gap:8px}
 .mu-cv{border:0!important;background-repeat:no-repeat;background-size:cover;border-radius:8px;isolation:isolate;-webkit-mask-image:-webkit-radial-gradient(white,black)}
 .mu-cv .mu-ov{left:-1px;right:-1px;bottom:-1px}
+.ch-strip .ch-th{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}.ch-strip .ch-rt{justify-self:end;flex-wrap:nowrap}.ch-strip .ch-mid{justify-self:center}
 </style>
 </head>
 <body>
@@ -974,7 +975,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.154</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.155</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -2437,7 +2438,7 @@ function vPeers(){
   const tile=t=>`<button class="ch-t ${sel===t.c?'on':''}" data-act="chsel" data-v="${esc(t.c)}"><img src="${loadArt(t.c)}" alt=""><b>${t.n} <span style="color:${wrC(t.w/t.n*100)}">${Math.round(t.w/t.n*100)}%</span></b></button>`;
   const colH=r=>{const arr=Object.values(cols[r]).sort((a,b)=>CHS==='games'?b.n-a.n||b.w-a.w:(b.w/b.n)-(a.w/a.n)||b.n-a.n),lim=CHMORE[r]?30:10;
     return `<div class="ch-col"><div class="ch-ch"><span>${RICO(r)} ${ROLES[r].toUpperCase()}</span><small>GAMES · WIN%</small></div>${arr.slice(0,lim).map(c=>{const wr=Math.round(c.w/c.n*100);return `<div class="ch-p"><img src="${loadArt(c.c)}" alt=""><b>${esc(c.c)}</b><i>${c.n}</i><em style="color:${wrC(wr)}">${wr}%</em></div>`}).join('')||'<div class="ch-pe">No data</div>'}${arr.length>10?`<button class="ch-more" data-act="chmore" data-r="${r}">${CHMORE[r]?'SHOW LESS':'SHOW MORE'}</button>`:''}</div>`};
-  return `<div class="card ch-strip"><div class="ch-th"><b>${isT?'TEAMMATES':isM?'CHAMPIONS':'OPPONENTS'}</b><div class="ch-fl">${chRoleBar()}<div class="ch-q">${[['games','Games'],['wr','Win rate']].map(([k,l])=>`<button class="${CHS===k?'on':''}" data-act="chs" data-v="${k}">${l}</button>`).join('')}</div><div class="ch-q">${[['all','All ranked'],['solo','Solo'],['flex','Flex']].map(([k,l])=>`<button class="${CHK===k?'on':''}" data-act="chk" data-v="${k}">${l}</button>`).join('')}</div>${msrBar()}</div></div>
+  return `<div class="card ch-strip"><div class="ch-th"><b>${isT?'TEAMMATES':isM?'CHAMPIONS':'OPPONENTS'}</b><div class="ch-fl ch-mid"><div class="ch-q">${[['games','Games'],['wr','Win rate']].map(([k,l])=>`<button class="${CHS===k?'on':''}" data-act="chs" data-v="${k}">${l}</button>`).join('')}</div><div class="ch-q">${[['all','All ranked'],['solo','Solo'],['flex','Flex']].map(([k,l])=>`<button class="${CHK===k?'on':''}" data-act="chk" data-v="${k}">${l}</button>`).join('')}</div></div><div class="ch-fl ch-rt">${chRoleBar()}${msrBar()}</div></div>
    <div class="ch-tiles">${isM?'':`<button class="ch-t all ${CHSEL==='all'?'on':''}" data-act="chsel" data-v="all"><span>All</span><b>${tn} <span style="color:${wrC(tn?tw/tn*100:0)}">${tn?Math.round(tw/tn*100):0}%</span></b></button>`}${tiles.map(tile).join('')}</div></div>
    ${isM?bldHTML(sel)+vMatchBody(sel):`<div class="ch-cols">${ROLE_ORDER.map(colH).join('')}</div>`}`;
 }
