@@ -962,7 +962,7 @@ header{display:block;padding:0}
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.149</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.150</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1450,7 +1450,9 @@ const seasonName=()=>{const c=selSeason();return c==='all'?'All games':((seasons
 function seasonIcon(){const c=selSeason();return `<button class="sbtn ${c!=='all'?'on':''}" data-act="semenu" title="Season: ${esc(seasonName())}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>`}
 function bnIcon(){return `<button class="sbtn" data-act="bnopen" title="Header background (League art)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></button>`}
 function seasonPick(){return `<div class="spick">${bnIcon()}</div>`}
-function msrBar(){return `<div class="msr"><select class="fselect" data-sx="msr" title="Games range">${seasonOpts(MSR.m,'All time')}<option value="custom" ${MSR.m==='custom'?'selected':''}>Custom dates…</option><option value="__mng">Manage seasons…</option></select>${MSR.m==='custom'?`<input type="date" data-sxd="a" value="${MSR.a}" title="From"><input type="date" data-sxd="b" value="${MSR.b}" title="To">`:''}</div>`}
+const CAL='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+const msrName=()=>MSR.m==='all'?'All time':MSR.m==='custom'?'Custom dates':((seasons().find(x=>x.id===MSR.m)||{}).n||'All time');
+function msrBar(){return `<div class="msr"><button class="sbtn ${MSR.m!=='all'?'on':''}" data-act="msrmenu" title="Games range: ${esc(msrName())}">${CAL}</button>${MSR.m==='custom'?`<input type="date" data-sxd="a" value="${MSR.a}" title="From"><input type="date" data-sxd="b" value="${MSR.b}" title="To">`:''}</div>`}
 const BNR=1215/717;
 const bnHas=bn=>!!(bn&&(bn.c||bn.u||bn.lf));
 const BNRAT={},BNOBJ={};
@@ -2547,6 +2549,8 @@ document.addEventListener('click',e=>{
   if(a==='mnote'){e.stopPropagation();MTN=MTN===t.dataset.k?null:t.dataset.k;keepSc(renderView);if(!MTN)mtBubble();return}
   if(a==='bedit'){BEDIT=!BEDIT;const y=scrollY;renderView();scrollTo(0,y);return}
   if(a==='semenu'){const m=$('#semenu');if(!m.hidden){m.hidden=true;return}const r=t.getBoundingClientRect(),cur=selSeason();m.innerHTML=[['all','All games'],...seasons().reverse().map(x=>[x.id,x.n])].map(([v,l])=>`<button data-act="sesel" data-v="${v}" class="${cur===v?'on':''}">${esc(l)}</button>`).join('')+'<hr><button data-act="sesel" data-v="__mng">Manage seasons…</button>';m.style.left=Math.min(r.left,innerWidth-190)+'px';m.style.top=(r.bottom+6)+'px';m.hidden=false;return}
+  if(a==='msrmenu'){const m=$('#semenu');if(!m.hidden){m.hidden=true;return}const r=t.getBoundingClientRect();m.innerHTML=[['all','All time'],...seasons().reverse().map(x=>[x.id,x.n]),['custom','Custom dates…']].map(([v,l])=>`<button data-act="msrsel" data-v="${v}" class="${MSR.m===v?'on':''}">${esc(l)}</button>`).join('')+'<hr><button data-act="msrsel" data-v="__mng">Manage seasons…</button>';m.style.left=Math.min(r.left,innerWidth-190)+'px';m.style.top=(r.bottom+6)+'px';m.hidden=false;return}
+  if(a==='msrsel'){$('#semenu').hidden=true;const v=t.dataset.v;if(v==='__mng'){$('#sepanel').hidden=false;seasonPanel();return}MSR.m=v;renderView();return}
   if(a==='sesel'){$('#semenu').hidden=true;const v=t.dataset.v;if(v==='__mng'){$('#sepanel').hidden=false;seasonPanel();return}SELS=v;cache.set('seasel',v,true);renderProfile();renderView();return}
   if(a==='bnopen'){const c=bnCur();BNC=c.c||null;BNQ='';$('#bnpanel').hidden=false;bnPanel();return}
   if(a==='bnx'){$('#bnpanel').hidden=true;return}
@@ -2645,7 +2649,7 @@ document.addEventListener('change',e=>{if(e.target.id==='minfile'&&e.target.file
 document.addEventListener('input',e=>{if(e.target.id==='muq'){MUQ=e.target.value;renderView();const i=document.getElementById('muq');if(i){i.focus();i.setSelectionRange(MUQ.length,MUQ.length)}}});
 document.addEventListener('change',e=>{if(e.target.id==='sumn'){SUMF={mode:'last',n:Math.max(1,+e.target.value||40)};renderView()}});
 document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.bq!==undefined){BNQ=e.target.value;const g=$('#bn-g');if(g)g.innerHTML=bnGrid()}});
-document.addEventListener('mousedown',e=>{if(!$('#semenu').hidden&&!e.target.closest('#semenu,[data-act=semenu]'))$('#semenu').hidden=true;if(!$('#bnpanel').hidden&&!e.target.closest('#bnpanel,[data-act=bnopen]'))$('#bnpanel').hidden=true;if(!$('#sepanel').hidden&&!e.target.closest('#sepanel,[data-sx]'))$('#sepanel').hidden=true});
+document.addEventListener('mousedown',e=>{if(!$('#semenu').hidden&&!e.target.closest('#semenu,[data-act=semenu],[data-act=msrmenu]'))$('#semenu').hidden=true;if(!$('#bnpanel').hidden&&!e.target.closest('#bnpanel,[data-act=bnopen]'))$('#bnpanel').hidden=true;if(!$('#sepanel').hidden&&!e.target.closest('#sepanel,[data-sx]'))$('#sepanel').hidden=true});
 document.addEventListener('change',e=>{const t=e.target,k=t.dataset&&t.dataset.sx,d=t.dataset&&t.dataset.sxd,sn=t.dataset&&t.dataset.sn,sd=t.dataset&&t.dataset.sd;
  if(k){const v=t.value;if(v==='__mng'){t.value=k==='main'?selSeason():MSR.m;$('#sepanel').hidden=false;seasonPanel();return}
   if(k==='main'){SELS=v;cache.set('seasel',v,true);renderProfile();renderView()}else{MSR.m=v;renderView()}}
