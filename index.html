@@ -1113,7 +1113,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-31.003</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-31.004</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1907,10 +1907,29 @@ function fixMinary(){ // move Minary data attached to the wrong account onto the
     const k=n.slice(5);if(k==='min_'+ctx.puuid)continue;const r=cache.get(k);
     if(r&&minName(r)===me&&!cache.get('min_'+ctx.puuid)){cache.set('min_'+ctx.puuid,r);localStorage.removeItem(n);window.cloudDel&&window.cloudDel(k)}}
 }
+/* One dot per game: visits that covered several games are split into one estimated point per game (the total of the visit stays exact). Games finished before a visit but loaded late are attached to the first visit after them. */
+function autoPoints(qk){
+  const recs=cache.get(QC[qk].auto+ctx.puuid)||[],out=[];if(!recs.length)return out;
+  const done=new Set(recs.flatMap(r=>r.ids||[])),mn=qk==='solo'?getMin():null,extra=new Map();
+  if(recs.length>1){const ts=recs[0].t;
+    list().filter(m=>m.q===QC[qk].qid&&!isRemake(m)&&!done.has(m.id)&&m.end>ts&&!(mn&&mn.games.length&&m.end<=mn.games[mn.games.length-1].ts)).forEach(m=>{
+      const ri=recs.findIndex((r,i)=>i>0&&r.t>=m.end);if(ri>0){(extra.get(ri)||extra.set(ri,[]).get(ri)).push(m.id)}})}
+  const byId=new Map(list().map(m=>[m.id,m]));
+  recs.forEach((r,ri)=>{
+    const gs=[...(r.ids||[]),...(extra.get(ri)||[])].map(id=>byId.get(id)).filter(Boolean).sort((a,b)=>a.end-b.end);
+    if(gs.length<2&&!(extra.get(ri)||[]).length||!gs.length){out.push({v:r.v,t:r.t,lp:r.d,w:r.d>=0,auto:1,n:gs.length||(r.ids||[]).length,base:r.base});return}
+    const W=gs.filter(m=>me(m).w).length,L=gs.length-W,d=r.d;let x,y;
+    if(!L){x=d/W;y=0}else if(!W){y=-d/L;x=0}else{y=18;x=(d+L*y)/W;if(x<1){x=1;y=(W*x-d)/L}}
+    let v=r.v-d,pt=0;
+    gs.forEach((m,i)=>{const w=!!me(m).w,step=w?x:-y;v+=step;const t=i===gs.length-1?r.t:Math.max(pt+1,Math.min(m.end,r.t-1));pt=t;
+      out.push({v:i===gs.length-1?r.v:Math.round(v),t,lp:Math.round(i===gs.length-1?r.v-(Math.round(v-step)):step),w,auto:1,n:1,est:1})});
+  });
+  return out;
+}
 function lpSeries(qk='solo'){
   const mn=qk==='solo'?getMin():null;let pts=[];
   if(mn&&mn.games.length){pts.push({v:mn.init,t:mn.games[0].ts-1});mn.games.forEach(g=>pts.push({v:g.v,t:g.ts,lp:g.lp,w:g.w,c:g.c,min:1}))}
-  (cache.get(QC[qk].auto+ctx.puuid)||[]).forEach(r=>pts.push({v:r.v,t:r.t,lp:r.d,w:r.d>=0,auto:1,n:(r.ids||[]).length}));
+  autoPoints(qk).forEach(x=>pts.push(x));
   pts.sort((a,b)=>a.t-b.t);const r=seasonRange(selSeason());return r[0]===0&&r[1]===Infinity?pts:pts.filter(p=>p.t>=r[0]&&p.t<r[1]);
 }
 /* Auto-tracking: on every visit compare current LP with the last known point and give the change to the new ranked solo games */
