@@ -1087,6 +1087,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 .ch-t.on:not(.all) .ch-z{box-shadow:0 0 0 2px #a99cf8,0 0 14px rgba(139,124,246,.55)}
 .ch-t.on:not(.all) b{color:#fff}
 #cbpop .cb-q{width:100%;box-sizing:border-box;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--cd-bd);color:var(--text-main);font:inherit;font-size:12px;outline:none}#cbpop .cb-q:focus{border-color:rgba(139,124,246,.55)}
+.am-v{padding:2px 4px 8px;font-size:11px;color:var(--text-muted);text-align:center;opacity:.8}
 </style>
 </head>
 <body>
@@ -1100,7 +1101,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
     <kbd>Ctrl+K</kbd>
   </form>
   <div class="acctw"><button id="auth" type="button" hidden title="Cloud sync">Sign in</button>
-   <div id="amenu" hidden><div class="am-mail" id="am-mail"></div><div class="am-st" id="am-st"></div><button id="am-exp" type="button" class="am-b">Export my data</button><button id="am-imp" type="button" class="am-b">Import data…</button><input type="file" id="am-file" accept="application/json,.json" hidden><button id="am-out" type="button">Sign out</button></div></div>
+   <div id="amenu" hidden><div class="am-mail" id="am-mail"></div><div class="am-st" id="am-st"></div><button id="am-exp" type="button" class="am-b">Export my data</button><button id="am-imp" type="button" class="am-b">Import data…</button><input type="file" id="am-file" accept="application/json,.json" hidden><button id="am-rf" type="button" class="am-b">Refresh to latest version</button><div class="am-v" id="am-v"></div><button id="am-out" type="button">Sign out</button></div></div>
  </div>
 </header>
 <div id="out" hidden>
@@ -1113,7 +1114,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-31.010</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-31.011</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -3236,6 +3237,9 @@ document.querySelector('#am-file').onchange=async e=>{const f=e.target.files[0];
     for(const id in (d.games||{})){const m=d.games[id];if(m&&m.parts&&!cache.get('m_'+id)){saveMatch(id,m);g++}}
     note(`Imported ${a} items and ${g} games. Reloading…`,3000);setTimeout(()=>location.reload(),1500)
   }catch(err){note('Import failed: '+err.message,6000)}};
+document.querySelector('#am-rf').onclick=()=>{ /* reload the page with a fresh address so the newest build is fetched; saved data (localStorage / IndexedDB / cloud) is not touched */
+  const u=new URL(location.href);u.searchParams.set('r',Date.now());location.replace(u.toString())};
+const amV=()=>{const f=document.querySelector('.foot span'),v=document.querySelector('#am-v');if(v)v.textContent=f?f.textContent.trim():''};amV();
 document.querySelector('#am-out').onclick=()=>{menu.hidden=true;signOut(auth)};
 document.addEventListener('click',e=>{if(!e.target.closest('.acctw'))menu.hidden=true});
 </script>
