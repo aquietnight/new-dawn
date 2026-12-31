@@ -1088,6 +1088,25 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 .ch-t.on:not(.all) b{color:#fff}
 #cbpop .cb-q{width:100%;box-sizing:border-box;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--cd-bd);color:var(--text-main);font:inherit;font-size:12px;outline:none}#cbpop .cb-q:focus{border-color:rgba(139,124,246,.55)}
 .am-v{padding:2px 4px 8px;font-size:11px;color:var(--text-muted);text-align:center;opacity:.8}
+#mindlg{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.mind-b{background:var(--pop-bg,#1c1c25)!important;box-shadow:var(--pop-sh,0 16px 40px rgba(0,0,0,.6))!important;border-radius:16px!important;padding:18px 20px 20px!important;width:min(400px,calc(100vw - 32px))!important}
+.mind-h{margin-bottom:14px!important}.mind-h b{display:flex;align-items:center;gap:8px;font-size:12px!important;font-weight:800;letter-spacing:.08em!important;color:#b7b9cf!important}
+.mind-h b::before{content:'';width:3px;height:13px;border-radius:2px;background:linear-gradient(180deg,#a99cf8,#7b6cf6)}
+.mind-h button{width:26px;height:26px;border-radius:8px!important;display:grid;place-items:center;padding:0!important}.mind-h button:hover{background:rgba(255,255,255,.07);color:#fff}
+.mind-stat{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:12px;background:var(--sel-bg);border:1px solid var(--sel-bd);margin-bottom:12px}
+.mind-stat.none{background:rgba(255,255,255,.03);border:1px dashed var(--cd-bd);color:var(--text-muted);font-size:13px}
+.mind-big{font-size:34px;line-height:1;font-weight:800;color:#fff;font-family:'Rajdhani',sans-serif}
+.mind-stat span{display:flex;flex-direction:column;font-size:14px;font-weight:700;color:#e6e6f2}.mind-stat small{font-size:12px;font-weight:600;color:#b7b9cf;margin-top:2px}
+.mind-b .mind-s{line-height:1.45;margin:8px 2px!important}
+.mind-b p#mind-c{display:flex;align-items:flex-start;gap:8px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--cd-bd);color:#c9cadb;margin:10px 0 0!important}
+.mind-b p#mind-c::before{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:#8b7cf6;margin-top:4px;box-shadow:0 0 8px rgba(139,124,246,.7)}
+.mind-a{margin-top:16px!important;gap:8px!important}
+.mind-a button{border:1px solid var(--cd-bd)!important;background:rgba(255,255,255,.04)!important;color:var(--text-main)!important;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
+.mind-a button:hover{background:rgba(255,255,255,.09)!important}
+.mind-a button.pri{background:var(--sel-bg)!important;border-color:var(--sel-bd)!important;color:#fff!important;flex:1 1 100%;padding:10px 12px!important;font-size:13px!important}
+.mind-a button.pri:hover{filter:brightness(1.15)}
+.mind-a button.mind-d{color:#ff9a9a!important;border-color:rgba(255,120,120,.3)!important}.mind-a button.mind-d:hover{background:rgba(255,120,120,.1)!important}
+.mind-a button[data-act=minsync]{flex:1}
 </style>
 </head>
 <body>
@@ -1114,7 +1133,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-31.011</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-31.012</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -2067,7 +2086,7 @@ function showMinDlg(over){
   let d=document.getElementById('mindlg');if(!d){d=document.createElement('div');d.id='mindlg';document.body.appendChild(d)}
   const mn=getMin();
   d.innerHTML=`<div class="mind-b"><div class="mind-h"><b>Minary import</b><button data-act="mindlgx" aria-label="Close">✕</button></div>
-   <p>${mn?`<b>${mn.games.length}</b> games imported${mn.name?` from <b>${esc(mn.name)}</b>`:''}.`:'No Minary data imported for this account yet.'}</p>
+   <div class="mind-stat${mn?'':' none'}">${mn?`<b class="mind-big">${mn.games.length}</b><span>games imported${mn.name?`<small>from ${esc(mn.name)}</small>`:''}</span>`:'<span>No Minary data imported for this account yet.</span>'}</div>
    <p class="mind-s">Imported games feed the LP graph and history. Import is read-only: your backup file is never changed.</p>
    <p class="mind-s" id="mind-c">Cloud: checking…</p>
    <div class="mind-a"><button class="pri" data-act="minimp">${mn?'Re-import backup…':'Import backup…'}</button>${mn?'<button data-act="minclear" class="mind-d">Remove imported data</button>':''}<button data-act="minsync">Sync with cloud now</button></div></div>`;
