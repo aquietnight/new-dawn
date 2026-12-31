@@ -1132,7 +1132,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-31.015</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-31.016</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1862,7 +1862,7 @@ function impact(m){
 }
 
 /* ---------- profile + tabs (Minary layout) ---------- */
-let LPP='all',HMODE='wr',SUMF={mode:'all',n:40};
+let LPP='all',HMODE='wr',SUMF={mode:'all',n:30};
 const IC={
  overview:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>',
  champions:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/></svg>',
@@ -2180,7 +2180,7 @@ function fpopHTML(champs,opps){
    <div class="fp-l">Score</div><div class="fp-s">${[['50','> 50'],['75','> 75'],['100','= 100']].map(sb).join('')}</div>
    <div class="fp-l">Matchup</div><div class="fp-m">${dd('champ','Champion',champs)}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M9.5 17.5L21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2"/></svg>${dd('opp','Opponent',opps)}</div></div>`}
 function stripHTML(ms){
-  let g=ms.filter(m=>!isRemake(m));if(SUMF.mode==='last')g=g.slice(0,SUMF.n);
+  let g=ms.filter(m=>!isRemake(m));if(SUMF.mode==='last')g=g.slice(0,SUMF.n);g=g.slice(0,30); // max 30 games
   const n=g.length;let k=0,d=0,a=0,w=0,pl=0,pn=0,mvp=0,ace=0;const ch={};
   g.forEach(m=>{const p=me(m);k+=p.k;d+=p.d;a+=p.a;w+=p.w?1:0;
     const c=ch[p.c]||(ch[p.c]={c:p.c,n:0,w:0,k:0,d:0,a:0});c.n++;c.w+=p.w?1:0;c.k+=p.k;c.d+=p.d;c.a+=p.a;
@@ -3058,7 +3058,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
 });
 document.addEventListener('change',e=>{if(e.target.id==='minfile'&&e.target.files[0]){importMinary(e.target.files[0]);e.target.value=''}});
 document.addEventListener('input',e=>{if(e.target.id==='muq'){MUQ=e.target.value;renderView();const i=document.getElementById('muq');if(i){i.focus();i.setSelectionRange(MUQ.length,MUQ.length)}}});
-document.addEventListener('change',e=>{if(e.target.id==='sumn'){SUMF={mode:'last',n:Math.max(1,+e.target.value||40)};renderView()}});
+document.addEventListener('change',e=>{if(e.target.id==='sumn'){SUMF={mode:'last',n:Math.min(30,Math.max(1,+e.target.value||30))};renderView()}});
 document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.bq!==undefined){BNQ=e.target.value;const g=$('#bn-g');if(g)g.innerHTML=bnGrid()}});
 document.addEventListener('mousedown',e=>{if(!$('#semenu').hidden&&!e.target.closest('#semenu,[data-act=semenu],[data-act=msrmenu]'))$('#semenu').hidden=true;if(!$('#bnpanel').hidden&&!e.target.closest('#bnpanel,[data-act=bnopen]'))$('#bnpanel').hidden=true;if(!$('#sepanel').hidden&&!e.target.closest('#sepanel,[data-sx]'))$('#sepanel').hidden=true});
 document.addEventListener('change',e=>{const t=e.target,k=t.dataset&&t.dataset.sx,d=t.dataset&&t.dataset.sxd,sn=t.dataset&&t.dataset.sn,sd=t.dataset&&t.dataset.sd;
