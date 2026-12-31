@@ -1132,7 +1132,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-31.013</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-31.014</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1180,17 +1180,22 @@ async function apiRaw(path,tries=3){
   throw new Error('Rate limited, retry in a minute');
 }
 /* played games live in IndexedDB (big quota) with an in-memory copy; localStorage (5 MB) filled up and dropped other accounts' games */
-let IDBOK=false,IDB=null;const MCX=new Map();
+let IDBOK=false,IDB=null;const MCX=new Map(),KVX=new Map(); /* KVX: small settings/LP/Minary keys that did not fit in localStorage (Safari ~5 MB); kept in IndexedDB under 'k:<key>' */
 const IDBP=new Promise(res=>{try{const rq=indexedDB.open('aya2',1);rq.onupgradeneeded=()=>rq.result.createObjectStore('m');rq.onerror=rq.onblocked=()=>res();
   rq.onsuccess=()=>{IDB=rq.result;const tx=IDB.transaction('m','readonly'),cur=tx.objectStore('m').openCursor();
-    cur.onsuccess=()=>{const c=cur.result;if(c){MCX.set(c.key,c.value);c.continue()}};
+    cur.onsuccess=()=>{const c=cur.result;if(c){if(typeof c.key==='string'&&c.key.startsWith('k:'))KVX.set(c.key.slice(2),c.value);else MCX.set(c.key,c.value);c.continue()}};
     tx.oncomplete=()=>{const old=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('aya2_m_'))old.push(k)}
       if(!old.length){IDBOK=true;return res()}
       const t2=IDB.transaction('m','readwrite'),s2=t2.objectStore('m');
       old.forEach(k=>{try{const id=k.slice(7),v=JSON.parse(localStorage.getItem(k));if(v&&v.parts&&!MCX.has(id)){MCX.set(id,v);s2.put(v,id)}}catch{}});
       t2.oncomplete=()=>{old.forEach(k=>localStorage.removeItem(k));IDBOK=true;res()};t2.onerror=t2.onabort=()=>res()};
     tx.onerror=tx.onabort=()=>res()}}catch{res()}});
-const cache={get:k=>{if(k.startsWith('m_')){const x=MCX.get(k.slice(2));if(x)return x}try{return JSON.parse(localStorage.getItem('aya2_'+k))}catch{return null}},set:(k,v,noSync)=>{if(IDBOK&&k.startsWith('m_')){const id=k.slice(2);MCX.set(id,v);try{IDB.transaction('m','readwrite').objectStore('m').put(v,id)}catch{}try{localStorage.removeItem('aya2_'+k)}catch{}return}try{localStorage.setItem('aya2_'+k,JSON.stringify(v))}catch{}if(!noSync&&window.cloudPush)window.cloudPush(k,v)}};
+const cache={get:k=>{if(k.startsWith('m_')){const x=MCX.get(k.slice(2));if(x)return x}if(KVX.has(k))return KVX.get(k);try{return JSON.parse(localStorage.getItem('aya2_'+k))}catch{return null}},
+  del:k=>{try{localStorage.removeItem('aya2_'+k)}catch{}if(KVX.delete(k)&&IDB){try{IDB.transaction('m','readwrite').objectStore('m').delete('k:'+k)}catch{}}},
+  set:(k,v,noSync)=>{if(IDBOK&&k.startsWith('m_')){const id=k.slice(2);MCX.set(id,v);try{IDB.transaction('m','readwrite').objectStore('m').put(v,id)}catch{}try{localStorage.removeItem('aya2_'+k)}catch{}return}
+    let where='ls';try{localStorage.setItem('aya2_'+k,JSON.stringify(v));if(KVX.delete(k)&&IDB){try{IDB.transaction('m','readwrite').objectStore('m').delete('k:'+k)}catch{}}}
+    catch{KVX.set(k,v);where='mem';if(IDB){try{IDB.transaction('m','readwrite').objectStore('m').put(v,'k:'+k);where='idb'}catch{}}} // localStorage full: keep in IndexedDB instead
+    if(!noSync&&window.cloudPush)window.cloudPush(k,v);return where}};
 
 /* ---------- accounts ---------- */
 const DEF_ACCTS=[{id:'Aya#nZk',reg:'euw1|europe',own:1,u:0},{id:'Sawano#NKO',reg:'euw1|europe',own:1,u:0},{id:'zutomayo#NKO',reg:'euw1|europe',own:1,u:0},{id:'a quiet night#NKO',reg:'euw1|europe',own:1,u:0},{id:'veraemoro#EUW',reg:'euw1|europe',own:1,u:0},{id:'sad tomato#NKO',reg:'euw1|europe',own:1,u:0}];
@@ -3047,7 +3052,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
     showMinDlg(msg);renderView()})()}
  else if(a==='mindlgx'){$('#mindlg').hidden=true}
  else if(a==='minimp'){$('#mindlg').hidden=true;$('#minfile').click()}
- else if(a==='minclear'){if(!confirm('Remove the imported Minary data for this account?'))return;localStorage.removeItem('aya2_min_'+ctx.puuid);window.cloudDel&&window.cloudDel('min_'+ctx.puuid);$('#mindlg').hidden=true;renderView()}
+ else if(a==='minclear'){if(!confirm('Remove the imported Minary data for this account?'))return;cache.del('min_'+ctx.puuid);window.cloudDel&&window.cloudDel('min_'+ctx.puuid);$('#mindlg').hidden=true;renderView()}
  else if(a==='hmode'){HMODE=t.dataset.m;renderView()}
  else if(a==='sumf'){SUMF={mode:t.dataset.m,n:SUMF.n};renderView()}
 });
@@ -3134,7 +3139,7 @@ const auth=getAuth(app),db=getFirestore(app),btn=document.querySelector('#auth')
 let user=null,ready=false;const timers={};let readyRes;const readyP=new Promise(r=>readyRes=r);
 const synced=k=>/^(lp_|auto_|autof_|min_|bn_|rks$|mutag$|mubuild$|mucnt$|mutagdef$|seasons$|accounts$|favcats$)/.test(k);
 const ref=k=>doc(db,'users',user.uid,'data',k);
-const rd=k=>{try{return JSON.parse(localStorage.getItem('aya2_'+k))}catch{return null}};
+const rd=k=>cache.get(k);
 function mergeRks(a,b){const o=JSON.parse(JSON.stringify(a));for(const id in b){const s=o[id]??(o[id]={});for(const pu in b[id])if(!s[pu]||(b[id][pu][2]||0)<(s[pu][2]||0))s[pu]=b[id][pu]}return o}
 function merge(a,b,k){
   if(a==null)return b;if(b==null)return a;if(k==='rks')return mergeRks(a,b);if(k==='mutag'||k==='mubuild'||k==='mucnt'){const o={...a};for(const x in b)if(!o[x]||(b[x].at||0)>(o[x].at||0))o[x]=b[x];return o}
@@ -3146,11 +3151,10 @@ window.cloudPush=(k,v)=>{if(!user||!ready||!synced(k))return;clearTimeout(timers
 window.cloudDel=k=>{if(user&&ready&&synced(k))deleteDoc(ref(k)).catch(()=>{})};
 /* status / manual sync of the imported Minary data (shown in the Minary import dialog) */
 window.minCloud=async p=>{if(!user||!ready)return{s:'signin'};try{const d=await getDoc(ref('min_'+p));if(!d.exists())return{s:'none'};let n=0;try{n=(JSON.parse(d.data().v).games||[]).length}catch{}return{s:'ok',n}}catch(e){return{s:'err',e:e.code||e.message}}};
-window.minPull=async p=>{if(!user)return{s:'signin'};try{const d=await getDoc(ref('min_'+p));if(!d.exists())return{s:'none'};const v=JSON.parse(d.data().v),key='aya2_min_'+p,str=JSON.stringify(v);
-  try{localStorage.setItem(key,str)}catch(e){ /* storage full: drop redundant legacy copies of games already kept in IndexedDB, then retry once */
-    for(let i=localStorage.length-1;i>=0;i--){const n=localStorage.key(i);if(n&&n.startsWith('aya2_m_')&&typeof MCX!=='undefined'&&MCX.has(n.slice(7)))localStorage.removeItem(n)}
-    try{localStorage.setItem(key,str)}catch(e2){return{s:'full'}}}
-  return{s:'ok',n:(v.games||[]).length,name:v.name||''}}catch(e){return{s:'err',e:e.code||e.message}}};
+window.minPull=async p=>{if(!user)return{s:'signin'};try{const d=await getDoc(ref('min_'+p));if(!d.exists())return{s:'none'};const v=JSON.parse(d.data().v);
+  const w=cache.set('min_'+p,v,true); /* 'ls' localStorage, 'idb' IndexedDB (localStorage full), 'mem' only until the page is closed */
+  if(w==='mem')return{s:'full'};
+  return{s:'ok',n:(v.games||[]).length,name:v.name||'',w}}catch(e){return{s:'err',e:e.code||e.message}}};
 window.cloudSyncNow=async()=>{if(!user)return{s:'signin'};try{await pull();return{s:'ok'}}catch(e){return{s:'err',e:e.code||e.message}}};
 async function pull(){
   const col=collection(db,'users',user.uid,'data'); // cloud copies of loaded games (ids cs_…) are fetched per account on click, not here
@@ -3158,6 +3162,7 @@ async function pull(){
   snap.forEach(d=>{try{remote[d.id]=JSON.parse(d.data().v)}catch{}});
   const keys=new Set(Object.keys(remote));
   for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(n.startsWith('aya2_')&&synced(n.slice(5)))keys.add(n.slice(5))}
+  KVX.forEach((v,k)=>{if(synced(k))keys.add(k)});
   for(const k of keys){
     const l=rd(k),r=remote[k],m=merge(l,r,k);
     if(JSON.stringify(m)!==JSON.stringify(l))cache.set(k,m,true);
@@ -3238,6 +3243,7 @@ btn.onclick=()=>{if(user)menu.hidden=!menu.hidden;else signInWithPopup(auth,new 
 /* backup: everything saved on this device (settings, accounts, tags, LP history, played games) in one file; import merges, never overwrites newer data */
 document.querySelector('#am-exp').onclick=()=>{try{
   const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('aya2_'))ls[k]=localStorage.getItem(k)}
+  KVX.forEach((v,k)=>{ls['aya2_'+k]=JSON.stringify(v)});
   const games={};MCX.forEach((m,id)=>{if(m&&m.parts)games[id]=m});
   const blob=new Blob([JSON.stringify({format:'aya-tracker-backup',v:1,at:new Date().toISOString(),ls,games})],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='aya-tracker-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
