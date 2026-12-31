@@ -1113,7 +1113,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-31.009</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-31.010</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -2062,7 +2062,7 @@ function buildLPMap(){
 function addAutoMap(){ // per-game LP: exact when one game fell between two visits, estimated (est) when a visit covered several
   ['solo','flex'].forEach(q=>autoPoints(q).forEach(x=>{if(x.id&&!LPMAP.has(x.id))LPMAP.set(x.id,{lp:x.lp,n:1,est:!!x.est})}));
 }
-function showMinDlg(){
+function showMinDlg(over){
   let d=document.getElementById('mindlg');if(!d){d=document.createElement('div');d.id='mindlg';document.body.appendChild(d)}
   const mn=getMin();
   d.innerHTML=`<div class="mind-b"><div class="mind-h"><b>Minary import</b><button data-act="mindlgx" aria-label="Close">✕</button></div>
@@ -2072,7 +2072,7 @@ function showMinDlg(){
    <div class="mind-a"><button class="pri" data-act="minimp">${mn?'Re-import backup…':'Import backup…'}</button>${mn?'<button data-act="minclear" class="mind-d">Remove imported data</button>':''}<button data-act="minsync">Sync with cloud now</button></div></div>`;
   d.onclick=e=>{if(e.target===d)d.hidden=true};d.hidden=false;
   const P=ctx.puuid,loc=mn?mn.games.length:0;
-  (async()=>{const c=window.minCloud?await window.minCloud(P):{s:'signin'},el=document.getElementById('mind-c');if(!el)return;
+  (async()=>{if(over){const e0=document.getElementById('mind-c');if(e0)e0.textContent=over;return}const c=window.minCloud?await window.minCloud(P):{s:'signin'},el=document.getElementById('mind-c');if(!el)return;
     el.textContent=c.s==='signin'?'Cloud: not signed in. Sign in with Google (top right) to sync.':c.s==='err'?'Cloud error: '+c.e:
       c.s==='none'?(loc?'Cloud: this data is NOT in the cloud yet. Press “Sync with cloud now”.':'Cloud: nothing saved for this account.'):
       (loc?`Cloud: ${c.n} games saved. This device: ${loc}.`:`Cloud: ${c.n} games saved, but not loaded on this device yet. Press “Sync with cloud now”.`)})();
@@ -3016,7 +3016,16 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
  else if(a==='mmrcalc'){startMMR(t.dataset.q)}
  else if(a==='lpp'){LPP=t.dataset.p;renderView()}
  else if(a==='minmenu'){e.stopPropagation();showMinDlg()}
- else if(a==='minsync'){const el=document.getElementById('mind-c');if(el)el.textContent='Cloud: syncing…';(window.cloudSyncNow?window.cloudSyncNow():Promise.resolve({s:'signin'})).then(r=>{if(r.s==='err'){const e2=document.getElementById('mind-c');if(e2)e2.textContent='Cloud error: '+r.e;return}showMinDlg();renderView()})}
+ else if(a==='minsync'){const el=document.getElementById('mind-c');if(el)el.textContent='Cloud: syncing…';
+  (async()=>{let msg='';const say=m=>{const e2=document.getElementById('mind-c');if(e2)e2.textContent=m};
+    try{const r0=window.cloudSyncNow?await window.cloudSyncNow():{s:'signin'};if(r0.s==='err'){say('Cloud error: '+r0.e);return}
+      if(r0.s==='signin'){say('Cloud: not signed in. Sign in with Google (top right) first.');return}
+      if(!getMin()){const r=await window.minPull(ctx.puuid);
+        if(r.s==='full'){say('This device has no free storage left for the data (Safari storage is full). Nothing was saved.');return}
+        if(r.s==='err'){say('Cloud error: '+r.e);return}
+        if(r.s==='ok'&&!getMin())msg=`Cloud data belongs to the profile “${r.name}”, which doesn't match this account (${ctx.acc.gameName}).`}}
+    catch(e){say('Sync failed: '+(e.message||e));return}
+    showMinDlg(msg);renderView()})()}
  else if(a==='mindlgx'){$('#mindlg').hidden=true}
  else if(a==='minimp'){$('#mindlg').hidden=true;$('#minfile').click()}
  else if(a==='minclear'){if(!confirm('Remove the imported Minary data for this account?'))return;localStorage.removeItem('aya2_min_'+ctx.puuid);window.cloudDel&&window.cloudDel('min_'+ctx.puuid);$('#mindlg').hidden=true;renderView()}
@@ -3118,6 +3127,11 @@ window.cloudPush=(k,v)=>{if(!user||!ready||!synced(k))return;clearTimeout(timers
 window.cloudDel=k=>{if(user&&ready&&synced(k))deleteDoc(ref(k)).catch(()=>{})};
 /* status / manual sync of the imported Minary data (shown in the Minary import dialog) */
 window.minCloud=async p=>{if(!user||!ready)return{s:'signin'};try{const d=await getDoc(ref('min_'+p));if(!d.exists())return{s:'none'};let n=0;try{n=(JSON.parse(d.data().v).games||[]).length}catch{}return{s:'ok',n}}catch(e){return{s:'err',e:e.code||e.message}}};
+window.minPull=async p=>{if(!user)return{s:'signin'};try{const d=await getDoc(ref('min_'+p));if(!d.exists())return{s:'none'};const v=JSON.parse(d.data().v),key='aya2_min_'+p,str=JSON.stringify(v);
+  try{localStorage.setItem(key,str)}catch(e){ /* storage full: drop redundant legacy copies of games already kept in IndexedDB, then retry once */
+    for(let i=localStorage.length-1;i>=0;i--){const n=localStorage.key(i);if(n&&n.startsWith('aya2_m_')&&typeof MCX!=='undefined'&&MCX.has(n.slice(7)))localStorage.removeItem(n)}
+    try{localStorage.setItem(key,str)}catch(e2){return{s:'full'}}}
+  return{s:'ok',n:(v.games||[]).length,name:v.name||''}}catch(e){return{s:'err',e:e.code||e.message}}};
 window.cloudSyncNow=async()=>{if(!user)return{s:'signin'};try{await pull();return{s:'ok'}}catch(e){return{s:'err',e:e.code||e.message}}};
 async function pull(){
   const col=collection(db,'users',user.uid,'data'); // cloud copies of loaded games (ids cs_…) are fetched per account on click, not here
