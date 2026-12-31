@@ -1140,7 +1140,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-31.029</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-31.030</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -2820,7 +2820,7 @@ function vMatchBody(sel){
   const rbtn=r=>`<button class="${effR===r?'on':''}" data-act="mur" data-r="${r}" title="${r==='all'?'All roles':ROLES[r]}">${RICO(r)}</button>`;
   const allSorted=(MUEDIT?all1:all).slice().sort((x,y)=>y.dl-x.dl||y.n-x.n);
   return `<div class="card mu-p"><div class="mu-hd"><b>${RICO(auto==='all'?'UTILITY':auto)}${syn?'SYNERGIES':'MATCHUPS'} AS ${esc(cdisp2(sel)).toUpperCase()}<span class="mu-i" title="Based on your own ${n0} game${n0===1?'':'s'} as ${esc(cdisp2(sel))} (${Math.round(base)}% win rate). The % is your win rate ${syn?'with':'against'} that champion minus your overall win rate. 2+ games needed (tick Show all in the Full List for 1-game ones; Hide/Show per matchup).${syn?'':' Lane tag from average gold difference at 15 min, when the timeline is cached.'}">ⓘ</span></b><div class="mu-tg"><button class="${!syn?'on':''}" data-act="mutab" data-m="m">MATCHUPS</button><button class="${syn?'on':''}" data-act="mutab" data-m="s">SYNERGIES</button></div>
-    <div class="mu-r2">${MUFULL?`<div class="mu-fb">${MUEDIT?`<label><input type="checkbox" data-act="muall" ${MUALL?'checked':''}> Show all (1 game too)</label>`:''}<button data-act="muedit">${MUEDIT?'Done ✓':'Show / hide ✎'}</button></div>`:''}<div class="ch-ri">${['all',...ROLE_ORDER].map(rbtn).join('')}</div></div></div>
+    <div class="mu-r2">${MUFULL?`<div class="mu-fb">${MUEDIT?`<label title="Also show matchups played only once"><input type="checkbox" data-act="muall" ${MUALL?'checked':''}> Show all</label>`:''}<button data-act="muedit" title="${MUEDIT?'Done':'Show / hide matchups'}" aria-label="${MUEDIT?'Done':'Show / hide matchups'}">${MUEDIT?'✓':'✎'}</button></div>`:''}<div class="ch-ri">${['all',...ROLE_ORDER].map(rbtn).join('')}</div></div></div>
    ${MUFULL?`<div class="mu-x"><div class="mu-xh"><span class="mu-l g">${syn?'GOOD WITH':'GOOD AGAINST'}</span><button class="mu-col" data-act="mufull">Collapse ▴</button><span class="mu-l b">${syn?'BAD WITH':'BAD AGAINST'}</span></div><div class="mu-xr">${allSorted.map(e=>card(e,e.dl>=0,MUEDIT)).join('')||'<div class="empty">Not enough games (2+ needed per champion).</div>'}</div></div>`:`<div class="mu-g"><div><div class="mu-l g">${syn?'GOOD WITH':'GOOD AGAINST'}</div><div class="mu-row">${slots(good,true)}</div></div>
    <button class="mu-fl" data-act="mufull"><span>+</span>Full List</button>
    <div><div class="mu-l b">${syn?'BAD WITH':'BAD AGAINST'}</div><div class="mu-row">${slots(bad,false)}</div></div></div>`}
