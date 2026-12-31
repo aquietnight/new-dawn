@@ -1113,7 +1113,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-31.008</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-31.009</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -2068,8 +2068,14 @@ function showMinDlg(){
   d.innerHTML=`<div class="mind-b"><div class="mind-h"><b>Minary import</b><button data-act="mindlgx" aria-label="Close">✕</button></div>
    <p>${mn?`<b>${mn.games.length}</b> games imported${mn.name?` from <b>${esc(mn.name)}</b>`:''}.`:'No Minary data imported for this account yet.'}</p>
    <p class="mind-s">Imported games feed the LP graph and history. Import is read-only: your backup file is never changed.</p>
-   <div class="mind-a"><button class="pri" data-act="minimp">${mn?'Re-import backup…':'Import backup…'}</button>${mn?'<button data-act="minclear" class="mind-d">Remove imported data</button>':''}</div></div>`;
+   <p class="mind-s" id="mind-c">Cloud: checking…</p>
+   <div class="mind-a"><button class="pri" data-act="minimp">${mn?'Re-import backup…':'Import backup…'}</button>${mn?'<button data-act="minclear" class="mind-d">Remove imported data</button>':''}<button data-act="minsync">Sync with cloud now</button></div></div>`;
   d.onclick=e=>{if(e.target===d)d.hidden=true};d.hidden=false;
+  const P=ctx.puuid,loc=mn?mn.games.length:0;
+  (async()=>{const c=window.minCloud?await window.minCloud(P):{s:'signin'},el=document.getElementById('mind-c');if(!el)return;
+    el.textContent=c.s==='signin'?'Cloud: not signed in. Sign in with Google (top right) to sync.':c.s==='err'?'Cloud error: '+c.e:
+      c.s==='none'?(loc?'Cloud: this data is NOT in the cloud yet. Press “Sync with cloud now”.':'Cloud: nothing saved for this account.'):
+      (loc?`Cloud: ${c.n} games saved. This device: ${loc}.`:`Cloud: ${c.n} games saved, but not loaded on this device yet. Press “Sync with cloud now”.`)})();
 }
 function importMinary(file){
   const r=new FileReader();r.onerror=()=>note('Could not read the file',4000);
@@ -3010,6 +3016,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
  else if(a==='mmrcalc'){startMMR(t.dataset.q)}
  else if(a==='lpp'){LPP=t.dataset.p;renderView()}
  else if(a==='minmenu'){e.stopPropagation();showMinDlg()}
+ else if(a==='minsync'){const el=document.getElementById('mind-c');if(el)el.textContent='Cloud: syncing…';(window.cloudSyncNow?window.cloudSyncNow():Promise.resolve({s:'signin'})).then(r=>{if(r.s==='err'){const e2=document.getElementById('mind-c');if(e2)e2.textContent='Cloud error: '+r.e;return}showMinDlg();renderView()})}
  else if(a==='mindlgx'){$('#mindlg').hidden=true}
  else if(a==='minimp'){$('#mindlg').hidden=true;$('#minfile').click()}
  else if(a==='minclear'){if(!confirm('Remove the imported Minary data for this account?'))return;localStorage.removeItem('aya2_min_'+ctx.puuid);window.cloudDel&&window.cloudDel('min_'+ctx.puuid);$('#mindlg').hidden=true;renderView()}
@@ -3109,6 +3116,9 @@ function merge(a,b,k){
 async function put(k,v){try{await setDoc(ref(k),{v:JSON.stringify(v),u:Date.now()})}catch(e){console.warn('cloud save failed',e);note('Cloud save failed: '+(e.code||e.message),5000)}}
 window.cloudPush=(k,v)=>{if(!user||!ready||!synced(k))return;clearTimeout(timers[k]);timers[k]=setTimeout(()=>put(k,v),1500)};
 window.cloudDel=k=>{if(user&&ready&&synced(k))deleteDoc(ref(k)).catch(()=>{})};
+/* status / manual sync of the imported Minary data (shown in the Minary import dialog) */
+window.minCloud=async p=>{if(!user||!ready)return{s:'signin'};try{const d=await getDoc(ref('min_'+p));if(!d.exists())return{s:'none'};let n=0;try{n=(JSON.parse(d.data().v).games||[]).length}catch{}return{s:'ok',n}}catch(e){return{s:'err',e:e.code||e.message}}};
+window.cloudSyncNow=async()=>{if(!user)return{s:'signin'};try{await pull();return{s:'ok'}}catch(e){return{s:'err',e:e.code||e.message}}};
 async function pull(){
   const col=collection(db,'users',user.uid,'data'); // cloud copies of loaded games (ids cs_…) are fetched per account on click, not here
   const [s1,s2]=await Promise.all([getDocs(query(col,where(documentId(),'<','cs_'))),getDocs(query(col,where(documentId(),'>=','cs`')))]);const remote={};const snap={forEach:f=>{s1.forEach(f);s2.forEach(f)}};
