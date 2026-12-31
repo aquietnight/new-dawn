@@ -14,7 +14,7 @@
 --accent:#5DA3E0;--accent-dim:rgba(93,163,224,.16);--gold:#c89b3c;--radius:20px;
 --ease:cubic-bezier(.4,0,.2,1);--spring:cubic-bezier(.34,1.56,.64,1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{-webkit-font-smoothing:antialiased}
+html{-webkit-font-smoothing:antialiased;scrollbar-gutter:stable}
 body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.5 -apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',system-ui,sans-serif;min-height:100vh}
 a{color:inherit}
 @keyframes fade{from{opacity:0}to{opacity:1}}
@@ -1133,7 +1133,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-31.025</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-31.026</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1903,7 +1903,7 @@ function filterBar(){
    ${sel('champ',[['all','All champions'],...champs.map(c=>[c,c])])}
    <span class="mut sm">${filtered().length} of ${M.size} loaded games</span></div>`;
 }
-function fitMuXr(){const r=document.querySelector('.mu-xr');if(!r)return;r.style.width='';const w=r.parentElement.clientWidth,n=Math.max(1,Math.floor((w+8)/94));if(r.scrollWidth>w)r.style.width=(n*94-8)+'px'} // Full List row: show whole cards only (card 86 + gap 8)
+function fitMuXr(){const r=document.querySelector('.mu-xr');if(!r)return;r.style.gap='';const W=r.clientWidth;if(r.scrollWidth<=W+1)return;const c=[...r.children];let sum=0,n=0;for(const k of c){const w=k.getBoundingClientRect().width;if(sum+w+8*n>W+.5)break;sum+=w;n++}if(n>=2)r.style.gap=((W-sum)/(n-1))+'px'} // Full List row: the last visible card ends exactly at the right edge (gap grows a little)
 window.addEventListener('resize',()=>fitMuXr());
 function renderView(){
   if(!ctx)return;renderTabs();const v=$('#view');
