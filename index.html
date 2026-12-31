@@ -834,7 +834,7 @@ header{display:block;padding:0}
 .mu-fl{width:104px;height:200px;margin-top:26px;background:rgba(255,255,255,.04);border:1px solid var(--hb);border-radius:8px;color:var(--text-main);font-weight:700;font-size:13px;cursor:pointer}.mu-fl span{display:block;font-size:26px;font-weight:300}
 .mu-xh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.mu-xh .mu-l{margin:0}.mu-xr2{display:flex;align-items:center;gap:14px}.mu-col{background:none;border:0;color:var(--text-muted);font-size:11px;font-weight:700;cursor:pointer}
 .mu-xr{display:flex;gap:8px;overflow-x:auto;padding-bottom:22px}
-.mu-x .mu-xh{height:18px;margin-bottom:8px!important}
+.mu-fb{display:flex;align-items:center;gap:8px;margin-right:8px;white-space:nowrap}.mu-fb button{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);border-radius:999px;color:var(--text-muted);font-size:11px;font-weight:700;padding:5px 12px;cursor:pointer}.mu-fb button:hover{color:#fff;border-color:rgba(139,124,246,.45)}.mu-fb label{font-size:11px;font-weight:700;color:#b9bccf;cursor:pointer}
 @media(max-width:900px){.mu-g{grid-template-columns:1fr}.mu-fl{height:60px;margin-top:0;width:100%}}
 .ms-bar{display:flex;justify-content:flex-end;margin-bottom:10px}
 .ms-top{display:grid;grid-template-columns:repeat(3,1fr);background:#1c1c25;border:1px solid var(--hb);border-radius:12px;padding:16px 10px}
@@ -1133,7 +1133,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-31.020</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-31.021</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -2811,8 +2811,8 @@ function vMatchBody(sel){
   const rbtn=r=>`<button class="${effR===r?'on':''}" data-act="mur" data-r="${r}" title="${r==='all'?'All roles':ROLES[r]}">${RICO(r)}</button>`;
   const allSorted=(MUEDIT?all1:all).slice().sort((x,y)=>y.dl-x.dl||y.n-x.n);
   return `<div class="card mu-p"><div class="mu-hd"><b>${RICO(auto==='all'?'UTILITY':auto)}${syn?'SYNERGIES':'MATCHUPS'} AS ${esc(cdisp2(sel)).toUpperCase()}<span class="mu-i" title="Based on your own ${n0} game${n0===1?'':'s'} as ${esc(cdisp2(sel))} (${Math.round(base)}% win rate). The % is your win rate ${syn?'with':'against'} that champion minus your overall win rate. 2+ games needed (tick Show all in the Full List for 1-game ones; Hide/Show per matchup).${syn?'':' Lane tag from average gold difference at 15 min, when the timeline is cached.'}">ⓘ</span></b><div class="mu-tg"><button class="${!syn?'on':''}" data-act="mutab" data-m="m">MATCHUPS</button><button class="${syn?'on':''}" data-act="mutab" data-m="s">SYNERGIES</button></div>
-    <div class="mu-r2"><div class="ch-ri">${['all',...ROLE_ORDER].map(rbtn).join('')}</div></div></div>
-   ${MUFULL?`<div class="mu-x"><div class="mu-xh"><span class="mu-l g">${syn?'GOOD WITH':'GOOD AGAINST'}</span><span style="display:flex;align-items:center;gap:10px;justify-self:center;white-space:nowrap"><button class="mu-col" data-act="mufull">Collapse ▴</button><button class="mu-col" data-act="muedit">${MUEDIT?'Done ✓':'Show / hide ✎'}</button>${MUEDIT?`<label style="font-size:11px;font-weight:700;color:#b9bccf;cursor:pointer"><input type="checkbox" data-act="muall" ${MUALL?'checked':''}> Show all (1 game too)</label>`:''}</span><span class="mu-l b">${syn?'BAD WITH':'BAD AGAINST'}</span></div><div class="mu-xr">${allSorted.map(e=>card(e,e.dl>=0,MUEDIT)).join('')||'<div class="empty">Not enough games (2+ needed per champion).</div>'}</div></div>`:`<div class="mu-g"><div><div class="mu-l g">${syn?'GOOD WITH':'GOOD AGAINST'}</div><div class="mu-row">${slots(good,true)}</div></div>
+    <div class="mu-r2">${MUFULL?`<div class="mu-fb">${MUEDIT?`<label><input type="checkbox" data-act="muall" ${MUALL?'checked':''}> Show all (1 game too)</label>`:''}<button data-act="muedit">${MUEDIT?'Done ✓':'Show / hide ✎'}</button><button data-act="mufull">Collapse ▴</button></div>`:''}<div class="ch-ri">${['all',...ROLE_ORDER].map(rbtn).join('')}</div></div></div>
+   ${MUFULL?`<div class="mu-x"><div class="mu-xh"><span class="mu-l g">${syn?'GOOD WITH':'GOOD AGAINST'}</span><span></span><span class="mu-l b">${syn?'BAD WITH':'BAD AGAINST'}</span></div><div class="mu-xr">${allSorted.map(e=>card(e,e.dl>=0,MUEDIT)).join('')||'<div class="empty">Not enough games (2+ needed per champion).</div>'}</div></div>`:`<div class="mu-g"><div><div class="mu-l g">${syn?'GOOD WITH':'GOOD AGAINST'}</div><div class="mu-row">${slots(good,true)}</div></div>
    <button class="mu-fl" data-act="mufull"><span>+</span>Full List</button>
    <div><div class="mu-l b">${syn?'BAD WITH':'BAD AGAINST'}</div><div class="mu-row">${slots(bad,false)}</div></div></div>`}
 </div>`;
