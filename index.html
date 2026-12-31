@@ -1132,7 +1132,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-31.014</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-31.015</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1917,7 +1917,7 @@ const loadBar=()=>{const n=ids.filter(id=>!M.has(id)&&!GONE.has(id)).length;retu
 /* ----- helpers for overview ----- */
 const klr=(k,d,a)=>d?(k+a)/d:Infinity;
 const kdaCol=v=>v>=6?'#c89b3c':v>=4?'#5DA3E0':v>=2.5?'#6FC98D':v>=1.5?'var(--text-muted)':'var(--loss-color)';
-const wrCol=w=>w>=75?'#c89b3c':w>=60?'#5DA3E0':w>=50?'#6FC98D':w>=40?'var(--text-muted)':'var(--loss-color)';
+const wrCol=w=>wrC(w); // one rule everywhere: <40 red, 40-50 orange, 50-60 green, >60 blue
 const fmtR=v=>isFinite(v)?v.toFixed(2):'∞';
 function lpLabel(v){let ri=0;for(let i=RBASE.length-1;i>=0;i--)if(v>=RBASE[i]){ri=i;break}
   const t=cap(TIERS[ri]);if(ri>=7)return{t,txt:t+' · '+(v-RBASE[ri])+' LP'};
@@ -2234,7 +2234,7 @@ function vOverview(){
   // role winrates
   const rs={};g.forEach(m=>{const p=me(m);if(ROLES[p.r]&&p.r!=='NONE'){(rs[p.r]??={w:0,t:0}).t++;rs[p.r].w+=p.w?1:0}});
   const maxG=Math.max(0,...ROLE_ORDER.map(r=>rs[r]?rs[r].t:0));
-  const roleList=ROLE_ORDER.filter(r=>rs[r]).sort((x,y)=>rs[y].t-rs[x].t).map(r=>{const {w,t}=rs[r],wr=w/t*100,c=wr>=60?'#6FC98D':wr>=50?'#E0B15C':wr>=40?'#e08a3c':'#E2827A';
+  const roleList=ROLE_ORDER.filter(r=>rs[r]).sort((x,y)=>rs[y].t-rs[x].t).map(r=>{const {w,t}=rs[r],wr=w/t*100,c=wrC(wr);
     return `<div class="rp-r ${t===maxG?'top':''}" data-wr="${ROLES[r]}|${w}|${t-w}|${Math.round(wr)}|${t} game${t>1?'s':''}"><img class="rp-i" src="${roleImg(r)}" alt=""><div class="rp-n"><b>${ROLES[r]==='ADC'?'ADC':ROLES[r]}</b><small>${t} game${t>1?'s':''}</small></div><div class="rp-w"><b style="color:${c}">${wr.toFixed(1)}%<em> WR</em></b><small>${w}W - ${t-w}L</small></div></div>`}).join('')||'<div class="empty sm">Role data needs ranked games</div>';
   const cpSrc=[...slist(),...[...CPM.values()].filter(m=>m&&!M.has(m.id)),...ARX(ctx&&ctx.puuid).filter(m=>!M.has(m.id)&&!CPM.has(m.id)&&inR(m,seasonRange(selSeason())))].filter(m=>qgroup(m.q)===CPQ);
   const cpAll=byChamp(cpSrc).sort((a,b)=>b.n-a.n||b.w-a.w);
