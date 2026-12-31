@@ -1113,7 +1113,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-31.004</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-31.005</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1917,12 +1917,12 @@ function autoPoints(qk){
   const byId=new Map(list().map(m=>[m.id,m]));
   recs.forEach((r,ri)=>{
     const gs=[...(r.ids||[]),...(extra.get(ri)||[])].map(id=>byId.get(id)).filter(Boolean).sort((a,b)=>a.end-b.end);
-    if(gs.length<2&&!(extra.get(ri)||[]).length||!gs.length){out.push({v:r.v,t:r.t,lp:r.d,w:r.d>=0,auto:1,n:gs.length||(r.ids||[]).length,base:r.base});return}
+    if(gs.length<2&&!(extra.get(ri)||[]).length||!gs.length){out.push({v:r.v,t:r.t,lp:r.d,w:r.d>=0,auto:1,n:gs.length||(r.ids||[]).length,base:r.base,id:(r.ids||[]).length===1?r.ids[0]:null});return}
     const W=gs.filter(m=>me(m).w).length,L=gs.length-W,d=r.d;let x,y;
     if(!L){x=d/W;y=0}else if(!W){y=-d/L;x=0}else{y=18;x=(d+L*y)/W;if(x<1){x=1;y=(W*x-d)/L}}
     let v=r.v-d,pt=0;
     gs.forEach((m,i)=>{const w=!!me(m).w,step=w?x:-y;v+=step;const t=i===gs.length-1?r.t:Math.max(pt+1,Math.min(m.end,r.t-1));pt=t;
-      out.push({v:i===gs.length-1?r.v:Math.round(v),t,lp:Math.round(i===gs.length-1?r.v-(Math.round(v-step)):step),w,auto:1,n:1,est:1})});
+      out.push({v:i===gs.length-1?r.v:Math.round(v),t,lp:Math.round(i===gs.length-1?r.v-(Math.round(v-step)):step),w,auto:1,n:1,est:1,id:m.id})});
   });
   return out;
 }
@@ -2059,9 +2059,8 @@ function buildLPMap(){
     if(best>=0){used.add(best);LPMAP.set(m.id,{lp:mn.games[best].lp,n:1})}}
   addAutoMap();
 }
-function addAutoMap(){
-  (cache.get('auto_'+ctx.puuid)||[]).forEach(r=>{const g=(r.ids||[]);if(!g.length)return;
-    if(g.length===1)LPMAP.set(g[0],{lp:r.d,n:1});else{g.forEach(id=>LPMAP.set(id,{grp:true}));LPMAP.set(g[g.length-1],{lp:r.d,n:g.length})}})
+function addAutoMap(){ // per-game LP: exact when one game fell between two visits, estimated (est) when a visit covered several
+  ['solo','flex'].forEach(q=>autoPoints(q).forEach(x=>{if(x.id&&!LPMAP.has(x.id))LPMAP.set(x.id,{lp:x.lp,n:1,est:!!x.est})}));
 }
 function showMinDlg(){
   let d=document.getElementById('mindlg');if(!d){d=document.createElement('div');d.id='mindlg';document.body.appendChild(d)}
@@ -2187,8 +2186,10 @@ function dayHeader(g){
   if(!g.label)return '';
   const rr=g.ms.filter(m=>!isRemake(m)),w=rr.filter(m=>me(m).w).length,l=rr.length-w;
   let sc=0,sn=0;rr.forEach(m=>{const p=me(m),v=impact(m)&&m._impS[p.pid];if(v!=null){sc+=v;sn++}});
+  let lpS=0,lpN=0,lpE=false;rr.forEach(m=>{const x=LPMAP.get(m.id);if(x&&x.lp!=null){lpS+=x.lp;lpN++;if(x.est)lpE=true}});
+  const lpC=lpN?`<span class="dh2-c" style="color:${lpS>=0?'var(--win-color)':'var(--loss-color)'}" title="LP change over ${lpN} tracked game${lpN>1?'s':''}${lpE?' (some estimated)':''}">${lpE?'~':''}${lpS>0?'+':''}${lpS} LP</span>`:'';
   const ch=(n,t,c)=>n?`<span class="dh2-c ${c}">${n} ${t}${n>1&&t==='win'?'s':n>1?'es':''}</span>`:'';
-  return `<div class="dh2"><span class="dh2-d">${esc(g.label)}</span><span class="dh2-r">${sn?`<span class="dh2-c sc" title="Average of our own per-game score">Score : ${(sc/sn).toFixed(1)}</span>`:''}${ch(w,'win','w')}${ch(l,'loss','l')}</span></div>`;
+  return `<div class="dh2"><span class="dh2-d">${esc(g.label)}</span><span class="dh2-r">${sn?`<span class="dh2-c sc" title="Average of our own per-game score">Score : ${(sc/sn).toFixed(1)}</span>`:''}${lpC}${ch(w,'win','w')}${ch(l,'loss','l')}</span></div>`;
 }
 function vOverview(){
   const ms=filtered(),h=cache.get('lp_'+ctx.puuid)||[];
@@ -2262,9 +2263,9 @@ function cardHTML(m){
   const sty=DATA.style[p.ps]?`<img src="${CDN}img/${DATA.style[p.ps].icon}" data-rn="${((p.rn&&p.rn[1]&&p.rn[1][1])||[]).join(',')}" alt="">`:'<img alt="">';
   const rimg=POS[p.r]?`<img class="m2-rb" src="${roleImg(p.r)}" alt="" onerror="this.style.display='none'">`:'';
   const orb=o=>POS[o.r]?`<img class="m2-rb" src="${roleImg(o.r)}" alt="" onerror="this.style.display='none'">`:'';
-  const lp=(()=>{const x=LPMAP.get(m.id);return x&&x.lp!=null?`<span class="m2-lp" style="color:${x.lp>=0?'var(--win-color)':'var(--loss-color)'}">${x.lp>0?'+':''}${x.lp} LP</span>`:''})();
+  const lp=(()=>{const x=LPMAP.get(m.id);return x&&x.lp!=null?`<span class="m2-lp" title="${x.est?'Estimated: several games were played between two visits, so the total LP change is split between them':'LP change of this game'}" style="color:${x.lp>=0?'var(--win-color)':'var(--loss-color)'}">${x.est?'~':''}${x.lp>0?'+':''}${x.lp} LP</span>`:''})();
   return `<div class="mrow"><div class="m2 ${cls}" data-act="toggle" data-id="${m.id}">
-   <div class="m2-t"><div><b>${mmss(m.dur)}</b><small>${agoS(m.end)}</small></div><span>${esc(qnm(m.q))}</span></div>
+   <div class="m2-t"><div><b>${mmss(m.dur)}</b><small>${agoS(m.end)}</small></div><span>${esc(qnm(m.q))}</span>${lp}</div>
    <div class="m2-c"><img class="m2-ch" src="${cimg(p.c)}" alt="" title="${esc(p.c)}">${mate?`<img class="m2-op" src="${cimg(mate.c)}" alt="" title="${esc(mate.c)} (duo partner)">`:''}${rimg}</div>
    <div class="m2-k"><div class="m2-kda">${p.k} <span>/</span> <i>${p.d}</i> <span>/</span> ${p.a}</div><span class="m2-tp ${tq[1]}" title="Team rating from the team's total kills/deaths/assists">${tq[0]}</span></div>
    <div class="m2-s"><b style="color:${kdaTx(r)}">${fmtR(r)} KDA</b><small>${vm} VS/m</small><small>${kp}% KP</small><small class="m2-lob" data-lob="${m.id}">${lobHTML(m)}</small></div>
