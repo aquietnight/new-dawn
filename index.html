@@ -833,7 +833,7 @@ header{display:block;padding:0}
 
 .mu-fl{width:104px;height:200px;margin-top:26px;background:rgba(255,255,255,.04);border:1px solid var(--hb);border-radius:8px;color:var(--text-main);font-weight:700;font-size:13px;cursor:pointer}.mu-fl span{display:block;font-size:26px;font-weight:300}
 .mu-xh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.mu-xh .mu-l{margin:0}.mu-xr2{display:flex;align-items:center;gap:14px}.mu-col{background:none;border:0;color:var(--text-muted);font-size:11px;font-weight:700;cursor:pointer}
-.mu-xr{display:flex;gap:8px;overflow-x:auto;padding-bottom:22px}
+.mu-xr{display:flex;gap:8px;overflow-x:auto}.card.mu-p{overflow:visible}
 @media(min-width:901px){
 .mu-g{grid-template-columns:repeat(11,minmax(0,1fr))!important;gap:8px!important}
 .mu-g>div:first-child,.mu-g>div:last-child{grid-column:span 5;min-width:0}.mu-g>.mu-fl{grid-column:span 1;width:100%!important;min-width:0}
@@ -1140,7 +1140,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-31.027</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-31.029</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1910,11 +1910,13 @@ function filterBar(){
    ${sel('champ',[['all','All champions'],...champs.map(c=>[c,c])])}
    <span class="mut sm">${filtered().length} of ${M.size} loaded games</span></div>`;
 }
+function fitMuXr(){const r=document.querySelector('.mu-xr');if(!r)return;r.style.marginBottom=r.style.paddingBottom='';const p=r.closest('.mu-p'),pd=p?parseFloat(getComputedStyle(p).paddingBottom)||0:0;r.style.paddingBottom=pd+'px';const h=r.offsetHeight-r.clientHeight;r.style.marginBottom=(-(pd+h))+'px'} // scrollbar sits just below the panel (in the gap under it), so the panel keeps the collapsed height
+window.addEventListener('resize',()=>fitMuXr());
 function renderView(){
   if(!ctx)return;renderTabs();const v=$('#view');
   const fn={overview:vOverview,champions:vChampions,roles:vRoles,mastery:vMastery,live:vLive}[tab];
   if(tab==='overview')buildLPMap();
-  v.innerHTML=fn();
+  v.innerHTML=fn();fitMuXr();
   if(tab==='mastery'&&!mastData)loadMastery();
   if(tab==='champions')ensureSister();
   if(tab==='live'&&!liveData)loadLive();
