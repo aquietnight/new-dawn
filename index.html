@@ -1113,7 +1113,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-30.220</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-31.001</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -2591,6 +2591,7 @@ function chGames(){ // loaded games, remakes out, queue + role filter
 
 /* ---------- Aya#nZk + Sawano#NKO share the Champions section ---------- */
 const PAIR=['aya#nzk','sawano#nko'];let SIS=null;
+const eff=()=>CMB==='pair'&&!sisterOf()?'this':CMB;
 const curKey=()=>ctx?`${ctx.acc.gameName}#${ctx.acc.tagLine}`.toLowerCase():'';
 const sisterOf=()=>{const k=curKey(),i=PAIR.indexOf(k);return i<0?null:PAIR[1-i]};
 const clist=()=>{const r=msrRange(),all=r[0]===0&&r[1]===Infinity,l=list();return all?clist0(l):clist0(l).filter(m=>inR(m,r))};
@@ -2599,26 +2600,31 @@ const ARXM=new Map();
 const ARX=p=>{if(!p)return[];const c=ARXM.get(p);if(c&&c.n===MCX.size)return c.v;const o=[];MCX.forEach(m=>{if(m&&m.parts&&m.end&&m.parts.some(x=>x.puuid===p))o.push(m)});ARXM.set(p,{n:MCX.size,v:o});return o};
 const clist0=l=>{const seen=new Set(l.map(m=>m.id));const o=l.slice();const add=m=>{if(m&&!seen.has(m.id)){seen.add(m.id);o.push(m)}};
   if(ctx&&ctx.puuid)ARX(ctx.puuid).forEach(add);
-  if(SIS&&SIS.ok&&CMB!=='this'){SIS.ids.forEach(id=>add(SIS.M.get(id)));if(SIS.puuid)ARX(SIS.puuid).forEach(add)}
+  if(SIS&&SIS.ok&&SIS.mode===eff()&&eff()!=='this'){SIS.ids.forEach(id=>add(SIS.M.get(id)));SIS.pus.forEach(p=>ARX(p).forEach(add))}
   return o.length===l.length?l:o.sort((a,b)=>b.end-a.end)};
-const cme=m=>m.parts.find(p=>p.puuid===ctx.puuid||(SIS&&SIS.ok&&CMB!=='this'&&p.puuid===SIS.puuid));
+const cme=m=>m.parts.find(p=>p.puuid===ctx.puuid||(SIS&&SIS.ok&&SIS.mode===eff()&&eff()!=='this'&&SIS.pus.has(p.puuid)));
 async function ensureSister(){
-  const sk=sisterOf();if(!sk||!ctx)return;if(SIS&&SIS.of===curKey())return;
-  const mine=curKey();SIS={of:mine,key:sk,ok:false,ids:[],M:new Map()};const me0=SIS;
+  const md=eff();if(md==='this'||!ctx)return;if(SIS&&SIS.of===curKey()&&SIS.mode===md)return;
+  const mine=curKey();const keys=md==='pair'?[sisterOf()]:getAccts().filter(x=>x.own&&x.id.toLowerCase()!==mine).map(x=>x.id.toLowerCase());
+  SIS={of:mine,mode:md,ok:false,ids:[],M:new Map(),pus:new Set()};const me0=SIS;
   try{
-    const pm=cache.get('apu')||{};let pu=pm[sk];
-    if(!pu){const dn=DEF_ACCTS.find(x=>x.id.toLowerCase()===sk),i=dn.id.indexOf('#');const ac=await api(`/${ctx.cl}/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(dn.id.slice(0,i))}/${encodeURIComponent(dn.id.slice(i+1))}`,2);pu=ac.puuid;pm[sk]=pu;cache.set('apu',pm,true)}
-    const ids2=await api(`/${ctx.cl}/lol/match/v5/matches/by-puuid/${pu}/ids?start=0&count=100`,2);
-    if(SIS!==me0)return;me0.puuid=pu;me0.ids=ids2.slice(0,40);
-    let idx=0;note(`Loading ${sk.split('#')[0]} games…`);
+    const pm=cache.get('apu')||{};const pus=[];
+    for(const sk of keys){let pu=pm[sk];
+      if(!pu){try{const dn=getAccts().find(x=>x.id.toLowerCase()===sk),i=dn.id.indexOf('#');const ac=await api(`/${ctx.cl}/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(dn.id.slice(0,i))}/${encodeURIComponent(dn.id.slice(i+1))}`,2);pu=ac.puuid;pm[sk]=pu;cache.set('apu',pm,true)}catch(e){if(md==='pair')throw e;continue}}
+      pus.push([sk,pu])}
+    const all=[];
+    for(const [sk,pu] of pus){try{const ids2=await api(`/${ctx.cl}/lol/match/v5/matches/by-puuid/${pu}/ids?start=0&count=100`,2);ids2.slice(0,40).forEach(id=>all.push(id));me0.pus.add(pu)}catch(e){if(md==='pair')throw e}}
+    if(SIS!==me0)return;me0.ids=[...new Set(all)];
+    let idx=0;note(`Loading ${md==='pair'?keys[0].split('#')[0]:'other accounts'} games…`);
     const w=async()=>{while(idx<me0.ids.length&&SIS===me0){const id=me0.ids[idx++];try{me0.M.set(id,await getMatch(id,true))}catch(e){}}};
     await Promise.all([w(),w(),w()]);note('');
-    if(SIS!==me0)return;me0.ok=true;if(tab==='champions')renderView();window.arKick&&window.arKick(me0.puuid);
+    if(SIS!==me0)return;me0.ok=true;if(tab==='champions')renderView();me0.pus.forEach(p=>window.arKick&&window.arKick(p));
   }catch(e){note('');if(SIS===me0)SIS.err=e.message}
 }
 
-function chTabsHTML(){const sk=sisterOf();const ld=sk&&CMB==='pair'&&!(SIS&&SIS.ok)?(SIS&&SIS.err?'Could not load the second account':'Loading the second account…'):'';
-  return `<div class="ms-bar ms-bar-l">${ld?`<span class="mut sm" style="margin-right:12px;align-self:center">${ld}</span>`:''}${sk?`<div class="seg">${[['this','This account'],['pair','Aya + Sawano']].map(([m,l])=>`<button data-act="cmb" data-m="${m}" class="${CMB===m?'on':''}">${l}</button>`).join('')}</div>`:''}${msrBar()}</div>`}
+function chTabsHTML(){const sk=sisterOf(),md=eff(),n=getAccts().filter(x=>x.own).length;const ld=md!=='this'&&!(SIS&&SIS.mode===md&&SIS.ok)?(SIS&&SIS.mode===md&&SIS.err?'Could not load the other accounts':'Loading the other accounts…'):'';
+  const opts=[['this','This account'],...(sk?[['pair','Aya + Sawano']]:[]),...(n>1?[['all','All my accounts']]:[])];
+  return `<div class="ms-bar ms-bar-l">${ld?`<span class="mut sm" style="margin-right:12px;align-self:center">${ld}</span>`:''}${opts.length>1?`<div class="seg">${opts.map(([m,l])=>`<button data-act="cmb" data-m="${m}" class="${md===m?'on':''}">${l}</button>`).join('')}</div>`:''}${msrBar()}</div>`}
 function chRoleBar(){return `<div class="ch-ri">${['all',...ROLE_ORDER].map(r=>`<button class="${CHR===r?'on':''}" data-act="chr" data-v="${r}" title="${r==='all'?'All roles':ROLES[r]}">${RICO(r)}</button>`).join('')}</div>`}
 
 const CHALL=new Set();
@@ -2963,7 +2969,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
  else if(a==='mutab'){MU=t.dataset.m;renderView()}
  else if(a==='mur'){MRL=t.dataset.r;renderView()}
  else if(a==='mufull'){MUFULL=!MUFULL;renderView()}
- else if(a==='cmb'){CMB=t.dataset.m;renderView()}
+ else if(a==='cmb'){CMB=t.dataset.m;ensureSister();renderView()}
  else if(a==='mmode'){MMODE=t.dataset.m;cache.set('mmode',MMODE,true);mastData=null;renderView()}
  else if(a==='fdd'){FDD=FDD===t.dataset.k?'':t.dataset.k;renderView()}
  else if(a==='fpick'){F[t.dataset.k]=t.dataset.v;FDD='';renderView()}
