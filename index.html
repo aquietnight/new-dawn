@@ -15,9 +15,7 @@
 --ease:cubic-bezier(.4,0,.2,1);--spring:cubic-bezier(.34,1.56,.64,1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-font-smoothing:antialiased;scrollbar-gutter:stable}
-#dsm{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center}
-#dsm-box{position:relative;background:#101316;border:1px solid rgba(255,255,255,.1);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6);width:min(1000px,94vw);max-height:92vh;overflow:auto;padding:0 0 10px;color:#e8e9ee}
-.ds-top{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.08);position:sticky;top:0;background:#101316;z-index:5}.ds-top b{font-size:15px;letter-spacing:.5px}.ds-top button{background:rgba(255,255,255,.08);border:0;border-radius:8px;width:30px;height:30px;color:#fff;font-size:18px;cursor:pointer}
+.ds-page{position:relative;padding:0;background:#101316}.ds-page .ds-hd{padding-top:18px}
 .ds-hd{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid rgba(255,255,255,.08)}.ds-hd b{font-size:16px}.ds-hd span{font-size:11px;color:#8b8f9c;font-weight:700}.ds-tot{text-align:right}.ds-tot b{display:block;font-size:17px}
 .ds-ch{padding:16px 20px 6px}.ds-ct{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}.ds-ct b{font-size:15px}.ds-ct span{font-size:11px;color:#8b8f9c}
 .ds-pl{position:relative;height:300px;margin:0 0 30px 44px}.ds-y{position:absolute;left:-44px;width:38px;text-align:right;font-size:10px;color:#6f7380;transform:translateY(50%)}.ds-gl{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.07)}
@@ -25,7 +23,7 @@ html{-webkit-font-smoothing:antialiased;scrollbar-gutter:stable}
 .ds-t{width:calc(100% - 40px);margin:6px 20px 0;border-collapse:collapse;font-size:12px}.ds-t th{font-size:10px;color:#8b8f9c;font-weight:800;letter-spacing:.3px;padding:8px 6px;text-align:center}.ds-t td{padding:7px 6px;text-align:center;color:#d5d7df}.ds-tc{width:74px;text-align:center;background:rgba(255,255,255,.02)}.ds-tp{width:84px}.ds-tp b{display:block;font-size:14px}.ds-tp small{color:#8b8f9c;font-size:10px}
 .ds-ft{display:flex;justify-content:space-between;font-size:10px;color:#7d8190;padding:10px 20px 4px;gap:10px;flex-wrap:wrap}
 #dstip{position:absolute;z-index:10;pointer-events:none;background:#0b0d10;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:7px 10px;font-size:12px;white-space:nowrap}#dstip[hidden]{display:none}#dstip b{display:block;font-size:12px}#dstip small{color:#8b8f9c}
-.ds-btn{position:absolute!important;right:14px;bottom:12px;z-index:3}.phead{position:relative}
+
 
 body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.5 -apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',system-ui,sans-serif;min-height:100vh}
 a{color:inherit}
@@ -1152,7 +1150,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.039</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.040</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1907,11 +1905,11 @@ function renderProfile(){
   const a=ctx.acc,s=ctx.sum,rg=regName(ctx.plat);
   $('#profile').innerHTML=`<i class="bn-v"></i><div class="pic"><img src="${CDN}${DD}/img/profileicon/${s.profileIconId}.png" alt=""><span class="lvl">${s.summonerLevel}</span></div>
    <div class="pmain"><div class="pname"><b>${esc(a.gameName)}</b><span>#${esc(a.tagLine)}</span><em class="preg"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l9 9M20 4l-9 9M14 14l6 6M10 14l-6 6M3 7l4-4M21 7l-4-4"/></svg>${rg}</em></div>
-    <div class="pbtns"><button class="pbtn" data-act="refresh"><i class="dot"></i>Update now</button>${seasonIcon()}${isOwnAcct()?'':`<button class="pbtn" data-act="favpick">${isFol()?'★ Favourite':'☆ Favourite'}</button>`}</div></div>${seasonPick()}<button class="pbtn ds-btn" data-act="dstudio" title="Rank distribution and other data">Data Studio</button>`;
+    <div class="pbtns"><button class="pbtn" data-act="refresh"><i class="dot"></i>Update now</button>${seasonIcon()}${isOwnAcct()?'':`<button class="pbtn" data-act="favpick">${isFol()?'★ Favourite':'☆ Favourite'}</button>`}</div></div>${seasonPick()}`;
   bnApply();
   renderAccts();
 }
-const TABS=[['overview','Overview'],['champions','Matchup'],['mastery','Mastery']];
+const TABS=[['overview','Overview'],['champions','Matchup'],['mastery','Mastery'],['data','Data Studio']];
 function renderTabs(){if(!TABS.some(t=>t[0]===tab))tab='overview';$('#tabs').innerHTML=TABS.map(([k,n])=>`<div class="pn ${k===tab?'on':''}" data-act="tab" data-tab="${k}">${n}</div>`).join('')}
 function filterBar(){
   const champs=[...new Set(slist().map(m=>me(m)?.c).filter(Boolean))].sort();
@@ -1926,7 +1924,7 @@ function fitMuXr(){const r=document.querySelector('.mu-xr');if(!r)return;r.style
 window.addEventListener('resize',()=>fitMuXr());
 function renderView(){
   if(!ctx)return;renderTabs();const v=$('#view');
-  const fn={overview:vOverview,champions:vChampions,roles:vRoles,mastery:vMastery,live:vLive}[tab];
+  const fn={overview:vOverview,champions:vChampions,roles:vRoles,mastery:vMastery,live:vLive,data:vDataStudio}[tab];
   if(tab==='overview')buildLPMap();
   v.innerHTML=fn();fitMuXr();
   if(tab==='mastery'&&!mastData)loadMastery();
@@ -2096,19 +2094,10 @@ function dsHTML(){
   <table class="ds-t"><thead><tr><th>TIER</th><th style="text-align:left">RANK</th><th>PLAYERS</th><th>AVG GAMES</th><th>AVG WR</th><th>RANK %</th><th>TOP %</th><th>TIER %</th></tr></thead><tbody>${rows}</tbody></table>
   <div class="ds-ft"><span>Source: ${D.src} · queue: Ranked Solo/Duo · player counts are rounded</span><span>Updated ${D.upd}</span></div>`;
 }
-function openDataStudio(){
-  const old=document.getElementById('dsm');if(old)old.remove();
-  const o=document.createElement('div');o.id='dsm';
-  o.innerHTML=`<div id="dsm-box" role="dialog" aria-label="Data Studio"><div class="ds-top"><b>Data Studio</b><button type="button" id="dsm-x" title="Close (Esc)" aria-label="Close">×</button></div>${dsHTML()}<div id="dstip" hidden></div></div>`;
-  const close=()=>{o.remove();document.removeEventListener('keydown',k)},k=ev=>{if(ev.key==='Escape')close()};
-  o.querySelector('#dsm-x').onclick=close;o.addEventListener('mousedown',ev=>{if(ev.target===o)close()});document.addEventListener('keydown',k);
-  const box=o.querySelector('#dsm-box'),tip=o.querySelector('#dstip');
-  box.addEventListener('mousemove',ev=>{const b=ev.target.closest('.ds-bar');if(!b){tip.hidden=true;return}
-    const [n,p,t]=b.dataset.tip.split('|');tip.innerHTML=`<b>${n}</b><div>${p}</div><small>${t}</small>`;tip.hidden=false;
-    const r=box.getBoundingClientRect();let x=ev.clientX-r.left+14,y=ev.clientY-r.top+box.scrollTop-10;if(x>box.clientWidth-170)x=ev.clientX-r.left-170;tip.style.left=x+'px';tip.style.top=y+'px'});
-  box.addEventListener('mouseleave',()=>tip.hidden=true);
-  document.body.appendChild(o);
-}
+function vDataStudio(){return `<div class="card ds-page">${dsHTML()}<div id="dstip" hidden></div></div>`}
+document.addEventListener('mousemove',ev=>{const tip=document.getElementById('dstip');if(!tip)return;const b=ev.target.closest&&ev.target.closest('.ds-bar');if(!b){tip.hidden=true;return}
+  const [n,p,t]=b.dataset.tip.split('|');tip.innerHTML=`<b>${n}</b><div>${p}</div><small>${t}</small>`;tip.hidden=false;
+  const box=tip.parentElement,r=box.getBoundingClientRect();let x=ev.clientX-r.left+14,y=ev.clientY-r.top-10;if(x>box.clientWidth-170)x=ev.clientX-r.left-170;tip.style.left=x+'px';tip.style.top=y+'px'});
 function hideLP(){document.querySelectorAll('.lptip').forEach(t=>t.hidden=true);document.querySelectorAll('.lphov').forEach(c=>c.style.display='none')}
 document.addEventListener('mousemove',e=>{
   const c=e.target.closest&&e.target.closest('.lpc');if(!c){hideLP();return}
@@ -3116,7 +3105,6 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
  else if(a==='favset'){e.stopPropagation();favSet(t.dataset.c)}
  else if(a==='favnew'){e.stopPropagation();const id=addCatPrompt();if(id)favSet(id)}
  else if(a==='mmrcalc'){startMMR(t.dataset.q)}
- else if(a==='dstudio'){openDataStudio()}
  else if(a==='lpfs'){e.stopPropagation();openLPFull(t.dataset.q)}
  else if(a==='lpp'){LPP=t.dataset.p;renderView()}
  else if(a==='minmenu'){e.stopPropagation();showMinDlg()}
