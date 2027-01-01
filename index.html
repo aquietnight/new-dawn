@@ -926,8 +926,8 @@ header{display:block;padding:0}
 .sk-grp:not(.on) .sk-c:not(.sk-plus){opacity:.4}
 .sk-i{position:relative;width:150px;height:200px;overflow:hidden;background:#0e0e14;border:1.5px solid #4cc0ee;border-radius:10px}
 .sk-i img{width:100%;height:100%;object-fit:cover;object-position:center 15%;display:block;transform:scale(1.22);transform-origin:50% 18%}.sk-c .sk-i:before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(110% 85% at 50% 38%,transparent 30%,rgba(0,0,0,.6) 100%),linear-gradient(180deg,rgba(0,0,0,.3) 0,transparent 25%,transparent 42%,rgba(6,6,12,.7) 100%)}.sk-c .sk-i:after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);-webkit-mask-image:linear-gradient(180deg,transparent 42%,#000 85%),linear-gradient(90deg,#000,transparent 20%),linear-gradient(270deg,#000,transparent 20%),linear-gradient(180deg,#000,transparent 14%);mask-image:linear-gradient(180deg,transparent 42%,#000 85%),linear-gradient(90deg,#000,transparent 20%),linear-gradient(270deg,#000,transparent 20%),linear-gradient(180deg,#000,transparent 14%)}.sk-plus .sk-i:before,.sk-plus .sk-i:after{display:none}.sk-plus .sk-col img{transform:none}
-.sk-i.r2{border-color:#55e3f2}.sk-i.r3{border-color:#c25cf0}.sk-i.r4{border-color:#ffac55}.sk-i.r5{border-color:#ff6560}.sk-i.r6,.sk-i.r7{border-color:#ffe066}
-.sk-c b{font-size:12px;font-weight:500;line-height:1.3;color:#e6e6ee;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.sk-rr{font-style:normal;font-size:11px;font-weight:700;text-align:center;letter-spacing:.3px;color:#4cc0ee;margin-top:-4px}.sk-rr.r1{color:#6aa7ff}.sk-rr.r2{color:#55e3f2}.sk-rr.r3{color:#c25cf0}.sk-rr.r4{color:#ffac55}.sk-rr.r5{color:#ff6560}.sk-rr.r6,.sk-rr.r7{color:#ffe066}.sk-i.r1{border-color:#6aa7ff}.sk-i.r2{border-color:#55e3f2}.sk-i.r3{border-color:#c25cf0}.sk-i.r4{border-color:#ffac55}.sk-i.r5{border-color:#ff6560}.sk-i.r6,.sk-i.r7{border-color:#ffe066}
+.sk-c b{font-size:12px;font-weight:500;line-height:1.3;min-height:2.6em;color:#e6e6ee;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 @media(max-width:600px){.sk-c{flex-basis:124px;width:124px}.sk-i{width:124px;height:166px}.sk-plus{flex-basis:150px;width:150px}.sk-plus .sk-i{width:150px}.sk-cs .sk-c{margin-right:10px}}
 @media(hover:none){.sk-a{display:none!important}}
 .sk-plus{cursor:pointer;flex-basis:180px;width:180px}.sk-plus .sk-i{border-radius:6px;border-color:#3a3a48}.sk-plus .sk-i{width:180px}
@@ -1179,7 +1179,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.064</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.065</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -2147,7 +2147,7 @@ function vSkins(){
   const q=SKQ.trim().toLowerCase(),rows=SKD.s.filter(r=>(SKR==='all'||SKRAR[r[3]]===SKR)&&(!q||r[1].toLowerCase().includes(q)||skName(r[0]).toLowerCase().includes(q)));
   const groups=[];rows.forEach(r=>{const g=groups[groups.length-1];if(g&&g.p===r[2])g.r.push(r);else groups.push({p:r[2],r:[r]})});
   const limg=r=>`${CDN}img/champion/loading/${SKD.c[Math.floor(r[0]/1000)]}_${r[0]%1000}.jpg`;
-  const card=r=>{const rar=SKRAR[r[3]];return `<div class="sk-c" title="${esc(r[1])} · ${esc(skName(r[0]))}${r[4]?' (Legacy)':''}"><div class="sk-i r${r[3]}" title="${rar||''}"><img loading="lazy" decoding="async" src="${limg(r)}" alt="" onerror="this.style.visibility='hidden'"></div><b>${esc(r[1])}</b></div>`};
+  const card=r=>{const rar=SKRAR[r[3]];return `<div class="sk-c" title="${esc(r[1])} · ${esc(skName(r[0]))}${r[4]?' (Legacy)':''}"><div class="sk-i r${r[3]}" title="${rar||''}"><img loading="lazy" decoding="async" src="${limg(r)}" alt="" onerror="this.style.visibility='hidden'"></div><b>${esc(r[1])}</b><em class="sk-rr r${r[3]}">${rar||'Standard'}</em></div>`};
   const lim=SKSHOW||12,shown=groups.slice(0,lim);
   return `<div class="card sk-page"><div class="pt-h"><b>Skins</b><span>${rows.length} skins · newest release patch first · patch = first Data Dragon patch that lists the skin (snapshot, patch 26.24)</span></div>
    <div class="sk-pills">${shown.map((g,i)=>`<button class="sk-pl${i?'':' on'}" data-act="skgo" data-g="${i}">${g.p<0?'?':g.p===SKD.p.length-1?'≤3.7':SKD.p[g.p]}</button>`).join('')}</div>
