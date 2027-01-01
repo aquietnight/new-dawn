@@ -914,31 +914,28 @@ header{display:block;padding:0}
 .pnav .pn.on{background:linear-gradient(180deg,rgba(139,124,246,.34),rgba(139,124,246,.1));border-color:#8b7cf6;color:#fff;font-weight:700;box-shadow:inset 0 -3px 0 #a78bfa,0 0 14px rgba(139,124,246,.35)}
 .pnav .pn:not(.on){color:#7d7d89;background:rgba(17,17,22,.9)}.pnav .pn:not(.on):hover{color:#d6d6de}
 .pnav .pn[data-tab=skins]{margin-left:auto}
-.sk-page{padding:18px 20px}.sk-f{display:flex;gap:10px;margin:0 0 14px}.sk-f input,.sk-f select{background:rgba(255,255,255,.05);border:1px solid var(--hb,rgba(255,255,255,.12));border-radius:8px;color:var(--text-main,#eee);padding:8px 12px;font-size:12px}.sk-f input{flex:1;max-width:320px}.sk-g{content-visibility:auto;contain-intrinsic-size:auto 400px;margin-bottom:18px}.sk-gh{display:flex;align-items:baseline;gap:12px;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:6px}.sk-gh b{font-size:14px;color:#c9ccff}.sk-gh span{font-size:11px;color:#8b8f9c}.sk-w{position:relative}.sk-grp{flex:none;position:relative}
-.sk-mk{height:28px;position:relative;font-size:12px;font-weight:700;color:#e8e8f0;white-space:nowrap;display:flex;align-items:center}
-.sk-mk:before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(255,255,255,.22)}
-.sk-mk b{position:relative;background:var(--panel);padding:0 8px 0 0;display:flex;align-items:center;gap:7px}
-.sk-mk i{width:8px;height:8px;border:2px solid #f0b84a;transform:rotate(45deg);display:inline-block}
+.sk-page{padding:18px 20px}.sk-f{display:flex;gap:10px;margin:0 0 14px}.sk-f input,.sk-f select{background:rgba(255,255,255,.05);border:1px solid var(--hb,rgba(255,255,255,.12));border-radius:8px;color:var(--text-main,#eee);padding:8px 12px;font-size:12px}.sk-f input{flex:1;max-width:320px}.sk-g{content-visibility:auto;contain-intrinsic-size:auto 400px;margin-bottom:18px}.sk-gh{display:flex;align-items:baseline;gap:12px;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:6px}.sk-gh b{font-size:14px;color:#c9ccff}.sk-gh span{font-size:11px;color:#8b8f9c}.sk-w{position:relative}.sk-pills{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 14px;cursor:grab}.sk-pills::-webkit-scrollbar{display:none}
+.sk-pl{flex:none;border:0;border-radius:999px;background:#26262f;color:#d6d6e0;font-weight:600;font-size:13px;line-height:1;font-family:inherit;padding:9px 14px;cursor:pointer}.sk-pl:hover{background:#34343f}.sk-pl.on,.sk-pl.on:hover{background:#6d32c9;color:#fff}
+.sk-grp{flex:none;position:relative}
 .sk-cs{display:flex}
 .sk-cs .sk-c{margin-right:12px}
-.sk-row{display:flex;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;padding-bottom:2px}
-.sk-row::-webkit-scrollbar{display:none}.sk-row{cursor:grab}.sk-row img{-webkit-user-drag:none;pointer-events:none}body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
-.sk-w:after,.sk-w:before{content:'';position:absolute;top:28px;bottom:0;width:110px;pointer-events:none;z-index:1;opacity:0}
-.sk-w:before{left:0;background:linear-gradient(90deg,var(--panel),transparent)}
-.sk-w:after{right:0;background:linear-gradient(270deg,var(--panel),transparent)}
-.sk-w.cl:before,.sk-w.cr:after{opacity:1}
-.sk-c{display:flex;flex-direction:column;gap:9px;flex:0 0 150px;min-width:0;content-visibility:auto;contain-intrinsic-size:150px 260px}
-.sk-i{position:relative;width:150px;height:200px;overflow:hidden;background:#1c1c25}
+.sk-row{display:flex;position:relative;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;padding-bottom:2px}
+.sk-row::-webkit-scrollbar{display:none}
+.sk-pr{height:3px;margin-top:10px;background:rgba(255,255,255,.08);border-radius:2px;position:relative;overflow:hidden}.sk-pr i{position:absolute;top:0;bottom:0;left:0;width:10%;background:#8c8cb0;border-radius:2px}
+.sk-c{display:flex;flex-direction:column;gap:10px;flex:0 0 150px;min-width:0;content-visibility:auto;contain-intrinsic-size:150px 260px;transition:opacity .15s}
+.sk-grp:not(.on) .sk-c:not(.sk-plus){opacity:.4}
+.sk-i{position:relative;width:150px;height:200px;overflow:hidden;background:#0e0e14;border:1px solid #3aa0c8;border-radius:6px}
 .sk-i img{width:100%;height:100%;object-fit:cover;object-position:center 15%;display:block}
-.sk-i u{position:absolute;right:0;bottom:0;width:0;height:0;border-style:solid;border-width:0 0 9px 9px;border-color:transparent transparent #58a6ff transparent}
-.sk-i u.r2{border-bottom-color:#3fd0e0}.sk-i u.r3{border-bottom-color:#d45bd6}.sk-i u.r4{border-bottom-color:#ff9a3c}.sk-i u.r5{border-bottom-color:#ff6b6b}.sk-i u.r6,.sk-i u.r7{border-bottom-color:#f4d24d}
-.sk-c b{font-size:13px;font-weight:600;line-height:1.3;color:#fff;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.sk-plus{cursor:pointer;flex-basis:180px}.sk-plus .sk-i{width:180px}
+.sk-i.r2{border-color:#3fd0e0}.sk-i.r3{border-color:#a347d6}.sk-i.r4{border-color:#ff9a3c}.sk-i.r5{border-color:#e0524f}.sk-i.r6,.sk-i.r7{border-color:#f4d24d}
+.sk-c b{font-size:12px;font-weight:500;line-height:1.3;color:#e6e6ee;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+@media(max-width:600px){.sk-c{flex-basis:124px}.sk-i{width:124px;height:166px}.sk-plus{flex-basis:150px}.sk-plus .sk-i{width:150px}.sk-cs .sk-c{margin-right:10px}}
+@media(hover:none){.sk-a{display:none!important}}
+.sk-plus{cursor:pointer;flex-basis:180px}.sk-plus .sk-i{border-radius:6px;border-color:#3a3a48}.sk-plus .sk-i{width:180px}
 .sk-col{display:flex;height:100%;filter:brightness(.55)}.sk-col img{width:33.4%;height:100%;object-fit:cover;object-position:center 15%}
 .sk-plus em{position:absolute;left:12px;bottom:14px;font-style:normal;font-weight:700;font-size:20px;color:#fff}
 .sk-plus s{position:absolute;right:10px;top:10px;width:26px;height:26px;border-radius:50%;background:rgba(10,10,14,.85);border:1px solid rgba(255,255,255,.25);color:#fff;text-decoration:none;text-align:center;line-height:24px;font-size:14px}
 .sk-plus:hover s{border-color:#f0b84a}
-.sk-a{position:absolute;z-index:2;top:28px;height:200px;width:26px;border:0;background:transparent;color:#fff;font-size:26px;cursor:pointer;display:none}
+.sk-a{position:absolute;z-index:2;top:0;height:200px;width:26px;border:0;background:transparent;color:#fff;font-size:26px;cursor:pointer;display:none}
 .sk-a.l{left:0}.sk-a.r{right:0}
 .sk-w.cr .sk-a.r,.sk-w.cl .sk-a.l{display:block}
 .sk-a:hover{color:#f0b84a}
@@ -1182,7 +1179,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.058</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.059</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -2150,14 +2147,20 @@ function vSkins(){
   const q=SKQ.trim().toLowerCase(),rows=SKD.s.filter(r=>(SKR==='all'||SKRAR[r[3]]===SKR)&&(!q||r[1].toLowerCase().includes(q)||skName(r[0]).toLowerCase().includes(q)));
   const groups=[];rows.forEach(r=>{const g=groups[groups.length-1];if(g&&g.p===r[2])g.r.push(r);else groups.push({p:r[2],r:[r]})});
   const limg=r=>`${CDN}img/champion/loading/${SKD.c[Math.floor(r[0]/1000)]}_${r[0]%1000}.jpg`;
-  const card=r=>{const rar=SKRAR[r[3]];return `<div class="sk-c" title="${esc(r[1])} · ${esc(skName(r[0]))}${r[4]?' (Legacy)':''}"><div class="sk-i"><img loading="lazy" decoding="async" src="${limg(r)}" alt="" onerror="this.style.visibility='hidden'">${r[3]?`<u class="r${r[3]}" title="${rar}"></u>`:''}</div><b>${esc(r[1])}</b></div>`};
+  const card=r=>{const rar=SKRAR[r[3]];return `<div class="sk-c" title="${esc(r[1])} · ${esc(skName(r[0]))}${r[4]?' (Legacy)':''}"><div class="sk-i r${r[3]}" title="${rar||''}"><img loading="lazy" decoding="async" src="${limg(r)}" alt="" onerror="this.style.visibility='hidden'"></div><b>${esc(r[1])}</b></div>`};
   const lim=SKSHOW||12,shown=groups.slice(0,lim);
   return `<div class="card sk-page"><div class="pt-h"><b>Skins</b><span>${rows.length} skins · newest release patch first · patch = first Data Dragon patch that lists the skin (snapshot, patch 26.24)</span></div>
    <div class="sk-f"><input id="skq" type="search" placeholder="Search a skin or champion" value="${esc(SKQ)}"><select id="skr">${['all',...SKRAR.slice(1)].map(x=>`<option value="${x}" ${SKR===x?'selected':''}>${x==='all'?'All rarities':x}</option>`).join('')}</select></div>
-   <div class="sk-w"><button class="sk-a l" data-act="skarr" data-d="-1" aria-label="Scroll left">‹</button><div class="sk-row">${shown.map(g=>{const lab=g.p<0?'?':SKD.p[g.p],last=g.p===SKD.p.length-1,dt=lab&&lab!=='?'?pDate(lab):'';return `<div class="sk-grp"><div class="sk-mk" title="${dt?dt+' · ':''}${g.r.length} skins"><b><i></i>${g.p<0?'Unknown':last?'3.7 or earlier':lab}</b></div><div class="sk-cs">${g.r.map(card).join('')}</div></div>`}).join('')}${groups.length>lim?`<div class="sk-grp"><div class="sk-mk"></div><div class="sk-cs"><div class="sk-c sk-plus" data-act="skmore"><div class="sk-i"><div class="sk-col">${shown.slice(-3).map(g=>`<img loading="lazy" src="${limg(g.r[0])}" alt="">`).join('')}</div><em>Plus</em><s>→</s></div></div></div></div>`:''}</div><button class="sk-a r" data-act="skarr" data-d="1" aria-label="Scroll right">›</button></div>
+   <div class="sk-pills">${shown.map((g,i)=>`<button class="sk-pl${i?'':' on'}" data-act="skgo" data-g="${i}">${g.p<0?'?':g.p===SKD.p.length-1?'≤3.7':SKD.p[g.p]}</button>`).join('')}</div>
+   <div class="sk-w"><button class="sk-a l" data-act="skarr" data-d="-1" aria-label="Scroll left">‹</button><div class="sk-row">${shown.map((g,i)=>`<div class="sk-grp${i?'':' on'}" data-g="${i}"><div class="sk-cs">${g.r.map(card).join('')}</div></div>`).join('')}${groups.length>lim?`<div class="sk-grp on"><div class="sk-cs"><div class="sk-c sk-plus" data-act="skmore"><div class="sk-i"><div class="sk-col">${shown.slice(-3).map(g=>`<img loading="lazy" src="${limg(g.r[0])}" alt="">`).join('')}</div><em>Plus</em><s>→</s></div></div></div></div>`:''}</div><button class="sk-a r" data-act="skarr" data-d="1" aria-label="Scroll right">›</button></div>
+   <div class="sk-pr"><i></i></div>
    ${rows.length?'':'<div class="pt-h"><span>No skin found</span></div>'}</div>`;
 }
-function skUp(w){const r=w.querySelector('.sk-row');if(!r)return;const l=r.scrollLeft>4,rt=r.scrollLeft+r.clientWidth<r.scrollWidth-4;if(l!==w.classList.contains('cl'))w.classList.toggle('cl',l);if(rt!==w.classList.contains('cr'))w.classList.toggle('cr',rt)}
+function skUp(w){const r=w.querySelector('.sk-row');if(!r)return;const l=r.scrollLeft>4,rt=r.scrollLeft+r.clientWidth<r.scrollWidth-4;if(l!==w.classList.contains('cl'))w.classList.toggle('cl',l);if(rt!==w.classList.contains('cr'))w.classList.toggle('cr',rt);
+  const gs=r.querySelectorAll('.sk-grp[data-g]');let a=0;const x=r.scrollLeft+30;gs.forEach((g,k)=>{if(g.offsetLeft<=x)a=k});
+  if(r.scrollLeft+r.clientWidth>=r.scrollWidth-4&&gs.length)a=gs.length-1;
+  if(w.dataset.a!==String(a)){w.dataset.a=a;gs.forEach((g,k)=>g.classList.toggle('on',k===a));const pb=w.parentElement.querySelector('.sk-pills');if(pb){let act=null;pb.querySelectorAll('.sk-pl').forEach((p,k)=>{p.classList.toggle('on',k===a);if(k===a)act=p});if(act){const t=act.offsetLeft-(pb.clientWidth-act.offsetWidth)/2;pb.scrollTo({left:Math.max(0,t),behavior:'smooth'})}}}
+  const pr=w.parentElement.querySelector('.sk-pr i');if(pr){const f=r.clientWidth/r.scrollWidth;pr.style.width=Math.min(100,f*100)+'%';pr.style.left=(r.scrollLeft/r.scrollWidth*100)+'%'}}
 let skRaf=0,skD=null,skMoved=false;
 function dragTarget(el,e){for(;el&&el!==document.body&&el!==document.documentElement;el=el.parentElement){const c=getComputedStyle(el),ox=/(auto|scroll)/.test(c.overflowX)&&el.scrollWidth>el.clientWidth+1,oy=/(auto|scroll)/.test(c.overflowY)&&el.scrollHeight>el.clientHeight+1;if(!ox&&!oy)continue;const r=el.getBoundingClientRect();if(e.clientX>r.left+el.clientWidth||e.clientY>r.top+el.clientHeight)return null;if(c.resize!=='none'&&e.clientX>r.right-22&&e.clientY>r.bottom-22)return null;return {el,ox,oy}}return null}
 document.addEventListener('mousedown',e=>{skD=null;if(e.button!==0||e.target.closest('input,textarea,select,[contenteditable],.lp-rz'))return;const t=dragTarget(e.target,e);if(!t)return;skD={r:t.el,ox:t.ox,oy:t.oy,x:e.clientX,y:e.clientY,l:t.el.scrollLeft,t:t.el.scrollTop};skMoved=false});
@@ -3182,6 +3185,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
  else if(a==='mmrcalc'){startMMR(t.dataset.q)}
 
 
+ else if(a==='skgo'){const r=document.querySelector('.sk-row'),g=r.querySelector('.sk-grp[data-g="'+t.dataset.g+'"]');if(g)r.scrollTo({left:g.offsetLeft,behavior:'smooth'})}
  else if(a==='skarr'){const r=t.parentElement.querySelector('.sk-row');r.scrollBy({left:(+t.dataset.d)*r.clientWidth*.8,behavior:'smooth'})}
  else if(a==='skmore'){const sl=document.querySelector('.sk-row').scrollLeft;SKSHOW=(SKSHOW||12)+12;renderView();const r=document.querySelector('.sk-row');r.scrollLeft=sl;skInit()}
  else if(a==='lpfs'){e.stopPropagation();openLPFull(t.dataset.q)}
