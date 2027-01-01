@@ -1153,7 +1153,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.042</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.043</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -2101,12 +2101,12 @@ function dsHTML(){
 /* ---------- Patches: list from Riot's Data Dragon versions.json, each linking to the official patch notes ---------- */
 let PVER=null,PERR='',PLOAD=false;
 function patchName(v){const [a,b]=v.split('.').map(Number);return {maj:a+10,min:b}} // Data Dragon major = patch major - 10 (15.x = 2025 = patch 25.x)
-function patchUrl(v){const {maj,min}=patchName(v);const slug=(maj===25&&min<=3)?`25-s1-${min}`:`${maj}-${min}`;return `https://www.leagueoflegends.com/en-us/news/game-updates/patch-${slug}-notes/`}
+const PNOTES='https://www.leagueoflegends.com/en-us/news/tags/patch-notes/';function patchUrl(){return PNOTES} // per-patch addresses 404'd, so every card opens Riot's patch notes list
 function vPatches(){
   if(!PVER&&!PLOAD){PLOAD=true;fetch('https://ddragon.leagueoflegends.com/api/versions.json').then(r=>r.json()).then(a=>{const seen=new Set(),o=[];a.forEach(v=>{const m=/^(\d+)\.(\d+)\.\d+$/.exec(v);if(!m||+m[1]<14)return;const k=m[1]+'.'+m[2];if(!seen.has(k)){seen.add(k);o.push(v)}});PVER=o.slice(0,40)}).catch(e=>{PERR=e.message||'failed'}).finally(()=>{PLOAD=false;if(tab==='patches')renderView()})}
   if(PERR&&!PVER)return `<div class="card"><div class="empty">Could not load the patch list (${esc(PERR)}).</div></div>`;
   if(!PVER)return `<div class="card"><div class="empty">Loading patches…</div></div>`;
-  return `<div class="card pt-page"><div class="pt-h"><b>Patches</b><span>Newest first · from Riot's Data Dragon · each opens the official patch notes</span></div><div class="pt-g">${PVER.map((v,i)=>{const {maj,min}=patchName(v);return `<a class="pt-c${i===0?' cur':''}" href="${patchUrl(v)}" target="_blank" rel="noopener"><b>${maj}.${min}</b>${i===0?'<em>Latest</em>':''}<span>Patch notes ↗</span></a>`}).join('')}</div></div>`;
+  return `<div class="card pt-page"><div class="pt-h"><b>Patches</b><span>Newest first · from Riot's Data Dragon · every card opens Riot's official patch notes list</span></div><div class="pt-g">${PVER.map((v,i)=>{const {maj,min}=patchName(v);return `<a class="pt-c${i===0?' cur':''}" href="${patchUrl(v)}" target="_blank" rel="noopener"><b>${maj}.${min}</b>${i===0?'<em>Latest</em>':''}<span>Open patch notes list ↗</span></a>`}).join('')}</div></div>`;
 }
 function vDataStudio(){return `<div class="card ds-page">${dsHTML()}<div id="dstip" hidden></div></div>`}
 document.addEventListener('mousemove',ev=>{const tip=document.getElementById('dstip');if(!tip)return;const b=ev.target.closest&&ev.target.closest('.ds-bar');if(!b){tip.hidden=true;return}
