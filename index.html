@@ -1153,7 +1153,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.046</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.047</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -2104,12 +2104,11 @@ const PDATA=[{"t":"League of Legends Patch 26.24 Notes","d":"2026-12-08","x":"We
 const PIMG='https://cmsassets.rgpub.io/sanity/images/dsfx7636/news_live/',PSITE='https://www.leagueoflegends.com',PNOTES=PSITE+'/en-us/news/tags/patch-notes/';
 let PNEW=null,PLOAD=false; // PNEW: newest Data Dragon patch, shown as a plain card when it is newer than the snapshot
 const patchKey=t=>{const m=/(\d+\.(?:S\d\.)?\d+|\d+\.S\d\.\d+)/.exec(t);return m?m[1]:''};
-function patchOpen(url){const w=Math.min(1100,screen.availWidth-80),h=Math.min(860,screen.availHeight-80);const p=window.open(url,'patchnotes',`popup=yes,width=${w},height=${h},left=${Math.round((screen.availWidth-w)/2)},top=${Math.round((screen.availHeight-h)/2)}`);if(!p)window.open(url,'_blank')}
 function vPatches(){
   if(PNEW===null&&!PLOAD){PLOAD=true;fetch('https://ddragon.leagueoflegends.com/api/versions.json').then(r=>r.json()).then(a=>{const v=a.find(x=>/^\d+\.\d+\.\d+$/.test(x));if(v){const [x,y]=v.split('.').map(Number),k=(x+10)+'.'+y;PNEW=PDATA.some(e=>patchKey(e.t).replace(/^(\d+\.)0(\d)$/,'$1$2')===k||patchKey(e.t)===k)?'':k}else PNEW=''}).catch(()=>{PNEW=''}).finally(()=>{PLOAD=false;if(tab==='patches')renderView()})}
   const fmt=d=>{const [y,m,dd]=d.split('-');return `${+m}/${+dd}/${y}`};
-  const newer=PNEW?`<a class="pt-c" href="${PNOTES}" data-act="ptopen" data-u="${PNOTES}"><div class="pt-i pt-ni">NEW</div><div class="pt-b"><div class="pt-m">GAME UPDATES</div><b>Patch ${PNEW} Notes</b><p>Newer than this page's snapshot. Opens Riot's patch notes list.</p></div></a>`:'';
-  return `<div class="card pt-page"><div class="pt-h"><b>Patches</b><span>Click a patch to open its notes in a popup window · snapshot of Riot's Patch Notes page, Jan 1, 2027</span></div><div class="pt-g">${newer}${PDATA.map((e,i)=>{const u=PSITE+e.u;return `<a class="pt-c${i===0&&!PNEW?' cur':''}" href="${u}" data-act="ptopen" data-u="${u}" title="${esc(e.t)}"><div class="pt-i" style="background-image:url('${PIMG}${e.i}?w=640&h=360&fm=webp&fit=crop&crop=center')"></div><div class="pt-b"><div class="pt-m">GAME UPDATES <i>|</i> ${fmt(e.d)}</div><b>${esc(e.t)}</b><p>${esc(e.x)}</p></div></a>`}).join('')}</div></div>`;
+  const newer=PNEW?`<a class="pt-c" href="${PNOTES}" target="_blank" rel="noopener"><div class="pt-i pt-ni">NEW</div><div class="pt-b"><div class="pt-m">GAME UPDATES</div><b>Patch ${PNEW} Notes</b><p>Newer than this page's snapshot. Opens Riot's patch notes list.</p></div></a>`:'';
+  return `<div class="card pt-page"><div class="pt-h"><b>Patches</b><span>Click a patch to open its notes · snapshot of Riot's Patch Notes page, Jan 1, 2027</span></div><div class="pt-g">${newer}${PDATA.map((e,i)=>{const u=PSITE+e.u;return `<a class="pt-c${i===0&&!PNEW?' cur':''}" href="${u}" target="_blank" rel="noopener" title="${esc(e.t)}"><div class="pt-i" style="background-image:url('${PIMG}${e.i}?w=640&h=360&fm=webp&fit=crop&crop=center')"></div><div class="pt-b"><div class="pt-m">GAME UPDATES <i>|</i> ${fmt(e.d)}</div><b>${esc(e.t)}</b><p>${esc(e.x)}</p></div></a>`}).join('')}</div></div>`;
 }
 function vDataStudio(){return `<div class="card ds-page">${dsHTML()}<div id="dstip" hidden></div></div>`}
 document.addEventListener('mousemove',ev=>{const tip=document.getElementById('dstip');if(!tip)return;const b=ev.target.closest&&ev.target.closest('.ds-bar');if(!b){tip.hidden=true;return}
@@ -3123,7 +3122,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
  else if(a==='favnew'){e.stopPropagation();const id=addCatPrompt();if(id)favSet(id)}
  else if(a==='mmrcalc'){startMMR(t.dataset.q)}
 
- else if(a==='ptopen'){patchOpen(t.dataset.u)}
+
  else if(a==='lpfs'){e.stopPropagation();openLPFull(t.dataset.q)}
  else if(a==='lpp'){LPP=t.dataset.p;renderView()}
  else if(a==='minmenu'){e.stopPropagation();showMinDlg()}
