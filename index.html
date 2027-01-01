@@ -1180,7 +1180,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.068</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.069</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -2088,6 +2088,21 @@ function rkBlock(qk){
      <div style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 6px"><span style="font-size:10px;font-weight:700;letter-spacing:.4px;color:var(--text-muted)">MMR</span><span id="mmr-val${sf}" style="display:flex;align-items:center;gap:6px">${mmrHTML(qk)}</span></div></div>`;
 }
 const LPDATA={};
+const YTW='https://dawn-video.dvssekhai.workers.dev';
+function openSkinVid(q,title){
+  const old=document.getElementById('skv');if(old)old.remove();
+  const o=document.createElement('div');o.id='skv';o.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center';
+  const link='https://www.youtube.com/results?search_query='+encodeURIComponent(q+' skin spotlight');
+  o.innerHTML=`<div id="skv-box" role="dialog" aria-label="Skin spotlight" style="background:var(--panel,#17171f);border:1px solid rgba(255,255,255,.12);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6);width:min(960px,92vw);height:min(600px,82vh);min-width:360px;min-height:240px;max-width:98vw;max-height:98vh;resize:both;overflow:hidden;padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:center;gap:10px"><b style="flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(title)} · skin spotlight</b><a href="${esc(link)}" target="_blank" rel="noopener" style="font-size:12px;color:#9a9ab0">Open on YouTube</a><button id="skv-x" aria-label="Close" style="background:none;border:0;color:#fff;font-size:22px;cursor:pointer;line-height:1">×</button></div><div id="skv-a" style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000;border-radius:8px;overflow:hidden;color:#9a9ab0;font-size:13px">Loading…</div></div>`;
+  const close=()=>{o.remove();document.removeEventListener('keydown',k)},k=ev=>{if(ev.key==='Escape')close()};
+  o.querySelector('#skv-x').onclick=close;o.addEventListener('mousedown',ev=>{if(ev.target===o)close()});document.addEventListener('keydown',k);document.body.appendChild(o);
+  const a=o.querySelector('#skv-a'),key='skv:'+q.toLowerCase();
+  const show=id=>{a.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`};
+  const fail=m=>{a.innerHTML=`<div style="text-align:center;padding:20px">${esc(m)}<br><br><a href="${esc(link)}" target="_blank" rel="noopener" style="color:#a9a9ff">Search on YouTube</a></div>`};
+  let c=null;try{c=JSON.parse(localStorage.getItem(key))}catch(e){}
+  if(c&&c.id){show(c.id);return}
+  fetch(YTW+'/?q='+encodeURIComponent(q)).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{if(!d.id)throw 0;try{localStorage.setItem(key,JSON.stringify({id:d.id}))}catch(e){}show(d.id)}).catch(()=>fail('Could not load the video.'))
+}
 function openLPFull(qk){
   const old=document.getElementById('lpfs');if(old)old.remove();
   const e=entOf(qk,ctx.ranks),o=document.createElement('div');o.id='lpfs';
@@ -3186,7 +3201,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
  else if(a==='mmrcalc'){startMMR(t.dataset.q)}
 
 
- else if(a==='skyt'){const u='https://www.youtube.com/results?search_query='+encodeURIComponent(t.dataset.q+' skin spotlight'),w=1100,h=700,l=Math.max(0,(screen.width-w)/2),tp=Math.max(0,(screen.height-h)/2);if(!window.open(u,'skinspot','popup=yes,width='+w+',height='+h+',left='+l+',top='+tp+',noopener'))window.open(u,'_blank','noopener')}
+ else if(a==='skyt'){openSkinVid(t.dataset.q,t.closest('.sk-c').querySelector('.sk-n b').textContent)}
  else if(a==='skgo'){const r=document.querySelector('.sk-row'),g=r.querySelector('.sk-grp[data-g="'+t.dataset.g+'"]');if(g)r.scrollTo({left:g.offsetLeft,behavior:'smooth'})}
  else if(a==='skarr'){const r=t.parentElement.querySelector('.sk-row');r.scrollBy({left:(+t.dataset.d)*r.clientWidth*.8,behavior:'smooth'})}
  else if(a==='skmore'){const sl=document.querySelector('.sk-row').scrollLeft;SKSHOW=(SKSHOW||12)+12;renderView();const r=document.querySelector('.sk-row');r.scrollLeft=sl;skInit()}
