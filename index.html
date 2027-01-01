@@ -914,7 +914,7 @@ header{display:block;padding:0}
 .pnav .pn.on{background:linear-gradient(180deg,rgba(139,124,246,.34),rgba(139,124,246,.1));border-color:#8b7cf6;color:#fff;font-weight:700;box-shadow:inset 0 -3px 0 #a78bfa,0 0 14px rgba(139,124,246,.35)}
 .pnav .pn:not(.on){color:#7d7d89;background:rgba(17,17,22,.9)}.pnav .pn:not(.on):hover{color:#d6d6de}
 .pnav .pn[data-tab=patches]{margin-left:auto}
-.pt-page{padding:18px 20px}.pt-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}.pt-h b{font-size:15px}.pt-h span{font-size:11px;color:#8b8f9c}.pt-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.pt-c{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(255,255,255,.03);text-decoration:none;color:inherit;position:relative}.pt-c:hover{border-color:rgba(139,124,246,.55);background:rgba(139,124,246,.08)}.pt-c b{font-size:18px}.pt-c span{font-size:11px;color:#8b8f9c}.pt-c em{position:absolute;top:10px;right:10px;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.4px;color:#a9a9ff;background:rgba(139,124,246,.2);border-radius:6px;padding:2px 6px}.pt-c.cur{border-color:#8b7cf6}
+.pt-page{padding:18px 20px}.pt-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}.pt-h b{font-size:15px}.pt-h span{font-size:11px;color:#8b8f9c}.pt-l{display:flex;flex-direction:column;gap:8px}.pt-r{border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(255,255,255,.03)}.pt-r.open{border-color:rgba(139,124,246,.5)}.pt-rh{display:flex;align-items:center;gap:12px;padding:11px 14px;cursor:pointer}.pt-rh:hover{background:rgba(139,124,246,.06)}.pt-rh b{font-size:17px}.pt-rh em{font-style:normal;font-size:9px;font-weight:800;letter-spacing:.4px;color:#a9a9ff;background:rgba(139,124,246,.2);border-radius:6px;padding:2px 6px}.pt-w{margin-left:auto;font-size:12px;color:#a9a9ff;font-weight:700}.pt-rh a{font-size:11px;color:#8b8f9c;text-decoration:none;border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:4px 9px}.pt-rh a:hover{color:#fff;border-color:rgba(139,124,246,.55)}.pt-d{padding:4px 16px 14px;font-size:12px;border-top:1px solid rgba(255,255,255,.06)}.pt-s{margin-top:12px}.pt-s>b{font-size:11px;letter-spacing:.3px;color:#a9a9ff;display:block;margin-bottom:6px}.pt-s>b i{font-style:normal;color:#8b8f9c;margin-left:4px}.pt-s>div{display:flex;flex-wrap:wrap;gap:6px}.pt-x{background:rgba(255,255,255,.05);border-radius:6px;padding:3px 8px;color:#d5d7df}.pt-x b{color:#fff}.pt-m{color:#8b8f9c;padding:3px 4px}.pt-n{margin-top:14px;font-size:10px;color:#7d8190}
 
 .hmb{border-radius:8px!important;text-transform:none!important;font-size:11px!important;padding:4px 11px!important;background:rgba(17,17,22,.9)!important;color:#7d7d89!important;border:1px solid rgba(255,255,255,.1)!important}
 .hmb:hover{color:#d6d6de!important}.hmb.on{background:var(--sel2-bg)!important;border-color:var(--sel2-bd)!important;color:#fff!important;font-weight:700;box-shadow:none}
@@ -1153,7 +1153,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.043</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.044</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -2099,14 +2099,45 @@ function dsHTML(){
 }
 
 /* ---------- Patches: list from Riot's Data Dragon versions.json, each linking to the official patch notes ---------- */
-let PVER=null,PERR='',PLOAD=false;
+let PVER=null,PALL=[],PERR='',PLOAD=false;const PTO=new Set(),PTD=new Map();
 function patchName(v){const [a,b]=v.split('.').map(Number);return {maj:a+10,min:b}} // Data Dragon major = patch major - 10 (15.x = 2025 = patch 25.x)
 const PNOTES='https://www.leagueoflegends.com/en-us/news/tags/patch-notes/';function patchUrl(){return PNOTES} // per-patch addresses 404'd, so every card opens Riot's patch notes list
+const PST={hp:'HP',hpperlevel:'HP/lvl',mp:'Mana',mpperlevel:'Mana/lvl',movespeed:'Move speed',armor:'Armor',armorperlevel:'Armor/lvl',spellblock:'MR',spellblockperlevel:'MR/lvl',attackrange:'Range',hpregen:'HP regen',hpregenperlevel:'HP regen/lvl',mpregen:'Mana regen',mpregenperlevel:'Mana regen/lvl',crit:'Crit',critperlevel:'Crit/lvl',attackdamage:'AD',attackdamageperlevel:'AD/lvl',attackspeedperlevel:'AS/lvl',attackspeed:'Attack speed'};
+const PIS={FlatHPPoolMod:'HP',FlatMPPoolMod:'Mana',FlatArmorMod:'Armor',FlatSpellBlockMod:'MR',FlatPhysicalDamageMod:'AD',FlatMagicDamageMod:'AP',PercentAttackSpeedMod:'Attack speed',FlatMovementSpeedMod:'Move speed',PercentMovementSpeedMod:'Move speed %',FlatCritChanceMod:'Crit',FlatHPRegenMod:'HP regen',FlatMPRegenMod:'Mana regen',PercentLifeStealMod:'Life steal'};
+const pr3=n=>+(+n).toFixed(3);
+async function ptLoad(v){
+  const i=PALL.indexOf(v),pv=PALL[i+1];if(!pv){PTD.set(v,{st:'ok',none:1});return}
+  PTD.set(v,{st:'load'});
+  try{
+    const g=(ver,f)=>fetch(`https://ddragon.leagueoflegends.com/cdn/${ver}/data/en_US/${f}.json`).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.json()});
+    const [ca,cb,ia,ib]=await Promise.all([g(v,'champion'),g(pv,'champion'),g(v,'item'),g(pv,'item')]);
+    const A=ca.data,B=cb.data,out={newC:[],goneC:[],stat:[],newI:[],goneI:[],cost:[],istat:[],text:[]};
+    Object.keys(A).forEach(k=>{if(!B[k])out.newC.push(A[k].name)});Object.keys(B).forEach(k=>{if(!A[k])out.goneC.push(B[k].name)});
+    Object.keys(A).forEach(k=>{if(!B[k])return;const d=[];for(const st in A[k].stats){const x=A[k].stats[st],y=B[k].stats[st];if(y!==undefined&&x!==y)d.push(`${PST[st]||st} ${pr3(y)} → ${pr3(x)}`)}if(d.length)out.stat.push([A[k].name,d.join(', ')])});
+    const IA=ia.data,IB=ib.data,sr=o=>o&&o.maps&&o.maps['11'];
+    Object.keys(IA).forEach(k=>{const a=IA[k];if(!sr(a))return;const b=IB[k];
+      if(!b||!sr(b)){out.newI.push(`${a.name} (${a.gold.total}g)`);return}
+      if(a.gold.total!==b.gold.total)out.cost.push([a.name,`${b.gold.total}g → ${a.gold.total}g`]);
+      const d=[];const sk=new Set([...Object.keys(a.stats||{}),...Object.keys(b.stats||{})]);sk.forEach(st=>{const x=(a.stats||{})[st]||0,y=(b.stats||{})[st]||0;if(x!==y)d.push(`${PIS[st]||st} ${pr3(y)} → ${pr3(x)}`)});if(d.length)out.istat.push([a.name,d.join(', ')]);
+      if(a.description!==b.description&&!d.length&&a.gold.total===b.gold.total)out.text.push(a.name)});
+    Object.keys(IB).forEach(k=>{if(sr(IB[k])&&!(IA[k]&&sr(IA[k])))out.goneI.push(IB[k].name)});
+    PTD.set(v,{st:'ok',out,pv});
+  }catch(e){PTD.set(v,{st:'err',msg:e.message||'failed'})}
+  if(tab==='patches')renderView();
+}
+function ptDetail(v){
+  const d=PTD.get(v);if(!d||d.st==='load')return '<div class="pt-d mut">Comparing game data…</div>';
+  if(d.st==='err')return `<div class="pt-d" style="color:var(--loss)">Could not load the game data (${esc(d.msg)}).</div>`;
+  if(d.none)return '<div class="pt-d mut">No older patch to compare with.</div>';
+  const o=d.out,sec=(t,arr,f)=>(arr=arr.filter((x,i)=>arr.findIndex(y=>JSON.stringify(y)===JSON.stringify(x))===i)).length?`<div class="pt-s"><b>${t} <i>${arr.length}</i></b><div>${arr.slice(0,40).map(f).join('')}${arr.length>40?`<span class="pt-m">+${arr.length-40} more</span>`:''}</div></div>`:'',ch=x=>`<span class="pt-x">${esc(x)}</span>`,kv=x=>`<span class="pt-x"><b>${esc(x[0])}</b> ${esc(x[1])}</span>`;
+  const h=sec('New champions',o.newC,ch)+sec('Removed champions',o.goneC,ch)+sec('Champion base stats',o.stat,kv)+sec('New items (Summoner\'s Rift)',o.newI,ch)+sec('Removed items',o.goneI,ch)+sec('Item cost',o.cost,kv)+sec('Item stats',o.istat,kv)+sec('Item effect text changed',o.text,ch);
+  return `<div class="pt-d">${h||'<span class="mut">No champion or item data changes found between the two patches.</span>'}<div class="pt-n">Compared ${esc(v)} with ${esc(d.pv)} from Riot's Data Dragon. It covers base stats, items and new/removed champions. Ability numbers and many balance tweaks are not in this data, so check the official notes for those.</div></div>`;
+}
 function vPatches(){
-  if(!PVER&&!PLOAD){PLOAD=true;fetch('https://ddragon.leagueoflegends.com/api/versions.json').then(r=>r.json()).then(a=>{const seen=new Set(),o=[];a.forEach(v=>{const m=/^(\d+)\.(\d+)\.\d+$/.exec(v);if(!m||+m[1]<14)return;const k=m[1]+'.'+m[2];if(!seen.has(k)){seen.add(k);o.push(v)}});PVER=o.slice(0,40)}).catch(e=>{PERR=e.message||'failed'}).finally(()=>{PLOAD=false;if(tab==='patches')renderView()})}
+  if(!PVER&&!PLOAD){PLOAD=true;fetch('https://ddragon.leagueoflegends.com/api/versions.json').then(r=>r.json()).then(a=>{const seen=new Set(),o=[];a.forEach(v=>{const m=/^(\d+)\.(\d+)\.\d+$/.exec(v);if(!m||+m[1]<14)return;const k=m[1]+'.'+m[2];if(!seen.has(k)){seen.add(k);o.push(v)}});PALL=o;PVER=o.slice(0,40)}).catch(e=>{PERR=e.message||'failed'}).finally(()=>{PLOAD=false;if(tab==='patches')renderView()})}
   if(PERR&&!PVER)return `<div class="card"><div class="empty">Could not load the patch list (${esc(PERR)}).</div></div>`;
   if(!PVER)return `<div class="card"><div class="empty">Loading patches…</div></div>`;
-  return `<div class="card pt-page"><div class="pt-h"><b>Patches</b><span>Newest first · from Riot's Data Dragon · every card opens Riot's official patch notes list</span></div><div class="pt-g">${PVER.map((v,i)=>{const {maj,min}=patchName(v);return `<a class="pt-c${i===0?' cur':''}" href="${patchUrl(v)}" target="_blank" rel="noopener"><b>${maj}.${min}</b>${i===0?'<em>Latest</em>':''}<span>Open patch notes list ↗</span></a>`}).join('')}</div></div>`;
+  return `<div class="card pt-page"><div class="pt-h"><b>Patches</b><span>Newest first · from Riot's Data Dragon · open a patch to see what changed</span></div><div class="pt-l">${PVER.map((v,i)=>{const {maj,min}=patchName(v),op=PTO.has(v);return `<div class="pt-r${op?' open':''}"><div class="pt-rh" data-act="ptog" data-v="${v}"><b>${maj}.${min}</b>${i===0?'<em>Latest</em>':''}<span class="pt-w">What changed ${op?'▴':'▾'}</span><a href="${patchUrl(v)}" target="_blank" rel="noopener">Patch notes ↗</a></div>${op?ptDetail(v):''}</div>`}).join('')}</div></div>`;
 }
 function vDataStudio(){return `<div class="card ds-page">${dsHTML()}<div id="dstip" hidden></div></div>`}
 document.addEventListener('mousemove',ev=>{const tip=document.getElementById('dstip');if(!tip)return;const b=ev.target.closest&&ev.target.closest('.ds-bar');if(!b){tip.hidden=true;return}
@@ -3119,6 +3150,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
  else if(a==='favset'){e.stopPropagation();favSet(t.dataset.c)}
  else if(a==='favnew'){e.stopPropagation();const id=addCatPrompt();if(id)favSet(id)}
  else if(a==='mmrcalc'){startMMR(t.dataset.q)}
+ else if(a==='ptog'){if(e.target.closest('a'))return;const v=t.dataset.v;if(PTO.has(v))PTO.delete(v);else{PTO.add(v);if(!PTD.get(v)||PTD.get(v).st==='err')ptLoad(v)}renderView()}
  else if(a==='lpfs'){e.stopPropagation();openLPFull(t.dataset.q)}
  else if(a==='lpp'){LPP=t.dataset.p;renderView()}
  else if(a==='minmenu'){e.stopPropagation();showMinDlg()}
