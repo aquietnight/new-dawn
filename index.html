@@ -922,7 +922,7 @@ header{display:block;padding:0}
 .sk-cs{display:flex}
 .sk-cs .sk-c{margin-right:12px}
 .sk-row{display:flex;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;padding-bottom:2px}
-.sk-row::-webkit-scrollbar{display:none}
+.sk-row::-webkit-scrollbar{display:none}.sk-row{cursor:grab;user-select:none;-webkit-user-select:none}.sk-row img{-webkit-user-drag:none;user-drag:none;pointer-events:none}.sk-row.drag{cursor:grabbing}
 .sk-w:after,.sk-w:before{content:'';position:absolute;top:28px;bottom:0;width:110px;pointer-events:none;z-index:1;opacity:0}
 .sk-w:before{left:0;background:linear-gradient(90deg,var(--panel),transparent)}
 .sk-w:after{right:0;background:linear-gradient(270deg,var(--panel),transparent)}
@@ -1182,7 +1182,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.056</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.057</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -2158,7 +2158,11 @@ function vSkins(){
    ${rows.length?'':'<div class="pt-h"><span>No skin found</span></div>'}</div>`;
 }
 function skUp(w){const r=w.querySelector('.sk-row');if(!r)return;const l=r.scrollLeft>4,rt=r.scrollLeft+r.clientWidth<r.scrollWidth-4;if(l!==w.classList.contains('cl'))w.classList.toggle('cl',l);if(rt!==w.classList.contains('cr'))w.classList.toggle('cr',rt)}
-let skRaf=0;
+let skRaf=0,skD=null,skMoved=false;
+document.addEventListener('mousedown',e=>{const r=e.button===0&&e.target.closest&&e.target.closest('.sk-row');if(!r)return;skD={r,x:e.clientX,l:r.scrollLeft};skMoved=false});
+document.addEventListener('mousemove',e=>{if(!skD)return;const dx=e.clientX-skD.x;if(!skMoved&&Math.abs(dx)>5){skMoved=true;skD.r.classList.add('drag')}if(skMoved){skD.r.scrollLeft=skD.l-dx;e.preventDefault()}});
+document.addEventListener('mouseup',()=>{if(skD){skD.r.classList.remove('drag');skD=null}});
+document.addEventListener('click',e=>{if(skMoved){skMoved=false;e.stopPropagation();e.preventDefault()}},true);
 function skInit(){document.querySelectorAll('.sk-w').forEach(skUp)}
 document.addEventListener('scroll',e=>{const r=e.target;if(!skRaf&&r&&r.classList&&r.classList.contains('sk-row')){skRaf=requestAnimationFrame(()=>{skRaf=0;skUp(r.parentElement)})}},{capture:true,passive:true});
 window.addEventListener('resize',()=>{if(typeof tab!=='undefined'&&tab==='skins')skInit()});
