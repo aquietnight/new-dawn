@@ -15,6 +15,18 @@
 --ease:cubic-bezier(.4,0,.2,1);--spring:cubic-bezier(.34,1.56,.64,1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-font-smoothing:antialiased;scrollbar-gutter:stable}
+#dsm{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center}
+#dsm-box{position:relative;background:#101316;border:1px solid rgba(255,255,255,.1);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6);width:min(1000px,94vw);max-height:92vh;overflow:auto;padding:0 0 10px;color:#e8e9ee}
+.ds-top{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.08);position:sticky;top:0;background:#101316;z-index:5}.ds-top b{font-size:15px;letter-spacing:.5px}.ds-top button{background:rgba(255,255,255,.08);border:0;border-radius:8px;width:30px;height:30px;color:#fff;font-size:18px;cursor:pointer}
+.ds-hd{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid rgba(255,255,255,.08)}.ds-hd b{font-size:16px}.ds-hd span{font-size:11px;color:#8b8f9c;font-weight:700}.ds-tot{text-align:right}.ds-tot b{display:block;font-size:17px}
+.ds-ch{padding:16px 20px 6px}.ds-ct{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}.ds-ct b{font-size:15px}.ds-ct span{font-size:11px;color:#8b8f9c}
+.ds-pl{position:relative;height:300px;margin:0 0 30px 44px}.ds-y{position:absolute;left:-44px;width:38px;text-align:right;font-size:10px;color:#6f7380;transform:translateY(50%)}.ds-gl{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.07)}
+.ds-bars{position:absolute;inset:0;display:flex;gap:10px;align-items:stretch}.ds-g{display:flex;flex-direction:column;min-width:0}.ds-g.ap{min-width:34px}.ds-b{flex:1;display:flex;align-items:flex-end;gap:5px}.ds-bar{flex:1;display:block;border-radius:4px 4px 0 0;min-width:3px;transition:filter .12s}.ds-bar:hover{filter:brightness(1.35)}.ds-l{position:absolute;bottom:-22px;font-size:10px;font-weight:800;letter-spacing:.3px;white-space:nowrap;transform:translateX(-50%);left:50%}.ds-g{position:relative}
+.ds-t{width:calc(100% - 40px);margin:6px 20px 0;border-collapse:collapse;font-size:12px}.ds-t th{font-size:10px;color:#8b8f9c;font-weight:800;letter-spacing:.3px;padding:8px 6px;text-align:center}.ds-t td{padding:7px 6px;text-align:center;color:#d5d7df}.ds-tc{width:74px;text-align:center;background:rgba(255,255,255,.02)}.ds-tp{width:84px}.ds-tp b{display:block;font-size:14px}.ds-tp small{color:#8b8f9c;font-size:10px}
+.ds-ft{display:flex;justify-content:space-between;font-size:10px;color:#7d8190;padding:10px 20px 4px;gap:10px;flex-wrap:wrap}
+#dstip{position:absolute;z-index:10;pointer-events:none;background:#0b0d10;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:7px 10px;font-size:12px;white-space:nowrap}#dstip[hidden]{display:none}#dstip b{display:block;font-size:12px}#dstip small{color:#8b8f9c}
+.ds-btn{position:absolute!important;right:14px;bottom:12px;z-index:3}.phead{position:relative}
+
 body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.5 -apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',system-ui,sans-serif;min-height:100vh}
 a{color:inherit}
 @keyframes fade{from{opacity:0}to{opacity:1}}
@@ -1140,7 +1152,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.038</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.039</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1895,7 +1907,7 @@ function renderProfile(){
   const a=ctx.acc,s=ctx.sum,rg=regName(ctx.plat);
   $('#profile').innerHTML=`<i class="bn-v"></i><div class="pic"><img src="${CDN}${DD}/img/profileicon/${s.profileIconId}.png" alt=""><span class="lvl">${s.summonerLevel}</span></div>
    <div class="pmain"><div class="pname"><b>${esc(a.gameName)}</b><span>#${esc(a.tagLine)}</span><em class="preg"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l9 9M20 4l-9 9M14 14l6 6M10 14l-6 6M3 7l4-4M21 7l-4-4"/></svg>${rg}</em></div>
-    <div class="pbtns"><button class="pbtn" data-act="refresh"><i class="dot"></i>Update now</button>${seasonIcon()}${isOwnAcct()?'':`<button class="pbtn" data-act="favpick">${isFol()?'★ Favourite':'☆ Favourite'}</button>`}</div></div>${seasonPick()}`;
+    <div class="pbtns"><button class="pbtn" data-act="refresh"><i class="dot"></i>Update now</button>${seasonIcon()}${isOwnAcct()?'':`<button class="pbtn" data-act="favpick">${isFol()?'★ Favourite':'☆ Favourite'}</button>`}</div></div>${seasonPick()}<button class="pbtn ds-btn" data-act="dstudio" title="Rank distribution and other data">Data Studio</button>`;
   bnApply();
   renderAccts();
 }
@@ -2059,6 +2071,43 @@ function openLPFull(qk){
   const close=()=>{if(ro)ro.disconnect();o.remove();document.removeEventListener('keydown',k)},k=ev=>{if(ev.key==='Escape')close()};
   o.querySelector('#lpfs-x').onclick=close;o.addEventListener('mousedown',ev=>{if(ev.target===o)close()});document.addEventListener('keydown',k);document.body.appendChild(o);
   if(ro)ro.observe(a);fit();
+}
+
+/* ---------- Data Studio: static rank distribution snapshot (EUW Solo/Duo). Source: dpm.lol, updated Jan 1, 2027 ---------- */
+const DSD={total:4021409,upd:'Jan 1, 2027',src:'dpm.lol',max:347000,tiers:[
+ {t:'Iron',c:'#6b5f5b',tp:'4.1%',tn:'165K',r:[['IV',25000,'25K',159.6,39.1,'0.63%','100.0%'],['III',23000,'23K',142.7,42.2,'0.58%','99.4%'],['II',45000,'45K',115.5,43.6,'1.1%','98.8%'],['I',71000,'71K',81.9,45.0,'1.8%','97.7%']]},
+ {t:'Bronze',c:'#a1613f',tp:'15.5%',tn:'624K',r:[['IV',180000,'180K',84.3,45.9,'4.5%','95.9%'],['III',151000,'151K',107.7,47.3,'3.8%','91.4%'],['II',158000,'158K',117.2,47.8,'3.9%','87.7%'],['I',135000,'135K',111.4,48.3,'3.4%','83.8%']]},
+ {t:'Silver',c:'#8a94a0',tp:'20.3%',tn:'817K',r:[['IV',237000,'237K',126.0,48.3,'5.9%','80.4%'],['III',205000,'205K',126.9,48.7,'5.1%','74.5%'],['II',206000,'206K',130.7,49.0,'5.1%','69.4%'],['I',168000,'168K',129.6,49.3,'4.2%','64.3%']]},
+ {t:'Gold',c:'#dcab18',tp:'23.5%',tn:'945K',r:[['IV',347000,'347K',142.1,49.3,'8.6%','60.1%'],['III',241000,'241K',148.0,49.6,'6.0%','51.5%'],['II',212000,'212K',158.0,49.8,'5.3%','45.5%'],['I',146000,'146K',163.6,50.0,'3.6%','40.2%']]},
+ {t:'Platinum',c:'#3cc1c1',tp:'18.1%',tn:'728K',r:[['IV',301000,'301K',183.0,50.2,'7.5%','36.6%'],['III',180000,'180K',189.2,50.4,'4.5%','29.1%'],['II',147000,'147K',200.0,50.5,'3.7%','24.6%'],['I',100000,'100K',210.2,50.7,'2.5%','21.0%']]},
+ {t:'Emerald',c:'#30b266',tp:'13.6%',tn:'548K',r:[['IV',220000,'220K',232.3,50.9,'5.5%','18.5%'],['III',111000,'111K',238.9,51.1,'2.8%','13.0%'],['II',80000,'80K',243.8,51.2,'2.0%','10.3%'],['I',137000,'137K',190.2,52.3,'3.4%','8.3%']]},
+ {t:'Diamond',c:'#5f8bf5',tp:'4.2%',tn:'167K',r:[['IV',57000,'57K',357.0,51.3,'1.4%','4.9%'],['III',23000,'23K',392.8,51.1,'0.57%','3.4%'],['II',56000,'56K',315.1,52.2,'1.4%','2.9%'],['I',32000,'32K',407.6,51.9,'0.79%','1.5%']]},
+ {t:'Master',c:'#b05ee0',apex:1,tp:'0.68%',tn:'27K',r:[['',27000,'27K',639.3,51.7,'0.680%','0.70%']]},
+ {t:'Grandmaster',c:'#e5534f',apex:1,tp:'0.02%',tn:'701',r:[['',701,'701',1072.6,53.6,'0.017%','0.02%']]},
+ {t:'Challenger',c:'#f4d24d',apex:1,tp:'<0.01%',tn:'300',r:[['',300,'300',1150.5,54.6,'0.007%','<0.01%']]}]};
+const dsWR=v=>v<48?'#ff6b6b':v<50?'#f0b429':v<52?'#9be04a':'#4ade80';
+function dsHTML(){
+  const D=DSD,mx=D.max,nf=n=>n.toLocaleString('en-US');
+  const bars=D.tiers.map(T=>`<div class="ds-g${T.apex?' ap':''}" style="flex:${T.apex?1:4}"><div class="ds-b">${T.r.map(r=>{const nm=T.apex?T.t:T.t+' '+r[0];return `<i class="ds-bar" data-tip="${esc(nm)}|${esc(r[2])} players (${esc(r[5])})|top ${esc(r[6])}" style="height:${Math.max(.6,r[1]/mx*100)}%;background:${T.c}"></i>`}).join('')}</div><span class="ds-l" style="color:${T.c}">${T.t==='Grandmaster'?'GM':T.t==='Challenger'?'CHALL.':T.t.toUpperCase()}</span></div>`).join('');
+  const rows=D.tiers.map(T=>T.r.map((r,i)=>`<tr style="${i===0?'border-top:1px solid rgba(255,255,255,.08)':''}">${i===0?`<td rowspan="${T.r.length}" class="ds-tc" style="border-left:3px solid ${T.c}">${rankEmblem(T.t,34)}</td>`:''}<td style="color:${T.c};font-weight:700;text-align:left">${T.apex?T.t:T.t+' '+r[0]}</td><td>${r[2]}</td><td>${r[3].toFixed(1)}</td><td style="color:${dsWR(r[4])};font-weight:700">${r[4].toFixed(1)}%</td><td>${r[5]}</td><td><b>${r[6]}</b></td>${i===0?`<td rowspan="${T.r.length}" class="ds-tp"><b style="color:${T.c}">${T.tp}</b><small>${T.tn}</small></td>`:''}</tr>`).join('')).join('');
+  return `<div class="ds-hd"><div><b>EUW</b> <span>· SOLO/DUO</span></div><div class="ds-tot"><b>${nf(D.total)}</b><span>RANKED PLAYERS</span></div></div>
+  <div class="ds-ch"><div class="ds-ct"><b>LP distribution</b><span>Players grouped by cumulative rank score (tier + division). Hover a bar.</span></div>
+   <div class="ds-pl"><div class="ds-y" style="bottom:100%">347K</div><div class="ds-y" style="bottom:51.9%">180K</div><div class="ds-y" style="bottom:25.9%">90K</div><div class="ds-y" style="bottom:0">0</div><div class="ds-gl" style="bottom:100%"></div><div class="ds-gl" style="bottom:51.9%"></div><div class="ds-gl" style="bottom:25.9%"></div><div class="ds-bars">${bars}</div></div></div>
+  <table class="ds-t"><thead><tr><th>TIER</th><th style="text-align:left">RANK</th><th>PLAYERS</th><th>AVG GAMES</th><th>AVG WR</th><th>RANK %</th><th>TOP %</th><th>TIER %</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="ds-ft"><span>Source: ${D.src} · queue: Ranked Solo/Duo · player counts are rounded</span><span>Updated ${D.upd}</span></div>`;
+}
+function openDataStudio(){
+  const old=document.getElementById('dsm');if(old)old.remove();
+  const o=document.createElement('div');o.id='dsm';
+  o.innerHTML=`<div id="dsm-box" role="dialog" aria-label="Data Studio"><div class="ds-top"><b>Data Studio</b><button type="button" id="dsm-x" title="Close (Esc)" aria-label="Close">×</button></div>${dsHTML()}<div id="dstip" hidden></div></div>`;
+  const close=()=>{o.remove();document.removeEventListener('keydown',k)},k=ev=>{if(ev.key==='Escape')close()};
+  o.querySelector('#dsm-x').onclick=close;o.addEventListener('mousedown',ev=>{if(ev.target===o)close()});document.addEventListener('keydown',k);
+  const box=o.querySelector('#dsm-box'),tip=o.querySelector('#dstip');
+  box.addEventListener('mousemove',ev=>{const b=ev.target.closest('.ds-bar');if(!b){tip.hidden=true;return}
+    const [n,p,t]=b.dataset.tip.split('|');tip.innerHTML=`<b>${n}</b><div>${p}</div><small>${t}</small>`;tip.hidden=false;
+    const r=box.getBoundingClientRect();let x=ev.clientX-r.left+14,y=ev.clientY-r.top+box.scrollTop-10;if(x>box.clientWidth-170)x=ev.clientX-r.left-170;tip.style.left=x+'px';tip.style.top=y+'px'});
+  box.addEventListener('mouseleave',()=>tip.hidden=true);
+  document.body.appendChild(o);
 }
 function hideLP(){document.querySelectorAll('.lptip').forEach(t=>t.hidden=true);document.querySelectorAll('.lphov').forEach(c=>c.style.display='none')}
 document.addEventListener('mousemove',e=>{
@@ -3067,6 +3116,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
  else if(a==='favset'){e.stopPropagation();favSet(t.dataset.c)}
  else if(a==='favnew'){e.stopPropagation();const id=addCatPrompt();if(id)favSet(id)}
  else if(a==='mmrcalc'){startMMR(t.dataset.q)}
+ else if(a==='dstudio'){openDataStudio()}
  else if(a==='lpfs'){e.stopPropagation();openLPFull(t.dataset.q)}
  else if(a==='lpp'){LPP=t.dataset.p;renderView()}
  else if(a==='minmenu'){e.stopPropagation();showMinDlg()}
