@@ -1185,7 +1185,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.097</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.098</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -2228,9 +2228,9 @@ function vShop(){shInit();const P=SHP;
   if(note==='bw')note=Date.now()>=Date.parse(e)?`This section has reset since the snapshot of ${SHST.snap}, so the items above are out of date. Check the Mythic Shop in the client.`:`Bi-weekly, weekly and daily are not in the public data, so this is a snapshot from ${SHST.snap}. The client can differ per account.`;
   const M=[['feat','Featured'],['bw','Bi-weekly'],['wk','Weekly'],['dy','Daily']];
   return `<div class="card sk-shop"${SKG==='lol'?'':' hidden'}>
-   <div class="sh-sec">${shHead('Skins on sale',P.sale.e,'Ends in')}${shRow(sale)}</div>
-   <div class="sh-sec">${shHead('Mythic Shop',e,lab)}<div class="sh-pills">${M.map(m=>`<button class="sk-pl${SHM===m[0]?' on':''}" data-act="shm" data-m="${m[0]}">${m[1]}${ntfRs(m[0])?'<i class="ntf-p"></i>':''}</button>`).join('')}</div>${shRow(cards)}${note?`<div class="sh-note">${note}</div>`:''}</div>
    <div class="sh-sec">${shHead('The Sanctum',P.sanc.e,'Ends in')}<div class="sh-scs">${P.sanc.i.map(b=>`<div class="sh-sc" title="${esc(b[0])}">${NTFHL.has('n:'+b[3]+'|'+P.sanc.e)?'<i class="ntf-d"></i>':''}${b[1]?`<img loading="lazy" decoding="async" src="${SHCD+b[1]}" alt="" draggable="false">`:''}<div class="sh-scn"><b>${esc(b[0])}</b><span>Mythic variant guaranteed in ${b[2]} summons</span></div></div>`).join('')}</div></div>
+   <div class="sh-sec">${shHead('Mythic Shop',e,lab)}<div class="sh-pills">${M.map(m=>`<button class="sk-pl${SHM===m[0]?' on':''}" data-act="shm" data-m="${m[0]}">${m[1]}${ntfRs(m[0])?'<i class="ntf-p"></i>':''}</button>`).join('')}</div>${shRow(cards)}${note?`<div class="sh-note">${note}</div>`:''}</div>
+   <div class="sh-sec">${shHead('Skins on sale',P.sale.e,'Ends in')}${shRow(sale)}</div>
    <div class="sh-note">Sales, featured and Sanctum: <a href="https://rotations.lol" target="_blank" rel="noopener" style="color:inherit">rotations.lol</a>. Art: CommunityDragon. Times are in your local time.</div></div>`}
 const shDur=ms=>{const m=Math.floor(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return (d?d+'d ':'')+h+'h '+(m%60)+'m'};
 const shFmt=t=>new Date(t).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
