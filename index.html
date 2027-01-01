@@ -1140,7 +1140,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.031</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.033</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1942,8 +1942,11 @@ function fixMinary(){ // move Minary data attached to the wrong account onto the
     if(r&&minName(r)===me&&!cache.get('min_'+ctx.puuid)){cache.set('min_'+ctx.puuid,r);localStorage.removeItem(n);window.cloudDel&&window.cloudDel(k)}}
 }
 /* One dot per game: visits that covered several games are split into one estimated point per game (the total of the visit stays exact). Games finished before a visit but loaded late are attached to the first visit after them. */
+/* Hides a glitch: a visit with no games whose LP change is undone by the next game-less visit (e.g. 62 -> 10 -> 62). Saved data is not touched. */
+function cleanRecs(recs){const out=[];for(let i=0;i<recs.length;i++){const r=recs[i],p=out[out.length-1],n=recs[i+1];
+    if(p&&n&&!(r.ids||[]).length&&!(n.ids||[]).length&&!r.base&&!n.base&&r.v!==p.v&&n.v===p.v){i++;continue}out.push(r)}return out}
 function autoPoints(qk){
-  const recs=cache.get(QC[qk].auto+ctx.puuid)||[],out=[];if(!recs.length)return out;
+  const recs=cleanRecs(cache.get(QC[qk].auto+ctx.puuid)||[]),out=[];if(!recs.length)return out;
   const done=new Set(recs.flatMap(r=>r.ids||[])),mn=qk==='solo'?getMin():null,extra=new Map();
   if(recs.length>1){const ts=recs[0].t;
     list().filter(m=>m.q===QC[qk].qid&&!isRemake(m)&&!done.has(m.id)&&m.end>ts&&!(mn&&mn.games.length&&m.end<=mn.games[mn.games.length-1].ts)).forEach(m=>{
@@ -1977,6 +1980,7 @@ function trackLP(qk='solo'){
   if(qk==='solo')buildLPMap();const done=new Set(recs.flatMap(r=>r.ids||[]));
   const fresh=list().filter(m=>m.q===QC[qk].qid&&!isRemake(m)&&m.end>last.t&&!done.has(m.id)&&!(qk==='solo'&&LPMAP.has(m.id))).sort((a,b)=>a.end-b.end);
   if(M.size<Math.min(ids.length,20)&&!fresh.length)return;
+  if(!fresh.length){const sk='lpseen_'+key,seen=cache.get(sk);if(seen!==cur){cache.set(sk,cur);return}} // LP moved with no new game: only record it once the same value is seen on a second visit
   recs.push({t:Date.now(),v:cur,d:cur-last.v,ids:fresh.map(m=>m.id)});cache.set(key,recs.slice(-500));
 }
 function lpDelta(ser,days){
@@ -2037,13 +2041,22 @@ function rkBlock(qk){
   const peakV=Math.max(...ser.map(x=>x.v),e?lpVal(e):-1),pk=peakV>=0?lpShort(peakV):null;
   return `<div style="display:flex;align-items:center;gap:14px;padding:10px 18px 12px">${rankEmblem(e&&e.tier,56)}
      <div style="flex:1;text-align:right">${e?`<div style="font-size:16px;font-weight:800;color:${RCOL[cap(e.tier)]||'var(--accent)'}">${cap(e.tier).toUpperCase()}${apex?'':' '+e.rank} - ${e.leaguePoints} LP</div><div style="font-size:11px;color:var(--text-muted);margin-top:3px">${e.wins}W - ${e.losses}L (${pct(e.wins,e.wins+e.losses)}%)</div>`:`<div style="font-size:16px;font-weight:700;color:var(--text-muted)">Unranked</div>`}</div></div>
-    <div style="text-align:center;padding:2px 0 4px"><span style="display:inline-flex;align-items:baseline;gap:6px;background:rgba(255,255,255,.05);border-radius:8px;padding:4px 12px;font-size:11px;color:var(--text-muted)">Last 30d ${d==null?'<b style="color:var(--text-dark)" title="Needs more recorded visits">— LP</b>':`<span style="color:${d>=0?'var(--win-color)':'var(--loss-color)'}">${d>=0?'▲':'▼'}</span><b style="color:#fff;font-size:14px">${d>=0?'+':'-'}${Math.abs(d)}</b><span>LP</span>`}</span></div>
+    <div style="display:flex;justify-content:center;align-items:center;gap:8px;padding:2px 0 4px"><span style="display:inline-flex;align-items:baseline;gap:6px;background:rgba(255,255,255,.05);border-radius:8px;padding:4px 12px;font-size:11px;color:var(--text-muted)">Last 30d ${d==null?'<b style="color:var(--text-dark)" title="Needs more recorded visits">— LP</b>':`<span style="color:${d>=0?'var(--win-color)':'var(--loss-color)'}">${d>=0?'▲':'▼'}</span><b style="color:#fff;font-size:14px">${d>=0?'+':'-'}${Math.abs(d)}</b><span>LP</span>`}</span><button type="button" data-act="lpfs" data-q="${qk}" title="Full screen" aria-label="Full screen" style="background:rgba(255,255,255,.05);border:0;border-radius:8px;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;color:var(--text-muted);cursor:pointer;padding:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
     ${lpChart(ser,qk)}
     <div style="display:flex;border-top:1px solid rgba(255,255,255,.07)">
      <div style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 6px;border-right:1px solid rgba(255,255,255,.07)"><span style="font-size:10px;font-weight:700;letter-spacing:.4px;color:var(--text-muted)">PEAK</span>${pk?rankEmblem(pk.l.t,22):''}<b style="font-size:13px;color:${pk?RCOL[pk.l.t]||'inherit':'inherit'}">${pk?pk.txt:'—'}</b></div>
      <div style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 6px"><span style="font-size:10px;font-weight:700;letter-spacing:.4px;color:var(--text-muted)">MMR</span><span id="mmr-val${sf}" style="display:flex;align-items:center;gap:6px">${mmrHTML(qk)}</span></div></div>`;
 }
 const LPDATA={};
+function openLPFull(qk){
+  const old=document.getElementById('lpfs');if(old)old.remove();
+  const e=entOf(qk,ctx.ranks),o=document.createElement('div');o.id='lpfs';
+  o.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(10,10,14,.97);display:flex;flex-direction:column;padding:18px 24px;overflow:auto';
+  const ser=lpSeries(qk),cur=e?lpShort(lpVal(e)).txt:'';
+  o.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px"><div><span style="font-size:12px;font-weight:700;letter-spacing:.5px;color:#a9a9ff">RANKED ${qk==='flex'?'FLEX':'SOLO'}</span> <b style="margin-left:10px;font-size:16px">${cur}</b> <span style="margin-left:8px;font-size:12px;color:var(--text-muted)">${ser.length} points</span></div><button type="button" id="lpfs-x" title="Close (Esc)" aria-label="Close" style="background:rgba(255,255,255,.08);border:0;border-radius:8px;width:34px;height:34px;color:#fff;font-size:20px;cursor:pointer">×</button></div><div style="flex:1;display:flex;align-items:center;justify-content:center"><div style="width:100%;max-width:calc((100vh - 120px)*1000/420)">${lpChart(ser,qk,true)}</div></div>`;
+  const close=()=>{o.remove();document.removeEventListener('keydown',k)},k=ev=>{if(ev.key==='Escape')close()};
+  o.querySelector('#lpfs-x').onclick=close;document.addEventListener('keydown',k);document.body.appendChild(o);
+}
 function hideLP(){document.querySelectorAll('.lptip').forEach(t=>t.hidden=true);document.querySelectorAll('.lphov').forEach(c=>c.style.display='none')}
 document.addEventListener('mousemove',e=>{
   const c=e.target.closest&&e.target.closest('.lpc');if(!c){hideLP();return}
@@ -2057,16 +2070,16 @@ document.addEventListener('mousemove',e=>{
   const px=p.x/d.W*r.width+(r.left-c.getBoundingClientRect().left),py=p.y/d.H*r.height+(r.top-c.getBoundingClientRect().top),tw=tip.offsetWidth;
   tip.style.left=Math.max(4,Math.min(px-tw/2,c.clientWidth-tw-4))+'px';tip.style.top=Math.max(0,py-tip.offsetHeight-12)+'px';
 });
-function lpChart(ser,qk='solo'){const sx=QC[qk].sfx;
+function lpChart(ser,qk='solo',big){const sx=QC[qk].sfx+(big?'-fs':''),dkey_=qk+(big?'-fs':'');
   const lim={'1j':1,'30j':30,'3m':90}[LPP];let pts=ser;if(lim)pts=ser.filter(x=>x.t>=ser[ser.length-1].t-lim*864e5);
   if(pts.length<2){ // no history: same chart area (tier lines + emblems), no curve
-    const W=300,H=130,PL=38,PR=6,e=entOf(qk,ctx.ranks),cur=e?lpVal(e):(ser.length?ser[ser.length-1].v:0);
+    const W=big?1000:300,H=big?420:130,PL=big?44:38,PR=6,e=entOf(qk,ctx.ranks),cur=e?lpVal(e):(ser.length?ser[ser.length-1].v:0);
     const lo=[...RBASE].reverse().find(b=>b<=cur),hi=RBASE.find(b=>b>cur);
     const mn=(lo!=null?lo:cur)-6,mx=(hi!=null&&hi-lo<1500?hi:cur+400)+6,Y=v=>H-6-(v-mn)/(mx-mn)*(H-12);let lines='';
     for(let ti=0;ti<10;ti++){const v=RBASE[ti];if(v<mn||v>mx)continue;const y=Y(v).toFixed(1);
       lines+=`<line x1="${PL-4}" x2="${W-PR}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.2)" stroke-width="1" stroke-dasharray="4 4"/><image href="${rankImg(TIERS[ti])}" x="4" y="${(y-14).toFixed(1)}" width="28" height="28"/>`}
     return `<div style="padding:6px 8px 4px"><svg viewBox="0 0 ${W} ${H}" width="100%">${lines}</svg></div>`}
-  const W=300,H=130,PL=38,PR=6,vs=pts.map(x=>x.v);let mn=Math.min(...vs),mx=Math.max(...vs);
+  const W=big?1000:300,H=big?420:130,PL=big?44:38,PR=6,vs=pts.map(x=>x.v);let mn=Math.min(...vs),mx=Math.max(...vs);
   {const lo=[...RBASE].reverse().find(b=>b<=mn);mn=(lo!=null&&mn-lo<600?lo:mn)-6;const hi=RBASE.find(b=>b>mx);mx=(hi!=null&&hi-mx<600&&mx<2800?hi:mx)+6}
   const rg=mx-mn||1;
   const X=i=>PL+i/(pts.length-1)*(W-PL-PR),Y=v=>H-6-(v-mn)/rg*(H-12);
@@ -2080,8 +2093,8 @@ function lpChart(ser,qk='solo'){const sx=QC[qk].sfx;
   let lines='';for(let ti=0;ti<10;ti++){const v=RBASE[ti];if(v<mn||v>mx)continue;const y=Y(v).toFixed(1);
     lines+=`<line x1="${PL-4}" x2="${W-PR}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.2)" stroke-width="1" stroke-dasharray="4 4"/><image href="${rankImg(TIERS[ti])}" x="4" y="${(y-14).toFixed(1)}" width="28" height="28"/>`}
   const dkey=t=>new Date(t).toDateString(),dayN={};pts.forEach(x=>{const k=dkey(x.t),n=x.min?1:(x.n||0);dayN[k]=(dayN[k]||0)+n});
-  LPDATA[qk]={W,H,pd:pts.map((x,i)=>({x:X(i),y:Y(x.v),v:x.v,t:x.t,g:dayN[dkey(x.t)]||0}))};
-  return `<div class="lpc" data-q="${qk}" style="padding:6px 8px 4px"><svg viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="lps${sx}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${H}">${stops}</linearGradient><linearGradient id="lpg${sx}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lcol}" stop-opacity=".22"/><stop offset="1" stop-color="${lcol}" stop-opacity="0"/></linearGradient></defs>
+  LPDATA[dkey_]={W,H,pd:pts.map((x,i)=>({x:X(i),y:Y(x.v),v:x.v,t:x.t,g:dayN[dkey(x.t)]||0}))};
+  return `<div class="lpc" data-q="${dkey_}" style="padding:6px 8px 4px"><svg viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="lps${sx}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${H}">${stops}</linearGradient><linearGradient id="lpg${sx}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lcol}" stop-opacity=".22"/><stop offset="1" stop-color="${lcol}" stop-opacity="0"/></linearGradient></defs>
    ${lines}<path d="${area}" fill="url(#lpg${sx})"/><path d="${d}" fill="none" stroke="url(#lps${sx})" stroke-width="2.2" stroke-linejoin="round"/><circle cx="${X(pts.length-1)}" cy="${Y(last)}" r="3.5" fill="${lcol}"/><circle class="lphov" r="4.5" cx="-20" cy="-20" fill="#fff" stroke="#fff" stroke-width="1.5" style="display:none;pointer-events:none"/></svg><div class="lptip" hidden></div></div>`;
 }
 /* match Riot games to Minary games (same K/D/A + result, closest date) to show LP per card */
@@ -3052,6 +3065,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
  else if(a==='favset'){e.stopPropagation();favSet(t.dataset.c)}
  else if(a==='favnew'){e.stopPropagation();const id=addCatPrompt();if(id)favSet(id)}
  else if(a==='mmrcalc'){startMMR(t.dataset.q)}
+ else if(a==='lpfs'){e.stopPropagation();openLPFull(t.dataset.q)}
  else if(a==='lpp'){LPP=t.dataset.p;renderView()}
  else if(a==='minmenu'){e.stopPropagation();showMinDlg()}
  else if(a==='minsync'){const el=document.getElementById('mind-c');if(el)el.textContent='Cloud: syncing…';
