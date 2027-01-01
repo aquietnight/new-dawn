@@ -1180,7 +1180,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.068</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.071</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -3186,7 +3186,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(
  else if(a==='mmrcalc'){startMMR(t.dataset.q)}
 
 
- else if(a==='skyt'){const u='https://www.youtube.com/results?search_query='+encodeURIComponent(t.dataset.q+' skin spotlight'),w=1100,h=700,l=Math.max(0,(screen.width-w)/2),tp=Math.max(0,(screen.height-h)/2);if(!window.open(u,'skinspot','popup=yes,width='+w+',height='+h+',left='+l+',top='+tp+',noopener'))window.open(u,'_blank','noopener')}
+ else if(a==='skyt'){const u='https://www.youtube.com/results?search_query='+encodeURIComponent(t.dataset.q+' skin spotlight'),w=1100,h=700,l=Math.round(Math.max(0,(screen.availWidth-w)/2)),tp=Math.round(Math.max(0,(screen.availHeight-h)/2)),pw=window.open(u,'skinspot','popup=yes,width='+w+',height='+h+',left='+l+',top='+tp+',toolbar=no,menubar=no,location=yes,status=no,scrollbars=yes,resizable=yes');if(pw){try{pw.opener=null;pw.focus()}catch(e){}}else window.open(u,'_blank')}
  else if(a==='skgo'){const r=document.querySelector('.sk-row'),g=r.querySelector('.sk-grp[data-g="'+t.dataset.g+'"]');if(g)r.scrollTo({left:g.offsetLeft,behavior:'smooth'})}
  else if(a==='skarr'){const r=t.parentElement.querySelector('.sk-row');r.scrollBy({left:(+t.dataset.d)*r.clientWidth*.8,behavior:'smooth'})}
  else if(a==='skmore'){const sl=document.querySelector('.sk-row').scrollLeft;SKSHOW=(SKSHOW||12)+12;renderView();const r=document.querySelector('.sk-row');r.scrollLeft=sl;skInit()}
