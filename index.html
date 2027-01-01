@@ -1140,7 +1140,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2026-12-31.030</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.031</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1980,7 +1980,7 @@ function trackLP(qk='solo'){
   recs.push({t:Date.now(),v:cur,d:cur-last.v,ids:fresh.map(m=>m.id)});cache.set(key,recs.slice(-500));
 }
 function lpDelta(ser,days){
-  if(!ser.length)return null;const from=Date.now()-days*864e5,idx=ser.findIndex(x=>x.t>=from);
+  if(!ser.length)return null;const from=ser[ser.length-1].t-days*864e5,idx=ser.findIndex(x=>x.t>=from);
   if(idx<0)return null;const last=ser[ser.length-1];
   let base=idx>0?ser[idx-1].v:(ser[idx].lp!=null&&!ser[idx].base?ser[idx].v-ser[idx].lp:null);
   if(base==null)return ser.length-idx>1?last.v-ser[idx].v:null;
@@ -2058,7 +2058,7 @@ document.addEventListener('mousemove',e=>{
   tip.style.left=Math.max(4,Math.min(px-tw/2,c.clientWidth-tw-4))+'px';tip.style.top=Math.max(0,py-tip.offsetHeight-12)+'px';
 });
 function lpChart(ser,qk='solo'){const sx=QC[qk].sfx;
-  const lim={'1j':1,'30j':30,'3m':90}[LPP];let pts=ser;if(lim)pts=ser.filter(x=>x.t>=Date.now()-lim*864e5);
+  const lim={'1j':1,'30j':30,'3m':90}[LPP];let pts=ser;if(lim)pts=ser.filter(x=>x.t>=ser[ser.length-1].t-lim*864e5);
   if(pts.length<2){ // no history: same chart area (tier lines + emblems), no curve
     const W=300,H=130,PL=38,PR=6,e=entOf(qk,ctx.ranks),cur=e?lpVal(e):(ser.length?ser[ser.length-1].v:0);
     const lo=[...RBASE].reverse().find(b=>b<=cur),hi=RBASE.find(b=>b>cur);
