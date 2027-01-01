@@ -1182,7 +1182,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.086</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.087</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -2175,7 +2175,7 @@ function vTft(){
    <div class="sk-w"><button class="sk-a l" data-act="skarr" data-d="-1" aria-label="Scroll left">‹</button><div class="sk-row">${shown.map((g,i)=>`<div class="sk-grp${i?'':' on'}" data-g="${i}"><div class="sk-cs">${g.r.map(card).join('')}</div></div>`).join('')}${groups.length>lim?`<div class="sk-grp on"><div class="sk-cs"><div class="sk-c sk-plus" data-act="tfmore"><div class="sk-i"><div class="sk-col">${shown.slice(-3).map(g=>`<img loading="lazy" src="${img(g.r[0])}" alt="">`).join('')}</div><em>Plus</em><s>→</s></div></div></div></div>`:''}</div><button class="sk-a r" data-act="skarr" data-d="1" aria-label="Scroll right">›</button></div>
    <div class="sk-pr"><i></i></div>
    <div class="sk-ch-h"><input id="tfcq" type="search" placeholder="Search a champion" value="${esc(TFCQ)}" autocomplete="off"><span id="tfcn"></span></div>
-   <div class="sk-chs">${TFD.c.map(c=>`<div class="sk-ch tf${TFC===c[0]?' on':''}" role="button" tabindex="0" data-act="tfch" data-k="${esc(c[0])}" data-n="${esc(c[0].toLowerCase())}"${TFCQ&&!c[0].toLowerCase().includes(TFCQ.toLowerCase())?' hidden':''}><img loading="lazy" decoding="async" draggable="false" src="${CDN}${DD}/img/tft-champion/${c[1]}" alt=""><span>${esc(c[0])}</span></div>`).join('')}</div></div>`;
+   <div class="sk-chs">${TFD.c.filter(c=>{const rx=new RegExp('\\b'+c[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i');return TFD.s.some(r=>rx.test(r[1]))}).map(c=>`<div class="sk-ch tf${TFC===c[0]?' on':''}" role="button" tabindex="0" data-act="tfch" data-k="${esc(c[0])}" data-n="${esc(c[0].toLowerCase())}"${TFCQ&&!c[0].toLowerCase().includes(TFCQ.toLowerCase())?' hidden':''}><img loading="lazy" decoding="async" draggable="false" src="${CDN}${DD}/img/tft-champion/${c[1]}" alt=""><span>${esc(c[0])}</span></div>`).join('')}</div></div>`;
 }
 function tfCn(){const q=TFCQ.trim().toLowerCase();let n=0;document.querySelectorAll('.sk-ch.tf').forEach(c=>{const h=!!q&&!c.dataset.n.includes(q);c.hidden=h;if(!h)n++});const e=document.getElementById('tfcn');if(e)e.textContent=n+' champions'}
 function skUp(w){const r=w.querySelector('.sk-row');if(!r)return;const l=r.scrollLeft>4,rt=r.scrollLeft+r.clientWidth<r.scrollWidth-4;if(l!==w.classList.contains('cl'))w.classList.toggle('cl',l);if(rt!==w.classList.contains('cr'))w.classList.toggle('cr',rt);
