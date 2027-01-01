@@ -1140,7 +1140,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.034</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.036</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -2595,7 +2595,6 @@ function detailHTML(m){
     const cast=p.sc||[];const cl=['Q','W','E','R','D','F'],pg=p.pg||{};
     h+=`<div class="dp-g2"><div class="dp-c"><h4>Spell casted</h4><div class="dp-cs">${cl.map((L,i)=>`${i===4?'<span class="dp-sep"></span>':''}<div>${i<4?(CHJ[p.c]&&CHJ[p.c].spells[i]?`<img src="${CDN}${DD}/img/spell/${CHJ[p.c].spells[i].image.full}" alt="">`:'<span class="dp-ph"></span>'):(i===4?spImg(p.sp[0]):spImg(p.sp[1]))}<em>${L}</em><b>${cast[i]!=null?cast[i]:'–'}</b><small>times</small></div>`).join('')}</div></div>
      <div class="dp-c"><h4>Pings</h4><div class="dp-pg">${p.pg?[['onMyWayPings'],['pushPings'],['needVisionPings'],['enemyVisionPings'],['enemyMissingPings'],['assistMePings'],['allInPings'],['dangerPings'],['holdPings'],['commandPings'],['getBackPings','retreatPings'],['basicPings']].map(ks=>{const x=PINGS.find(q=>q[0]===ks[0]),v=ks.reduce((a,k)=>a+(pg[k]||0),0);return `<div title="${x[1]}"><img src="ping/${x[3]}.png" alt="${x[1]}"><b>${v}</b></div>`}).join(''):'<small class="dp-n">No ping data for this game.</small>'}</div></div></div>`;
-    h+=teams.length===2&&TL.has(m.id)?`<div class="tlbox" id="tl-${m.id}">${tlHTML(m,TL.get(m.id))}</div>`:'';
     h+='</div>';
   }else{
     const need=P.some(p=>!p.rn||!p.rn.length||!p.sh);
@@ -2648,7 +2647,7 @@ function tlHTML(m,tl){
      <polyline points="${line}" fill="none" stroke="#F5F5F7" stroke-width="1.6"/>
      ${xs.map(i=>`<text x="${X(i)}" y="${bot+13}" text-anchor="middle">${i}m</text>`).join('')}${marks}</svg>`;
   };
-  return chart(gold,'Team gold difference (green = your team ahead)',true)+chart(xp,'Team XP difference',false)+
+  return chart(xp,'Team XP difference (green = your team ahead)',true)+
    `<div class="sm mut">Below the chart: <span style="color:#6FC98D">●</span> your kills · <span style="color:#E2827A">●</span> your deaths · <span>●</span> assists · squares: D dragon, B baron, H herald, V void grubs, T tower (green = your team)</div>`;
 }
 
