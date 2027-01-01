@@ -1140,7 +1140,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.031</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-01.032</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1942,8 +1942,11 @@ function fixMinary(){ // move Minary data attached to the wrong account onto the
     if(r&&minName(r)===me&&!cache.get('min_'+ctx.puuid)){cache.set('min_'+ctx.puuid,r);localStorage.removeItem(n);window.cloudDel&&window.cloudDel(k)}}
 }
 /* One dot per game: visits that covered several games are split into one estimated point per game (the total of the visit stays exact). Games finished before a visit but loaded late are attached to the first visit after them. */
+/* Hides a glitch: a visit with no games whose LP change is undone by the next game-less visit (e.g. 62 -> 10 -> 62). Saved data is not touched. */
+function cleanRecs(recs){const out=[];for(let i=0;i<recs.length;i++){const r=recs[i],p=out[out.length-1],n=recs[i+1];
+    if(p&&n&&!(r.ids||[]).length&&!(n.ids||[]).length&&!r.base&&!n.base&&r.v!==p.v&&n.v===p.v){i++;continue}out.push(r)}return out}
 function autoPoints(qk){
-  const recs=cache.get(QC[qk].auto+ctx.puuid)||[],out=[];if(!recs.length)return out;
+  const recs=cleanRecs(cache.get(QC[qk].auto+ctx.puuid)||[]),out=[];if(!recs.length)return out;
   const done=new Set(recs.flatMap(r=>r.ids||[])),mn=qk==='solo'?getMin():null,extra=new Map();
   if(recs.length>1){const ts=recs[0].t;
     list().filter(m=>m.q===QC[qk].qid&&!isRemake(m)&&!done.has(m.id)&&m.end>ts&&!(mn&&mn.games.length&&m.end<=mn.games[mn.games.length-1].ts)).forEach(m=>{
@@ -1977,6 +1980,7 @@ function trackLP(qk='solo'){
   if(qk==='solo')buildLPMap();const done=new Set(recs.flatMap(r=>r.ids||[]));
   const fresh=list().filter(m=>m.q===QC[qk].qid&&!isRemake(m)&&m.end>last.t&&!done.has(m.id)&&!(qk==='solo'&&LPMAP.has(m.id))).sort((a,b)=>a.end-b.end);
   if(M.size<Math.min(ids.length,20)&&!fresh.length)return;
+  if(!fresh.length){const sk='lpseen_'+key,seen=cache.get(sk);if(seen!==cur){cache.set(sk,cur);return}} // LP moved with no new game: only record it once the same value is seen on a second visit
   recs.push({t:Date.now(),v:cur,d:cur-last.v,ids:fresh.map(m=>m.id)});cache.set(key,recs.slice(-500));
 }
 function lpDelta(ser,days){
