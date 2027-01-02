@@ -1188,7 +1188,7 @@ html.sbx *::-webkit-scrollbar,html.sbx::-webkit-scrollbar{display:none!important
 <main>
   <div id="status">Loading…</div>
   <div id="viewwrap" hidden><div id="view"></div></div>
-  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-02.116</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
+  <div class="foot">Aya Tracker <span style="opacity:.5">build 2027-01-02.117</span> · personal project, not monetised · not endorsed by Riot Games · data via Riot API</div>
 </main>
 <div id="note"></div>
 <div id="folmenu" hidden></div><div id="favpick" hidden></div><div id="lbpanel" hidden></div><div id="sepanel" hidden></div><div id="bnpanel" hidden></div><div id="semenu" hidden></div>
@@ -1529,8 +1529,8 @@ function cbRender(){const o=document.getElementById('mtcb');if(!o)return;
 function cbSave(f,list){const e=cbEnemy(),a=cbAll(),o=a[e]||{};o[f]=list;o.at=Date.now();a[e]=o;cache.set('mucnt',a);cbRender()}
 function cbSync(b,left,top,W){let o=document.getElementById('mtcb');
   if(!o){o=document.createElement('div');o.id='mtcb';o.className='pop-box';
-    o.innerHTML=`<div class="cb-s"><div class="cb-h"><span>Counters</span><button type="button" class="cb-p" data-f="l" title="Add a champion">+</button></div><div class="cb-l" data-f="l"></div></div>
-    <div class="cb-s"><div class="cb-h"><span>Countered</span><button type="button" class="cb-p" data-f="c" title="Add a champion">+</button></div><div class="cb-l" data-f="c"></div></div>`;document.body.appendChild(o);cbRender()}
+    o.innerHTML=`<div class="cb-s"><div class="cb-h"><span>Good against</span><button type="button" class="cb-p" data-f="l" title="Add a champion">+</button></div><div class="cb-l" data-f="l"></div></div>
+    <div class="cb-s"><div class="cb-h"><span>Bad against</span><button type="button" class="cb-p" data-f="c" title="Add a champion">+</button></div><div class="cb-l" data-f="c"></div></div>`;document.body.appendChild(o);cbRender()}
   else if(o.dataset.e!==cbEnemy()){cbRender()}
   o.dataset.e=cbEnemy();
   const CW=176,gap=8,right=left+W+gap+CW<=innerWidth-8;
